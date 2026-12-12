@@ -26,7 +26,8 @@ try {
   await browser.wait(`[...document.querySelectorAll('button')].some(x=>/Start run \\(\\d+ cases\\)/.test(x.textContent)&&!x.disabled)`, 'start button', 60000);
   await field(browser, 'Only the first N cases', limit);
   await click(browser, `Start run (${limit} cases)`);
-  await browser.wait(`document.body.innerText.includes('Scores by tag')&&[...document.querySelectorAll('td,span')].some(e=>e.textContent==='complete')`, 'run complete', 90 * 60_000);
+  // A long run may outlast the wait; the stored run is still read and written below, with its real status, so the spend is never lost.
+  await browser.wait(`document.body.innerText.includes('Scores by tag')&&[...document.querySelectorAll('td,span')].some(e=>e.textContent==='complete')`, 'run complete', 4 * 60 * 60_000).catch(e => console.error(String(e.message)));
   const run = (await browser.eval(`(async()=>await new Promise((res,rej)=>{const r=indexedDB.open('idp-studio');r.onerror=()=>rej(r.error);r.onsuccess=()=>{const q=r.result.transaction('evalRuns').objectStore('evalRuns').getAll();q.onsuccess=()=>{r.result.close();res(q.result)}}}))()`))[0];
   const t = summarize(run.results);
   await mkdir('artifacts/eval', { recursive: true });
