@@ -22,8 +22,11 @@ Measured 2026-12-12 on the synthetic ERP test set (`idp-synth` v1). Synthetic pr
 |---|---|---|---|
 | 29 single-document files: fields / rows fully right / median s | 100% / 87.1% / 6.6 | 100% / 98.0% / 8.0 | not run (see below) |
 | Field boxes on the right spot (app) | 91.1% | 50.8% | not run |
-| Full test set, 72 cases, 508 documents (app with segmentation of every multi-page file) | mix 99.6%, bundles 99.1%, hard 99.1% fields; $0.72 for the run (before the fix 94.2%) | run in progress | not run |
-Qwen was not run through the app: a browser cannot call the Qwen server yet (it answers no CORS preflight), and one run would take hours at about 40 tokens per second with one request at a time.
+| Full test set, 72 cases, 508 documents, in-app Evaluation page, segmentation of every multi-page file (fields / rows fully right / boxes / documents found) | **99.2%** (3036/3062) / ~92% / **94.9%** / 508 of 508 | 98.2% (3006/3062) / **95.9%** / 59.0% / 502/508 | mix suite only: see below |
+| Same, by suite: mix / bundles / hard fields | 99.6% / 99.1% / 99.1% | 98.8% / 99.1% / **97.0%** (6 documents missed) | |
+| Same, time for the 72 cases | 80 min (median 15 s per case) | 101 min (median 30 s per case) | |
+| Same, cost of the 72 cases | about $0.74 (3.4M in, 0.79M out at $0.10/$0.50) | **at least $0.81**: 1.63M output tokens; input tokens were not counted for this run (Anthropic reports cached input separately), so the real total is higher; rerun to get it | no token price |
+Luna's mix figure is from the rerun after the segmentation fix; its bundles and hard figures are from the first full run (files over 10 pages were already segmented, so the fix does not change them). Qwen: the server now allows browser calls (the first 3 cases through the app: 21/21 fields, 41 s per case); the mix suite is running, bundles and hard are too long for one request at a time (hours per file).
 
 ## Qwen on long tables (direct call, 32K context, streaming)
 136-row statement: 5/5 fields, 121/136 rows in 263 s. 144-row statement: still fails (reply cut at 16,000 tokens). One 108-row statement returned a one-sentence reply and no JSON. Windowed extraction (1 page per chunk) gets about 85% of statement rows in 2.5 to 5 minutes per document, with a risk of losing header fields.
@@ -39,4 +42,4 @@ Qwen was not run through the app: a browser cannot call the Qwen server yet (it 
 | Cost-sensitive, fields only | luna at low reasoning effort | About 30% cheaper than the default effort with the same field accuracy in 3 runs (statements are its weak spot). |
 
 ## Not measured
-Real customer scans and photos, repeat-run variance for haiku and Qwen, Qwen in the app, haiku on the full 72-case set (running), prompt tuning per model.
+Real customer scans and photos, repeat-run variance for haiku and Qwen, Qwen in the app, prompt tuning per model.
