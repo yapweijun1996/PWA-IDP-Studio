@@ -1,5 +1,7 @@
 // Scores one model output against the synthetic ground truth. Pure functions, no I/O.
 const AMOUNT = /(^|_)(amount|price|balance|debit|credit|quantity|total|fee|discount|rounding)$|^(amount|quantity)$/;
+// A packing list's sender is both its shipper and its supplier; the prompt lists both keys, so either one is accepted.
+const ALIASES = { shipper_name: ['supplier_name'] };
 const SKIP_FIELDS = new Set(['period']); // printed in free-form ranges; not comparable as a single value
 const norm = v => String(v ?? '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').replace(/[.,;:]+$/, '').trim();
 const num = v => { const s = String(v ?? '').replace(/[,\s]/g, ''); return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : NaN; };
@@ -18,13 +20,13 @@ const cellValue = c => (c && typeof c === 'object' && !Array.isArray(c) && 'valu
 const cellBox = c => (c && typeof c === 'object' && 'bbox' in c ? c.bbox : null);
 
 export function scoreDoc(exp, out) {
-  const m = { type_strict: out.document_type === exp.document_type, type_lenient: false, fields: { total: 0, ok: 0, missing: 0, wrong: 0, role_confusion: 0, page_ok: 0, box_n: 0, box_hit: 0, iou_sum: 0, by_key: {} }, rows: { expected: exp.line_items.length, got: (out.line_items ?? []).length, exact: 0, cells_total: 0, cells_ok: 0 } };
+  const m = { type_strict: out.document_type === exp.document_type, type_lenient: false, fields: { total: 0, ok: 0, missing: 0, wrong: 0, role_confusion: 0, page_ok: 0, box_n: 0, box_hit: 0, iou_sum: 0, by_key: {} }, rows: { expected: exp.line_items.length, got: (out.line_items ?? []).length, exact: 0, cells_total: 0, cells_ok: 0, by_col: {} } };
   const PERSPECTIVE = [['purchase_invoice', 'sales_invoice'], ['purchase_order', 'sales_order']];
   m.type_lenient = m.type_strict || PERSPECTIVE.some(p => p.includes(exp.document_type) && p.includes(out.document_type));
   const gotFields = new Map((out.fields ?? []).map(f => [f.key, f]));
   for (const f of exp.fields) {
     if (f.optional || SKIP_FIELDS.has(f.key)) continue;
-    const g = gotFields.get(f.key); const ok = !!g && sameValue(f.key, f.value, g.value);
+    const g = gotFields.get(f.key) ?? (ALIASES[f.key] ?? []).map(a => gotFields.get(a)).find(Boolean); const ok = !!g && sameValue(f.key, f.value, g.value);
     const s = m.fields; s.total++; const k = (s.by_key[f.key] ??= { total: 0, ok: 0 }); k.total++;
     if (ok) { s.ok++; k.ok++; } else if (!g || g.value === null || g.value === undefined || g.value === '') s.missing++; else { s.wrong++; if (/_name$/.test(f.key) && norm(g.value) === norm(exp.meta?.other_party)) s.role_confusion++; }
     if (g && Number(g.page) === f.page) s.page_ok++;
@@ -36,7 +38,9 @@ export function scoreDoc(exp, out) {
     const keys = Object.keys(row); let best = -1; let bestScore = 0;
     gotRows.forEach((g, i) => { if (used.has(i)) return; const sc = keys.filter(k => sameValue(k, row[k].value, cellValue(g?.[k]))).length; if (sc > bestScore) { best = i; bestScore = sc; } });
     m.rows.cells_total += keys.length;
-    if (best >= 0 && bestScore >= Math.min(2, keys.length)) { used.add(best); m.rows.cells_ok += bestScore; if (bestScore === keys.length) m.rows.exact++; }
+    const matched = best >= 0 && bestScore >= Math.min(2, keys.length);
+    for (const k of keys) { const c = (m.rows.by_col[k] ??= { total: 0, ok: 0 }); c.total++; if (matched && sameValue(k, row[k].value, cellValue(gotRows[best]?.[k]))) c.ok++; }
+    if (matched) { used.add(best); m.rows.cells_ok += bestScore; if (bestScore === keys.length) m.rows.exact++; }
   }
   m.rows.recall = m.rows.expected ? m.rows.exact / m.rows.expected : 1;
   m.doc_exact = m.type_lenient && m.fields.ok === m.fields.total && m.rows.exact === m.rows.expected && m.rows.got === m.rows.expected;
