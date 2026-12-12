@@ -1,0 +1,12 @@
+{
+ "schema": 1,
+ "sets": [
+  {
+   "id": "idp-synth",
+   "version": 1,
+   "set_hash": "7fcf4940f66b00a8dd7ff56dc5e1cd24fe5a2d4c9a39c3060a9eec349774cfcb",
+   "scorer_version": "1",
+   "cases": 72
+  }
+ ]
+}

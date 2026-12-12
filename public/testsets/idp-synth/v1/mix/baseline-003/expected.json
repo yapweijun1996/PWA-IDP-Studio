@@ -1,0 +1,284 @@
+{
+  "schema": "synth-expected@1",
+  "id": "baseline-003",
+  "seed": 715859,
+  "quality": "clean",
+  "tags": [
+    "baseline",
+    "purchase_order",
+    "single_page"
+  ],
+  "file": "source.pdf",
+  "page_count": 1,
+  "noise_pages": [],
+  "documents": [
+    {
+      "index": 0,
+      "document_type": "purchase_order",
+      "page_range": [
+        1,
+        1
+      ],
+      "fields": [
+        {
+          "key": "po_no",
+          "value": "PO-2507-9229",
+          "printed": "PO-2507-9229",
+          "page": 1,
+          "bbox": [
+            78,
+            706,
+            90,
+            805
+          ]
+        },
+        {
+          "key": "po_date",
+          "value": "2025-06-28",
+          "printed": "2025-06-28",
+          "page": 1,
+          "bbox": [
+            95,
+            706,
+            108,
+            784
+          ]
+        },
+        {
+          "key": "supplier_name",
+          "value": "Crestline Logistics Pte Ltd",
+          "printed": "Crestline Logistics Pte Ltd",
+          "page": 1,
+          "bbox": [
+            146,
+            67,
+            162,
+            321
+          ]
+        },
+        {
+          "key": "currency",
+          "value": "SGD",
+          "printed": "S$",
+          "page": 1,
+          "bbox": [
+            361,
+            842,
+            374,
+            862
+          ]
+        },
+        {
+          "key": "subtotal_amount",
+          "value": "25473.26",
+          "printed": "25473.26",
+          "page": 1,
+          "bbox": [
+            320,
+            871,
+            333,
+            935
+          ]
+        },
+        {
+          "key": "tax_amount",
+          "value": "2292.59",
+          "printed": "2292.59",
+          "page": 1,
+          "bbox": [
+            340,
+            880,
+            353,
+            935
+          ]
+        },
+        {
+          "key": "total_amount",
+          "value": "27765.85",
+          "printed": "27765.85",
+          "page": 1,
+          "bbox": [
+            361,
+            866,
+            374,
+            935
+          ]
+        }
+      ],
+      "line_items": [
+        {
+          "description": {
+            "value": "Motor 3-phase 2.2kW 4P",
+            "page": 1,
+            "bbox": [
+              243,
+              63,
+              255,
+              230
+            ]
+          },
+          "quantity": {
+            "value": "21.50",
+            "page": 1,
+            "bbox": [
+              242,
+              610,
+              255,
+              647
+            ]
+          },
+          "uom": {
+            "value": "EA",
+            "page": 1,
+            "bbox": [
+              242,
+              662,
+              255,
+              683
+            ]
+          },
+          "unit_price": {
+            "value": "915.58",
+            "page": 1,
+            "bbox": [
+              242,
+              770,
+              255,
+              816
+            ]
+          },
+          "amount": {
+            "value": "19684.97",
+            "page": 1,
+            "bbox": [
+              242,
+              874,
+              255,
+              937
+            ]
+          }
+        },
+        {
+          "description": {
+            "value": "Copy paper A4 80gsm \"Premium\"",
+            "page": 1,
+            "bbox": [
+              266,
+              63,
+              278,
+              288
+            ]
+          },
+          "quantity": {
+            "value": "151",
+            "page": 1,
+            "bbox": [
+              266,
+              622,
+              278,
+              647
+            ]
+          },
+          "uom": {
+            "value": "RM",
+            "page": 1,
+            "bbox": [
+              266,
+              662,
+              278,
+              686
+            ]
+          },
+          "unit_price": {
+            "value": "7.89",
+            "page": 1,
+            "bbox": [
+              266,
+              787,
+              278,
+              816
+            ]
+          },
+          "amount": {
+            "value": "1191.39",
+            "page": 1,
+            "bbox": [
+              266,
+              884,
+              278,
+              937
+            ]
+          }
+        },
+        {
+          "description": {
+            "value": "Hydraulic oil 20L drum",
+            "page": 1,
+            "bbox": [
+              289,
+              63,
+              301,
+              213
+            ]
+          },
+          "quantity": {
+            "value": "33",
+            "page": 1,
+            "bbox": [
+              289,
+              631,
+              301,
+              647
+            ]
+          },
+          "uom": {
+            "value": "DRM",
+            "page": 1,
+            "bbox": [
+              289,
+              662,
+              301,
+              697
+            ]
+          },
+          "unit_price": {
+            "value": "139.30",
+            "page": 1,
+            "bbox": [
+              289,
+              770,
+              301,
+              816
+            ]
+          },
+          "amount": {
+            "value": "4596.90",
+            "page": 1,
+            "bbox": [
+              289,
+              882,
+              301,
+              937
+            ]
+          }
+        }
+      ],
+      "totals": {
+        "subtotal": "25473.26",
+        "tax": "2292.59",
+        "total": "27765.85",
+        "tax_rate": 9
+      },
+      "meta": {
+        "other_party": "Pacific Retail Holdings Pte Ltd",
+        "locale": "en",
+        "currency": "SGD",
+        "currency_mode": "symbol",
+        "date_style": "iso",
+        "money_style": "plain",
+        "watermark": null,
+        "carry_forward": false
+      }
+    }
+  ]
+}

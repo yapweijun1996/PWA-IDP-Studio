@@ -1,0 +1,326 @@
+{
+  "schema": "synth-expected@1",
+  "id": "baseline-008",
+  "seed": 755454,
+  "quality": "clean",
+  "tags": [
+    "baseline",
+    "packing_list",
+    "single_page"
+  ],
+  "file": "source.pdf",
+  "page_count": 1,
+  "noise_pages": [],
+  "documents": [
+    {
+      "index": 0,
+      "document_type": "packing_list",
+      "page_range": [
+        1,
+        1
+      ],
+      "fields": [
+        {
+          "key": "packing_list_no",
+          "value": "PL-2025-967634",
+          "printed": "PL-2025-967634",
+          "page": 1,
+          "bbox": [
+            78,
+            692,
+            90,
+            805
+          ]
+        },
+        {
+          "key": "packing_date",
+          "value": "2025-08-14",
+          "printed": "2025-08-14",
+          "page": 1,
+          "bbox": [
+            95,
+            692,
+            108,
+            769
+          ]
+        },
+        {
+          "key": "shipper_name",
+          "value": "Alpha Precision Pte Ltd",
+          "printed": "Alpha Precision Pte Ltd",
+          "page": 1,
+          "bbox": [
+            40,
+            55,
+            56,
+            282
+          ]
+        }
+      ],
+      "line_items": [
+        {
+          "stock_code": {
+            "value": "LBL-A5-500",
+            "page": 1,
+            "bbox": [
+              260,
+              101,
+              273,
+              181
+            ]
+          },
+          "description": {
+            "value": "Thermal label A5 (500/roll)",
+            "page": 1,
+            "bbox": [
+              261,
+              232,
+              273,
+              409
+            ]
+          },
+          "uom": {
+            "value": "ROLL",
+            "page": 1,
+            "bbox": [
+              260,
+              814,
+              273,
+              853
+            ]
+          },
+          "quantity": {
+            "value": "95",
+            "page": 1,
+            "bbox": [
+              260,
+              920,
+              273,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "MTR-3PH-2K",
+            "page": 1,
+            "bbox": [
+              284,
+              101,
+              296,
+              191
+            ]
+          },
+          "description": {
+            "value": "Motor 3-phase 2.2kW 4P",
+            "page": 1,
+            "bbox": [
+              284,
+              232,
+              296,
+              399
+            ]
+          },
+          "uom": {
+            "value": "EA",
+            "page": 1,
+            "bbox": [
+              284,
+              814,
+              296,
+              834
+            ]
+          },
+          "quantity": {
+            "value": "173",
+            "page": 1,
+            "bbox": [
+              284,
+              912,
+              296,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "FLT-AIR-01",
+            "page": 1,
+            "bbox": [
+              307,
+              101,
+              319,
+              178
+            ]
+          },
+          "description": {
+            "value": "Air filter element Ø120",
+            "page": 1,
+            "bbox": [
+              307,
+              232,
+              319,
+              382
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              307,
+              814,
+              319,
+              845
+            ]
+          },
+          "quantity": {
+            "value": "63",
+            "page": 1,
+            "bbox": [
+              307,
+              920,
+              319,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "GLV-NIT-L",
+            "page": 1,
+            "bbox": [
+              330,
+              101,
+              342,
+              171
+            ]
+          },
+          "description": {
+            "value": "Nitrile gloves size L",
+            "page": 1,
+            "bbox": [
+              330,
+              232,
+              342,
+              362
+            ]
+          },
+          "uom": {
+            "value": "BOX",
+            "page": 1,
+            "bbox": [
+              330,
+              814,
+              342,
+              846
+            ]
+          },
+          "quantity": {
+            "value": "9.50",
+            "page": 1,
+            "bbox": [
+              330,
+              908,
+              342,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "SLV-50-SS",
+            "page": 1,
+            "bbox": [
+              353,
+              101,
+              366,
+              174
+            ]
+          },
+          "description": {
+            "value": "Sleeve 50mm, S/S 304 & seal",
+            "page": 1,
+            "bbox": [
+              354,
+              232,
+              365,
+              433
+            ]
+          },
+          "uom": {
+            "value": "SET",
+            "page": 1,
+            "bbox": [
+              353,
+              814,
+              366,
+              843
+            ]
+          },
+          "quantity": {
+            "value": "129",
+            "page": 1,
+            "bbox": [
+              353,
+              912,
+              366,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "BX-1O5-IL",
+            "page": 1,
+            "bbox": [
+              376,
+              101,
+              389,
+              172
+            ]
+          },
+          "description": {
+            "value": "Bracket 1O5 steel, I/L type",
+            "page": 1,
+            "bbox": [
+              377,
+              232,
+              388,
+              409
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              376,
+              814,
+              389,
+              845
+            ]
+          },
+          "quantity": {
+            "value": "29",
+            "page": 1,
+            "bbox": [
+              376,
+              920,
+              389,
+              937
+            ]
+          }
+        }
+      ],
+      "meta": {
+        "other_party": "Orchid Manufacturing Pte Ltd",
+        "locale": "en",
+        "currency": "MYR",
+        "currency_mode": "code",
+        "date_style": "iso",
+        "money_style": "us",
+        "watermark": null,
+        "carry_forward": false
+      }
+    }
+  ]
+}

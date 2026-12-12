@@ -1,0 +1,73 @@
+{
+  "schema": "synth-expected@1",
+  "id": "baseline-009",
+  "seed": 763373,
+  "quality": "clean",
+  "tags": [
+    "baseline",
+    "bill_of_lading",
+    "single_page"
+  ],
+  "file": "source.pdf",
+  "page_count": 1,
+  "noise_pages": [],
+  "documents": [
+    {
+      "index": 0,
+      "document_type": "bill_of_lading",
+      "page_range": [
+        1,
+        1
+      ],
+      "fields": [
+        {
+          "key": "bl_no",
+          "value": "BL-2601-9264",
+          "printed": "BL-2601-9264",
+          "page": 1,
+          "bbox": [
+            76,
+            743,
+            87,
+            848
+          ]
+        },
+        {
+          "key": "bl_date",
+          "value": "2026-02-02",
+          "printed": "02/02/2026",
+          "page": 1,
+          "bbox": [
+            92,
+            743,
+            104,
+            830
+          ]
+        },
+        {
+          "key": "shipper_name",
+          "value": "Maple & Oak Furniture LLP",
+          "printed": "Maple & Oak Furniture LLP",
+          "page": 1,
+          "bbox": [
+            159,
+            67,
+            194,
+            321
+          ]
+        }
+      ],
+      "line_items": [],
+      "meta": {
+        "other_party": "Orchid Manufacturing Pte Ltd",
+        "locale": "en",
+        "currency": "MYR",
+        "currency_mode": "code",
+        "date_style": "dmy",
+        "money_style": "plain",
+        "watermark": null,
+        "carry_forward": false
+      }
+    }
+  ]
+}

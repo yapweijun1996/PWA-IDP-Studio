@@ -1,0 +1,1556 @@
+{
+  "schema": "synth-expected@1",
+  "id": "complex-021",
+  "seed": 1048457,
+  "quality": "scan",
+  "tags": [
+    "complex",
+    "multipage",
+    "scan",
+    "stamp",
+    "multipage"
+  ],
+  "file": "source.pdf",
+  "page_count": 2,
+  "noise_pages": [],
+  "documents": [
+    {
+      "index": 0,
+      "document_type": "purchase_invoice",
+      "page_range": [
+        1,
+        2
+      ],
+      "fields": [
+        {
+          "key": "invoice_no",
+          "value": "INV-2509-8220",
+          "printed": "INV-2509-8220",
+          "page": 1,
+          "bbox": [
+            75,
+            670,
+            89,
+            778
+          ]
+        },
+        {
+          "key": "invoice_date",
+          "value": "2025-08-01",
+          "printed": "01/08/2025",
+          "page": 1,
+          "bbox": [
+            94,
+            670,
+            107,
+            753
+          ]
+        },
+        {
+          "key": "supplier_name",
+          "value": "Alpha Precision Pte Ltd",
+          "printed": "Alpha Precision Pte Ltd",
+          "page": 1,
+          "bbox": [
+            42,
+            49,
+            60,
+            292
+          ]
+        },
+        {
+          "key": "currency",
+          "value": "SGD",
+          "printed": "S$",
+          "page": 2,
+          "bbox": [
+            217,
+            813,
+            231,
+            834
+          ]
+        },
+        {
+          "key": "subtotal_amount",
+          "value": "185195.87",
+          "printed": "185 195.87",
+          "page": 2,
+          "bbox": [
+            176,
+            859,
+            189,
+            930
+          ]
+        },
+        {
+          "key": "tax_amount",
+          "value": "16667.63",
+          "printed": "16 667.63",
+          "page": 2,
+          "bbox": [
+            196,
+            866,
+            209,
+            930
+          ]
+        },
+        {
+          "key": "total_amount",
+          "value": "201863.50",
+          "printed": "201 863.50",
+          "page": 2,
+          "bbox": [
+            217,
+            838,
+            231,
+            931
+          ]
+        }
+      ],
+      "line_items": [
+        {
+          "stock_code": {
+            "value": "OIL-HYD-20",
+            "page": 1,
+            "bbox": [
+              299,
+              60,
+              312,
+              148
+            ]
+          },
+          "description": {
+            "value": "Hydraulic oil 20L drum",
+            "page": 1,
+            "bbox": [
+              298,
+              191,
+              311,
+              349
+            ]
+          },
+          "quantity": {
+            "value": "103",
+            "page": 1,
+            "bbox": [
+              295,
+              620,
+              308,
+              645
+            ]
+          },
+          "uom": {
+            "value": "DRM",
+            "page": 1,
+            "bbox": [
+              295,
+              659,
+              308,
+              696
+            ]
+          },
+          "unit_price": {
+            "value": "106.24",
+            "page": 1,
+            "bbox": [
+              294,
+              768,
+              307,
+              813
+            ]
+          },
+          "amount": {
+            "value": "9301.31",
+            "page": 1,
+            "bbox": [
+              293,
+              879,
+              306,
+              934
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "CTN-403030",
+            "page": 1,
+            "bbox": [
+              322,
+              60,
+              335,
+              150
+            ]
+          },
+          "description": {
+            "value": "Carton box 40x30x30cm",
+            "page": 1,
+            "bbox": [
+              321,
+              191,
+              334,
+              357
+            ]
+          },
+          "quantity": {
+            "value": "187",
+            "page": 1,
+            "bbox": [
+              318,
+              622,
+              331,
+              645
+            ]
+          },
+          "uom": {
+            "value": "EA",
+            "page": 1,
+            "bbox": [
+              318,
+              660,
+              331,
+              680
+            ]
+          },
+          "unit_price": {
+            "value": "3.28",
+            "page": 1,
+            "bbox": [
+              317,
+              784,
+              330,
+              814
+            ]
+          },
+          "amount": {
+            "value": "613.36",
+            "page": 1,
+            "bbox": [
+              316,
+              890,
+              329,
+              935
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "MTR-3PH-2K",
+            "page": 1,
+            "bbox": [
+              351,
+              61,
+              364,
+              155
+            ]
+          },
+          "description": {
+            "value": "Motor 3-phase 2.2kW 4P ex-stock, see attached spec",
+            "page": 1,
+            "bbox": [
+              344,
+              192,
+              368,
+              370
+            ]
+          },
+          "quantity": {
+            "value": "38",
+            "page": 1,
+            "bbox": [
+              347,
+              628,
+              360,
+              645
+            ]
+          },
+          "uom": {
+            "value": "EA",
+            "page": 1,
+            "bbox": [
+              347,
+              660,
+              359,
+              680
+            ]
+          },
+          "unit_price": {
+            "value": "726.61",
+            "page": 1,
+            "bbox": [
+              346,
+              770,
+              359,
+              814
+            ]
+          },
+          "amount": {
+            "value": "27611.18",
+            "page": 1,
+            "bbox": [
+              345,
+              874,
+              358,
+              935
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "CBL-C6-305",
+            "page": 1,
+            "bbox": [
+              379,
+              61,
+              392,
+              145
+            ]
+          },
+          "description": {
+            "value": "Cat6 cable, 305m box",
+            "page": 1,
+            "bbox": [
+              378,
+              192,
+              391,
+              336
+            ]
+          },
+          "quantity": {
+            "value": "32",
+            "page": 1,
+            "bbox": [
+              375,
+              629,
+              388,
+              646
+            ]
+          },
+          "uom": {
+            "value": "BOX",
+            "page": 1,
+            "bbox": [
+              375,
+              661,
+              388,
+              693
+            ]
+          },
+          "unit_price": {
+            "value": "138.19",
+            "page": 1,
+            "bbox": [
+              374,
+              771,
+              387,
+              814
+            ]
+          },
+          "amount": {
+            "value": "4422.08",
+            "page": 1,
+            "bbox": [
+              373,
+              875,
+              386,
+              935
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "PAL-1200",
+            "page": 1,
+            "bbox": [
+              402,
+              62,
+              415,
+              129
+            ]
+          },
+          "description": {
+            "value": "Wooden pallet 1200x1000",
+            "page": 1,
+            "bbox": [
+              401,
+              192,
+              414,
+              369
+            ]
+          },
+          "quantity": {
+            "value": "40",
+            "page": 1,
+            "bbox": [
+              399,
+              628,
+              411,
+              646
+            ]
+          },
+          "uom": {
+            "value": "EA",
+            "page": 1,
+            "bbox": [
+              398,
+              661,
+              411,
+              681
+            ]
+          },
+          "unit_price": {
+            "value": "20.94",
+            "page": 1,
+            "bbox": [
+              397,
+              776,
+              410,
+              815
+            ]
+          },
+          "amount": {
+            "value": "837.60",
+            "page": 1,
+            "bbox": [
+              396,
+              889,
+              409,
+              936
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "BX-1O5-IL",
+            "page": 1,
+            "bbox": [
+              426,
+              62,
+              439,
+              135
+            ]
+          },
+          "description": {
+            "value": "Bracket 1O5 steel, I/L type",
+            "page": 1,
+            "bbox": [
+              424,
+              193,
+              437,
+              370
+            ]
+          },
+          "quantity": {
+            "value": "108",
+            "page": 1,
+            "bbox": [
+              422,
+              621,
+              434,
+              646
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              421,
+              661,
+              434,
+              689
+            ]
+          },
+          "unit_price": {
+            "value": "6.07",
+            "page": 1,
+            "bbox": [
+              421,
+              785,
+              433,
+              815
+            ]
+          },
+          "amount": {
+            "value": "655.56",
+            "page": 1,
+            "bbox": [
+              420,
+              891,
+              432,
+              936
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "PEN-BLK-12",
+            "page": 1,
+            "bbox": [
+              449,
+              62,
+              462,
+              149
+            ]
+          },
+          "description": {
+            "value": "Ball pen black (12 pcs)",
+            "page": 1,
+            "bbox": [
+              448,
+              193,
+              460,
+              343
+            ]
+          },
+          "quantity": {
+            "value": "98",
+            "page": 1,
+            "bbox": [
+              445,
+              629,
+              458,
+              647
+            ]
+          },
+          "uom": {
+            "value": "DOZ",
+            "page": 1,
+            "bbox": [
+              445,
+              662,
+              457,
+              694
+            ]
+          },
+          "unit_price": {
+            "value": "4.55",
+            "page": 1,
+            "bbox": [
+              444,
+              787,
+              456,
+              815
+            ]
+          },
+          "amount": {
+            "value": "423.61",
+            "page": 1,
+            "bbox": [
+              443,
+              892,
+              456,
+              936
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "GLV-NIT-L",
+            "page": 1,
+            "bbox": [
+              472,
+              63,
+              485,
+              140
+            ]
+          },
+          "description": {
+            "value": "Nitrile gloves size L",
+            "page": 1,
+            "bbox": [
+              471,
+              194,
+              484,
+              324
+            ]
+          },
+          "quantity": {
+            "value": "123",
+            "page": 1,
+            "bbox": [
+              468,
+              624,
+              481,
+              647
+            ]
+          },
+          "uom": {
+            "value": "BOX",
+            "page": 1,
+            "bbox": [
+              468,
+              662,
+              480,
+              694
+            ]
+          },
+          "unit_price": {
+            "value": "7.86",
+            "page": 1,
+            "bbox": [
+              467,
+              786,
+              479,
+              816
+            ]
+          },
+          "amount": {
+            "value": "966.78",
+            "page": 1,
+            "bbox": [
+              466,
+              890,
+              479,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "LBL-A5-500",
+            "page": 1,
+            "bbox": [
+              500,
+              63,
+              513,
+              147
+            ]
+          },
+          "description": {
+            "value": "Thermal label A5 (500/roll) replacement for item of previous order",
+            "page": 1,
+            "bbox": [
+              493,
+              194,
+              518,
+              452
+            ]
+          },
+          "quantity": {
+            "value": "51",
+            "page": 1,
+            "bbox": [
+              497,
+              633,
+              509,
+              647
+            ]
+          },
+          "uom": {
+            "value": "ROLL",
+            "page": 1,
+            "bbox": [
+              496,
+              662,
+              509,
+              703
+            ]
+          },
+          "unit_price": {
+            "value": "10.23",
+            "page": 1,
+            "bbox": [
+              495,
+              779,
+              508,
+              816
+            ]
+          },
+          "amount": {
+            "value": "521.73",
+            "page": 1,
+            "bbox": [
+              494,
+              894,
+              507,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "SLV-50-SS",
+            "page": 1,
+            "bbox": [
+              534,
+              63,
+              547,
+              137
+            ]
+          },
+          "description": {
+            "value": "Sleeve 50mm, S/S 304 & seal replacement for item of previous order",
+            "page": 1,
+            "bbox": [
+              527,
+              194,
+              552,
+              452
+            ]
+          },
+          "quantity": {
+            "value": "139",
+            "page": 1,
+            "bbox": [
+              530,
+              624,
+              543,
+              648
+            ]
+          },
+          "uom": {
+            "value": "SET",
+            "page": 1,
+            "bbox": [
+              530,
+              663,
+              543,
+              691
+            ]
+          },
+          "unit_price": {
+            "value": "42.59",
+            "page": 1,
+            "bbox": [
+              529,
+              779,
+              542,
+              817
+            ]
+          },
+          "amount": {
+            "value": "5920.01",
+            "page": 1,
+            "bbox": [
+              528,
+              880,
+              541,
+              938
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "BLT-M8-50",
+            "page": 1,
+            "bbox": [
+              563,
+              64,
+              576,
+              144
+            ]
+          },
+          "description": {
+            "value": "Hex bolt M8 x 50mm zinc",
+            "page": 1,
+            "bbox": [
+              561,
+              195,
+              574,
+              368
+            ]
+          },
+          "quantity": {
+            "value": "129",
+            "page": 1,
+            "bbox": [
+              559,
+              625,
+              572,
+              648
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              559,
+              663,
+              571,
+              691
+            ]
+          },
+          "unit_price": {
+            "value": "0.78",
+            "page": 1,
+            "bbox": [
+              558,
+              787,
+              570,
+              817
+            ]
+          },
+          "amount": {
+            "value": "100.62",
+            "page": 1,
+            "bbox": [
+              557,
+              892,
+              570,
+              938
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "FLT-AIR-01",
+            "page": 1,
+            "bbox": [
+              586,
+              64,
+              599,
+              146
+            ]
+          },
+          "description": {
+            "value": "Air filter element Ø120",
+            "page": 1,
+            "bbox": [
+              585,
+              195,
+              597,
+              349
+            ]
+          },
+          "quantity": {
+            "value": "198",
+            "page": 1,
+            "bbox": [
+              582,
+              625,
+              595,
+              649
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              582,
+              664,
+              594,
+              691
+            ]
+          },
+          "unit_price": {
+            "value": "43.02",
+            "page": 1,
+            "bbox": [
+              581,
+              779,
+              594,
+              818
+            ]
+          },
+          "amount": {
+            "value": "8517.96",
+            "page": 1,
+            "bbox": [
+              580,
+              882,
+              593,
+              938
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "TAP-48-CL",
+            "page": 1,
+            "bbox": [
+              620,
+              65,
+              633,
+              141
+            ]
+          },
+          "description": {
+            "value": "Packing tape 48mm clear replacement for item of previous order",
+            "page": 1,
+            "bbox": [
+              607,
+              196,
+              632,
+              454
+            ]
+          },
+          "quantity": {
+            "value": "152",
+            "page": 1,
+            "bbox": [
+              616,
+              626,
+              629,
+              649
+            ]
+          },
+          "uom": {
+            "value": "ROLL",
+            "page": 1,
+            "bbox": [
+              616,
+              664,
+              629,
+              704
+            ]
+          },
+          "unit_price": {
+            "value": "0.92",
+            "page": 1,
+            "bbox": [
+              615,
+              787,
+              628,
+              818
+            ]
+          },
+          "amount": {
+            "value": "139.84",
+            "page": 1,
+            "bbox": [
+              614,
+              894,
+              627,
+              939
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "PPR-A4-80",
+            "page": 1,
+            "bbox": [
+              654,
+              65,
+              667,
+              143
+            ]
+          },
+          "description": {
+            "value": "Copy paper A4 80gsm \"Premium\"",
+            "page": 1,
+            "bbox": [
+              653,
+              196,
+              666,
+              423
+            ]
+          },
+          "quantity": {
+            "value": "53",
+            "page": 1,
+            "bbox": [
+              651,
+              633,
+              663,
+              650
+            ]
+          },
+          "uom": {
+            "value": "RM",
+            "page": 1,
+            "bbox": [
+              650,
+              665,
+              663,
+              690
+            ]
+          },
+          "unit_price": {
+            "value": "8.06",
+            "page": 1,
+            "bbox": [
+              649,
+              787,
+              662,
+              819
+            ]
+          },
+          "amount": {
+            "value": "405.82",
+            "page": 1,
+            "bbox": [
+              648,
+              892,
+              661,
+              939
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "NUT-M8-ZN",
+            "page": 1,
+            "bbox": [
+              677,
+              66,
+              691,
+              153
+            ]
+          },
+          "description": {
+            "value": "Hex nut M8 zinc plated",
+            "page": 1,
+            "bbox": [
+              676,
+              197,
+              689,
+              353
+            ]
+          },
+          "quantity": {
+            "value": "84",
+            "page": 1,
+            "bbox": [
+              674,
+              632,
+              686,
+              650
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              673,
+              665,
+              686,
+              693
+            ]
+          },
+          "unit_price": {
+            "value": "0.08",
+            "page": 1,
+            "bbox": [
+              673,
+              787,
+              685,
+              819
+            ]
+          },
+          "amount": {
+            "value": "6.72",
+            "page": 1,
+            "bbox": [
+              672,
+              911,
+              684,
+              940
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "WSH-8-FL",
+            "page": 1,
+            "bbox": [
+              701,
+              66,
+              714,
+              140
+            ]
+          },
+          "description": {
+            "value": "Flat washer 8mm",
+            "page": 1,
+            "bbox": [
+              700,
+              197,
+              712,
+              314
+            ]
+          },
+          "quantity": {
+            "value": "70",
+            "page": 1,
+            "bbox": [
+              697,
+              633,
+              709,
+              650
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              697,
+              665,
+              709,
+              693
+            ]
+          },
+          "unit_price": {
+            "value": "0.08",
+            "page": 1,
+            "bbox": [
+              696,
+              787,
+              708,
+              819
+            ]
+          },
+          "amount": {
+            "value": "5.60",
+            "page": 1,
+            "bbox": [
+              695,
+              910,
+              707,
+              940
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "GLV-NIT-L",
+            "page": 1,
+            "bbox": [
+              724,
+              66,
+              737,
+              144
+            ]
+          },
+          "description": {
+            "value": "Nitrile gloves size L",
+            "page": 1,
+            "bbox": [
+              723,
+              197,
+              736,
+              327
+            ]
+          },
+          "quantity": {
+            "value": "16.50",
+            "page": 1,
+            "bbox": [
+              720,
+              614,
+              733,
+              651
+            ]
+          },
+          "uom": {
+            "value": "BOX",
+            "page": 1,
+            "bbox": [
+              720,
+              666,
+              732,
+              698
+            ]
+          },
+          "unit_price": {
+            "value": "12.47",
+            "page": 1,
+            "bbox": [
+              719,
+              784,
+              732,
+              820
+            ]
+          },
+          "amount": {
+            "value": "174.89",
+            "page": 1,
+            "bbox": [
+              718,
+              896,
+              731,
+              940
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "PAL-1200",
+            "page": 1,
+            "bbox": [
+              752,
+              67,
+              765,
+              135
+            ]
+          },
+          "description": {
+            "value": "Wooden pallet 1200x1000 ex-stock, see attached spec",
+            "page": 1,
+            "bbox": [
+              745,
+              198,
+              770,
+              376
+            ]
+          },
+          "quantity": {
+            "value": "13",
+            "page": 1,
+            "bbox": [
+              749,
+              636,
+              761,
+              651
+            ]
+          },
+          "uom": {
+            "value": "EA",
+            "page": 1,
+            "bbox": [
+              748,
+              666,
+              761,
+              686
+            ]
+          },
+          "unit_price": {
+            "value": "21.56",
+            "page": 1,
+            "bbox": [
+              747,
+              784,
+              760,
+              820
+            ]
+          },
+          "amount": {
+            "value": "238.24",
+            "page": 1,
+            "bbox": [
+              746,
+              894,
+              759,
+              941
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "GLV-NIT-L",
+            "page": 1,
+            "bbox": [
+              786,
+              67,
+              799,
+              145
+            ]
+          },
+          "description": {
+            "value": "Nitrile gloves size L",
+            "page": 1,
+            "bbox": [
+              780,
+              198,
+              792,
+              328
+            ]
+          },
+          "quantity": {
+            "value": "190",
+            "page": 1,
+            "bbox": [
+              782,
+              627,
+              795,
+              652
+            ]
+          },
+          "uom": {
+            "value": "BOX",
+            "page": 1,
+            "bbox": [
+              782,
+              667,
+              795,
+              699
+            ]
+          },
+          "unit_price": {
+            "value": "8.35",
+            "page": 1,
+            "bbox": [
+              781,
+              791,
+              794,
+              820
+            ]
+          },
+          "amount": {
+            "value": "1586.50",
+            "page": 1,
+            "bbox": [
+              780,
+              884,
+              793,
+              941
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "MTR-3PH-2K",
+            "page": 1,
+            "bbox": [
+              815,
+              68,
+              828,
+              162
+            ]
+          },
+          "description": {
+            "value": "Motor 3-phase 2.2kW 4P",
+            "page": 1,
+            "bbox": [
+              814,
+              199,
+              826,
+              366
+            ]
+          },
+          "quantity": {
+            "value": "32",
+            "page": 1,
+            "bbox": [
+              811,
+              635,
+              823,
+              652
+            ]
+          },
+          "uom": {
+            "value": "EA",
+            "page": 1,
+            "bbox": [
+              811,
+              667,
+              823,
+              687
+            ]
+          },
+          "unit_price": {
+            "value": "737.69",
+            "page": 1,
+            "bbox": [
+              810,
+              776,
+              822,
+              821
+            ]
+          },
+          "amount": {
+            "value": "21245.47",
+            "page": 1,
+            "bbox": [
+              809,
+              878,
+              822,
+              942
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "PAL-1200",
+            "page": 2,
+            "bbox": [
+              104,
+              57,
+              117,
+              125
+            ]
+          },
+          "description": {
+            "value": "Wooden pallet 1200x1000",
+            "page": 2,
+            "bbox": [
+              103,
+              188,
+              116,
+              364
+            ]
+          },
+          "quantity": {
+            "value": "5",
+            "page": 2,
+            "bbox": [
+              100,
+              633,
+              113,
+              642
+            ]
+          },
+          "uom": {
+            "value": "EA",
+            "page": 2,
+            "bbox": [
+              100,
+              657,
+              113,
+              677
+            ]
+          },
+          "unit_price": {
+            "value": "26.56",
+            "page": 2,
+            "bbox": [
+              99,
+              773,
+              112,
+              810
+            ]
+          },
+          "amount": {
+            "value": "132.80",
+            "page": 2,
+            "bbox": [
+              98,
+              885,
+              111,
+              931
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "MTR-3PH-2K",
+            "page": 2,
+            "bbox": [
+              127,
+              57,
+              140,
+              152
+            ]
+          },
+          "description": {
+            "value": "Motor 3-phase 2.2kW 4P",
+            "page": 2,
+            "bbox": [
+              126,
+              188,
+              139,
+              356
+            ]
+          },
+          "quantity": {
+            "value": "113",
+            "page": 2,
+            "bbox": [
+              124,
+              620,
+              136,
+              642
+            ]
+          },
+          "uom": {
+            "value": "EA",
+            "page": 2,
+            "bbox": [
+              123,
+              657,
+              136,
+              677
+            ]
+          },
+          "unit_price": {
+            "value": "866.00",
+            "page": 2,
+            "bbox": [
+              122,
+              762,
+              135,
+              811
+            ]
+          },
+          "amount": {
+            "value": "97858.00",
+            "page": 2,
+            "bbox": [
+              121,
+              863,
+              134,
+              932
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "PAL-1200",
+            "page": 2,
+            "bbox": [
+              151,
+              58,
+              164,
+              126
+            ]
+          },
+          "description": {
+            "value": "Wooden pallet 1200x1000",
+            "page": 2,
+            "bbox": [
+              149,
+              189,
+              162,
+              365
+            ]
+          },
+          "quantity": {
+            "value": "179",
+            "page": 2,
+            "bbox": [
+              147,
+              619,
+              159,
+              642
+            ]
+          },
+          "uom": {
+            "value": "EA",
+            "page": 2,
+            "bbox": [
+              146,
+              657,
+              159,
+              677
+            ]
+          },
+          "unit_price": {
+            "value": "19.61",
+            "page": 2,
+            "bbox": [
+              145,
+              777,
+              158,
+              811
+            ]
+          },
+          "amount": {
+            "value": "3510.19",
+            "page": 2,
+            "bbox": [
+              145,
+              877,
+              157,
+              932
+            ]
+          }
+        }
+      ],
+      "totals": {
+        "subtotal": "185195.87",
+        "tax": "16667.63",
+        "total": "201863.50",
+        "tax_rate": 9
+      },
+      "meta": {
+        "other_party": "Northwind Assembly Sdn Bhd",
+        "locale": "en",
+        "currency": "SGD",
+        "currency_mode": "symbol",
+        "date_style": "dmy",
+        "money_style": "space",
+        "watermark": null,
+        "carry_forward": false
+      }
+    }
+  ]
+}

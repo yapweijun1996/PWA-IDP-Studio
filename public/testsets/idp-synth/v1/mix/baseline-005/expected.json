@@ -1,0 +1,500 @@
+{
+  "schema": "synth-expected@1",
+  "id": "baseline-005",
+  "seed": 731697,
+  "quality": "clean",
+  "tags": [
+    "baseline",
+    "credit_note",
+    "single_page"
+  ],
+  "file": "source.pdf",
+  "page_count": 1,
+  "noise_pages": [],
+  "documents": [
+    {
+      "index": 0,
+      "document_type": "credit_note",
+      "page_range": [
+        1,
+        1
+      ],
+      "fields": [
+        {
+          "key": "credit_note_no",
+          "value": "CN7188273",
+          "printed": "CN7188273",
+          "page": 1,
+          "bbox": [
+            78,
+            688,
+            90,
+            766
+          ]
+        },
+        {
+          "key": "credit_note_date",
+          "value": "2025-07-12",
+          "printed": "12/07/2025",
+          "page": 1,
+          "bbox": [
+            95,
+            688,
+            108,
+            768
+          ]
+        },
+        {
+          "key": "supplier_name",
+          "value": "Global Tech Components Ltd",
+          "printed": "Global Tech Components Ltd",
+          "page": 1,
+          "bbox": [
+            40,
+            55,
+            57,
+            355
+          ]
+        },
+        {
+          "key": "currency",
+          "value": "MYR",
+          "printed": "RM",
+          "page": 1,
+          "bbox": [
+            484,
+            825,
+            498,
+            855
+          ]
+        },
+        {
+          "key": "subtotal_amount",
+          "value": "16301.71",
+          "printed": "16301.71",
+          "page": 1,
+          "bbox": [
+            444,
+            877,
+            456,
+            935
+          ]
+        },
+        {
+          "key": "tax_amount",
+          "value": "1304.14",
+          "printed": "1304.14",
+          "page": 1,
+          "bbox": [
+            464,
+            883,
+            476,
+            935
+          ]
+        },
+        {
+          "key": "total_amount",
+          "value": "17605.85",
+          "printed": "17605.85",
+          "page": 1,
+          "bbox": [
+            484,
+            859,
+            498,
+            935
+          ]
+        }
+      ],
+      "line_items": [
+        {
+          "stock_code": {
+            "value": "OIL-HYD-20",
+            "page": 1,
+            "bbox": [
+              296,
+              63,
+              309,
+              151
+            ]
+          },
+          "description": {
+            "value": "Hydraulic oil 20L drum",
+            "page": 1,
+            "bbox": [
+              297,
+              194,
+              309,
+              352
+            ]
+          },
+          "quantity": {
+            "value": "39.50",
+            "page": 1,
+            "bbox": [
+              296,
+              609,
+              309,
+              647
+            ]
+          },
+          "uom": {
+            "value": "DRM",
+            "page": 1,
+            "bbox": [
+              296,
+              662,
+              309,
+              698
+            ]
+          },
+          "unit_price": {
+            "value": "102.27",
+            "page": 1,
+            "bbox": [
+              296,
+              772,
+              309,
+              816
+            ]
+          },
+          "amount": {
+            "value": "4039.67",
+            "page": 1,
+            "bbox": [
+              296,
+              882,
+              309,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "NUT-M8-ZN",
+            "page": 1,
+            "bbox": [
+              320,
+              63,
+              332,
+              150
+            ]
+          },
+          "description": {
+            "value": "Hex nut M8 zinc plated",
+            "page": 1,
+            "bbox": [
+              320,
+              194,
+              332,
+              350
+            ]
+          },
+          "quantity": {
+            "value": "57",
+            "page": 1,
+            "bbox": [
+              320,
+              632,
+              332,
+              647
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              320,
+              662,
+              332,
+              690
+            ]
+          },
+          "unit_price": {
+            "value": "0.15",
+            "page": 1,
+            "bbox": [
+              320,
+              788,
+              332,
+              816
+            ]
+          },
+          "amount": {
+            "value": "8.55",
+            "page": 1,
+            "bbox": [
+              320,
+              908,
+              332,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "BLT-M8-50",
+            "page": 1,
+            "bbox": [
+              343,
+              63,
+              355,
+              143
+            ]
+          },
+          "description": {
+            "value": "Hex bolt M8 x 50mm zinc",
+            "page": 1,
+            "bbox": [
+              343,
+              194,
+              355,
+              367
+            ]
+          },
+          "quantity": {
+            "value": "59",
+            "page": 1,
+            "bbox": [
+              343,
+              631,
+              355,
+              647
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              343,
+              662,
+              355,
+              690
+            ]
+          },
+          "unit_price": {
+            "value": "0.65",
+            "page": 1,
+            "bbox": [
+              343,
+              786,
+              355,
+              816
+            ]
+          },
+          "amount": {
+            "value": "38.35",
+            "page": 1,
+            "bbox": [
+              343,
+              899,
+              355,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "PAL-1200",
+            "page": 1,
+            "bbox": [
+              366,
+              63,
+              378,
+              131
+            ]
+          },
+          "description": {
+            "value": "Wooden pallet 1200x1000",
+            "page": 1,
+            "bbox": [
+              366,
+              194,
+              378,
+              370
+            ]
+          },
+          "quantity": {
+            "value": "68",
+            "page": 1,
+            "bbox": [
+              366,
+              630,
+              378,
+              647
+            ]
+          },
+          "uom": {
+            "value": "EA",
+            "page": 1,
+            "bbox": [
+              366,
+              662,
+              378,
+              682
+            ]
+          },
+          "unit_price": {
+            "value": "20.07",
+            "page": 1,
+            "bbox": [
+              366,
+              777,
+              378,
+              816
+            ]
+          },
+          "amount": {
+            "value": "1364.76",
+            "page": 1,
+            "bbox": [
+              366,
+              885,
+              378,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "CBL-C6-305",
+            "page": 1,
+            "bbox": [
+              389,
+              63,
+              401,
+              147
+            ]
+          },
+          "description": {
+            "value": "Cat6 cable, 305m box",
+            "page": 1,
+            "bbox": [
+              390,
+              194,
+              401,
+              338
+            ]
+          },
+          "quantity": {
+            "value": "108",
+            "page": 1,
+            "bbox": [
+              389,
+              623,
+              401,
+              647
+            ]
+          },
+          "uom": {
+            "value": "BOX",
+            "page": 1,
+            "bbox": [
+              389,
+              662,
+              401,
+              694
+            ]
+          },
+          "unit_price": {
+            "value": "98.69",
+            "page": 1,
+            "bbox": [
+              389,
+              777,
+              401,
+              816
+            ]
+          },
+          "amount": {
+            "value": "10658.52",
+            "page": 1,
+            "bbox": [
+              389,
+              875,
+              401,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "LBL-A5-500",
+            "page": 1,
+            "bbox": [
+              412,
+              63,
+              425,
+              147
+            ]
+          },
+          "description": {
+            "value": "Thermal label A5 (500/roll)",
+            "page": 1,
+            "bbox": [
+              413,
+              194,
+              424,
+              380
+            ]
+          },
+          "quantity": {
+            "value": "26.50",
+            "page": 1,
+            "bbox": [
+              412,
+              609,
+              425,
+              647
+            ]
+          },
+          "uom": {
+            "value": "ROLL",
+            "page": 1,
+            "bbox": [
+              412,
+              662,
+              425,
+              703
+            ]
+          },
+          "unit_price": {
+            "value": "7.24",
+            "page": 1,
+            "bbox": [
+              412,
+              787,
+              425,
+              816
+            ]
+          },
+          "amount": {
+            "value": "191.86",
+            "page": 1,
+            "bbox": [
+              412,
+              894,
+              425,
+              937
+            ]
+          }
+        }
+      ],
+      "totals": {
+        "subtotal": "16301.71",
+        "tax": "1304.14",
+        "total": "17605.85",
+        "tax_rate": 8
+      },
+      "meta": {
+        "other_party": "Orchid Manufacturing Pte Ltd",
+        "locale": "en",
+        "currency": "MYR",
+        "currency_mode": "symbol",
+        "date_style": "dmy",
+        "money_style": "plain",
+        "watermark": null,
+        "carry_forward": false
+      }
+    }
+  ]
+}

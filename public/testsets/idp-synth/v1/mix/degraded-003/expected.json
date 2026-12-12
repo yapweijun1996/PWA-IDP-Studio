@@ -1,0 +1,440 @@
+{
+  "schema": "synth-expected@1",
+  "id": "degraded-003",
+  "seed": 810887,
+  "quality": "scan",
+  "tags": [
+    "degraded",
+    "scan",
+    "purchase_order",
+    "single_page"
+  ],
+  "file": "source.pdf",
+  "page_count": 1,
+  "noise_pages": [],
+  "documents": [
+    {
+      "index": 0,
+      "document_type": "purchase_order",
+      "page_range": [
+        1,
+        1
+      ],
+      "fields": [
+        {
+          "key": "po_no",
+          "value": "PO-2505-9771",
+          "printed": "PO-2505-9771",
+          "page": 1,
+          "bbox": [
+            75,
+            699,
+            88,
+            798
+          ]
+        },
+        {
+          "key": "po_date",
+          "value": "2025-01-12",
+          "printed": "2025-01-12",
+          "page": 1,
+          "bbox": [
+            93,
+            699,
+            106,
+            777
+          ]
+        },
+        {
+          "key": "supplier_name",
+          "value": "Global Tech Components Ltd",
+          "printed": "Global Tech Components Ltd",
+          "page": 1,
+          "bbox": [
+            165,
+            61,
+            184,
+            341
+          ]
+        },
+        {
+          "key": "currency",
+          "value": "USD",
+          "printed": "US$",
+          "page": 1,
+          "bbox": [
+            433,
+            833,
+            446,
+            865
+          ]
+        },
+        {
+          "key": "subtotal_amount",
+          "value": "7813.68",
+          "printed": "7.813,68",
+          "page": 1,
+          "bbox": [
+            392,
+            874,
+            405,
+            933
+          ]
+        },
+        {
+          "key": "total_amount",
+          "value": "7032.31",
+          "printed": "7.032,31",
+          "page": 1,
+          "bbox": [
+            432,
+            870,
+            446,
+            934
+          ]
+        },
+        {
+          "key": "discount",
+          "value": "781.37",
+          "printed": "781,37",
+          "page": 1,
+          "bbox": [
+            411,
+            887,
+            424,
+            933
+          ],
+          "optional": true
+        }
+      ],
+      "line_items": [
+        {
+          "stock_code": {
+            "value": "TAP-48-CL",
+            "page": 1,
+            "bbox": [
+              269,
+              97,
+              282,
+              171
+            ]
+          },
+          "description": {
+            "value": "Packing tape 48mm clear ex-stock, see attached spec",
+            "page": 1,
+            "bbox": [
+              261,
+              228,
+              286,
+              415
+            ]
+          },
+          "uom": {
+            "value": "ROLL",
+            "page": 1,
+            "bbox": [
+              265,
+              580,
+              278,
+              620
+            ]
+          },
+          "quantity": {
+            "value": "134",
+            "page": 1,
+            "bbox": [
+              264,
+              679,
+              277,
+              704
+            ]
+          },
+          "unit_price": {
+            "value": "1.00",
+            "page": 1,
+            "bbox": [
+              263,
+              783,
+              276,
+              812
+            ]
+          },
+          "amount": {
+            "value": "134.00",
+            "page": 1,
+            "bbox": [
+              262,
+              887,
+              275,
+              933
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "OIL-HYD-20",
+            "page": 1,
+            "bbox": [
+              297,
+              97,
+              310,
+              181
+            ]
+          },
+          "description": {
+            "value": "Hydraulic oil 20L drum",
+            "page": 1,
+            "bbox": [
+              296,
+              228,
+              309,
+              378
+            ]
+          },
+          "uom": {
+            "value": "DRM",
+            "page": 1,
+            "bbox": [
+              293,
+              581,
+              306,
+              615
+            ]
+          },
+          "quantity": {
+            "value": "63",
+            "page": 1,
+            "bbox": [
+              293,
+              687,
+              305,
+              704
+            ]
+          },
+          "unit_price": {
+            "value": "103.95",
+            "page": 1,
+            "bbox": [
+              292,
+              766,
+              304,
+              813
+            ]
+          },
+          "amount": {
+            "value": "6548.85",
+            "page": 1,
+            "bbox": [
+              291,
+              875,
+              304,
+              934
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "BX-1O5-IL",
+            "page": 1,
+            "bbox": [
+              320,
+              98,
+              333,
+              169
+            ]
+          },
+          "description": {
+            "value": "Bracket 1O5 steel, I/L type",
+            "page": 1,
+            "bbox": [
+              319,
+              229,
+              332,
+              406
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              316,
+              581,
+              329,
+              613
+            ]
+          },
+          "quantity": {
+            "value": "55",
+            "page": 1,
+            "bbox": [
+              316,
+              688,
+              328,
+              705
+            ]
+          },
+          "unit_price": {
+            "value": "4.38",
+            "page": 1,
+            "bbox": [
+              315,
+              784,
+              327,
+              813
+            ]
+          },
+          "amount": {
+            "value": "240.90",
+            "page": 1,
+            "bbox": [
+              314,
+              888,
+              327,
+              934
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "PEN-BLK-12",
+            "page": 1,
+            "bbox": [
+              343,
+              98,
+              357,
+              185
+            ]
+          },
+          "description": {
+            "value": "Ball pen black (12 pcs)",
+            "page": 1,
+            "bbox": [
+              342,
+              229,
+              355,
+              382
+            ]
+          },
+          "uom": {
+            "value": "DOZ",
+            "page": 1,
+            "bbox": [
+              340,
+              582,
+              352,
+              614
+            ]
+          },
+          "quantity": {
+            "value": "132",
+            "page": 1,
+            "bbox": [
+              339,
+              680,
+              351,
+              705
+            ]
+          },
+          "unit_price": {
+            "value": "3.84",
+            "page": 1,
+            "bbox": [
+              338,
+              784,
+              351,
+              814
+            ]
+          },
+          "amount": {
+            "value": "506.88",
+            "page": 1,
+            "bbox": [
+              337,
+              888,
+              350,
+              934
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "PPR-A4-80",
+            "page": 1,
+            "bbox": [
+              367,
+              98,
+              380,
+              175
+            ]
+          },
+          "description": {
+            "value": "Copy paper A4 80gsm \"Premium\"",
+            "page": 1,
+            "bbox": [
+              365,
+              229,
+              378,
+              455
+            ]
+          },
+          "uom": {
+            "value": "RM",
+            "page": 1,
+            "bbox": [
+              363,
+              582,
+              375,
+              606
+            ]
+          },
+          "quantity": {
+            "value": "61",
+            "page": 1,
+            "bbox": [
+              362,
+              689,
+              375,
+              706
+            ]
+          },
+          "unit_price": {
+            "value": "6.61",
+            "page": 1,
+            "bbox": [
+              361,
+              784,
+              374,
+              814
+            ]
+          },
+          "amount": {
+            "value": "383.05",
+            "page": 1,
+            "bbox": [
+              360,
+              888,
+              373,
+              935
+            ]
+          }
+        }
+      ],
+      "totals": {
+        "subtotal": "7813.68",
+        "tax": "0.00",
+        "total": "7032.31",
+        "tax_rate": 0
+      },
+      "meta": {
+        "other_party": "Northwind Assembly Sdn Bhd",
+        "locale": "en",
+        "currency": "USD",
+        "currency_mode": "symbol",
+        "date_style": "iso",
+        "money_style": "eu",
+        "watermark": null,
+        "carry_forward": false
+      }
+    }
+  ]
+}

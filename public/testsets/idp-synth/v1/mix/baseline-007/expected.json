@@ -1,0 +1,242 @@
+{
+  "schema": "synth-expected@1",
+  "id": "baseline-007",
+  "seed": 747535,
+  "quality": "clean",
+  "tags": [
+    "baseline",
+    "delivery_order",
+    "single_page"
+  ],
+  "file": "source.pdf",
+  "page_count": 1,
+  "noise_pages": [],
+  "documents": [
+    {
+      "index": 0,
+      "document_type": "delivery_order",
+      "page_range": [
+        1,
+        1
+      ],
+      "fields": [
+        {
+          "key": "do_no",
+          "value": "DO-2025-104176",
+          "printed": "DO-2025-104176",
+          "page": 1,
+          "bbox": [
+            78,
+            678,
+            90,
+            795
+          ]
+        },
+        {
+          "key": "delivery_date",
+          "value": "2025-06-06",
+          "printed": "2025-06-06",
+          "page": 1,
+          "bbox": [
+            95,
+            678,
+            108,
+            756
+          ]
+        },
+        {
+          "key": "customer_name",
+          "value": "Global Tech Components Ltd",
+          "printed": "Global Tech Components Ltd",
+          "page": 1,
+          "bbox": [
+            164,
+            67,
+            180,
+            346
+          ]
+        }
+      ],
+      "line_items": [
+        {
+          "stock_code": {
+            "value": "TAP-48-CL",
+            "page": 1,
+            "bbox": [
+              260,
+              101,
+              273,
+              175
+            ]
+          },
+          "description": {
+            "value": "Packing tape 48mm clear",
+            "page": 1,
+            "bbox": [
+              261,
+              232,
+              273,
+              402
+            ]
+          },
+          "uom": {
+            "value": "ROLL",
+            "page": 1,
+            "bbox": [
+              260,
+              814,
+              273,
+              853
+            ]
+          },
+          "quantity": {
+            "value": "184",
+            "page": 1,
+            "bbox": [
+              260,
+              912,
+              273,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "CBL-C6-305",
+            "page": 1,
+            "bbox": [
+              284,
+              101,
+              296,
+              185
+            ]
+          },
+          "description": {
+            "value": "Cat6 cable, 305m box",
+            "page": 1,
+            "bbox": [
+              284,
+              232,
+              296,
+              379
+            ]
+          },
+          "uom": {
+            "value": "BOX",
+            "page": 1,
+            "bbox": [
+              284,
+              814,
+              296,
+              846
+            ]
+          },
+          "quantity": {
+            "value": "82",
+            "page": 1,
+            "bbox": [
+              284,
+              920,
+              296,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "NUT-M8-ZN",
+            "page": 1,
+            "bbox": [
+              307,
+              101,
+              319,
+              182
+            ]
+          },
+          "description": {
+            "value": "Hex nut M8 zinc plated",
+            "page": 1,
+            "bbox": [
+              307,
+              232,
+              319,
+              385
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              307,
+              814,
+              319,
+              845
+            ]
+          },
+          "quantity": {
+            "value": "106",
+            "page": 1,
+            "bbox": [
+              307,
+              912,
+              319,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "OIL-HYD-20",
+            "page": 1,
+            "bbox": [
+              330,
+              101,
+              342,
+              184
+            ]
+          },
+          "description": {
+            "value": "Hydraulic oil 20L drum",
+            "page": 1,
+            "bbox": [
+              330,
+              232,
+              342,
+              382
+            ]
+          },
+          "uom": {
+            "value": "DRM",
+            "page": 1,
+            "bbox": [
+              330,
+              814,
+              342,
+              848
+            ]
+          },
+          "quantity": {
+            "value": "27.25",
+            "page": 1,
+            "bbox": [
+              330,
+              899,
+              342,
+              937
+            ]
+          }
+        }
+      ],
+      "meta": {
+        "other_party": "Northwind Assembly Sdn Bhd",
+        "locale": "en",
+        "currency": "SGD",
+        "currency_mode": "symbol",
+        "date_style": "iso",
+        "money_style": "space",
+        "watermark": null,
+        "carry_forward": false
+      }
+    }
+  ]
+}

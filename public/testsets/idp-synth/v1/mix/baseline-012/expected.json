@@ -1,0 +1,426 @@
+{
+  "schema": "synth-expected@1",
+  "id": "baseline-012",
+  "seed": 787130,
+  "quality": "clean",
+  "tags": [
+    "baseline",
+    "sales_invoice",
+    "single_page"
+  ],
+  "file": "source.pdf",
+  "page_count": 1,
+  "noise_pages": [],
+  "documents": [
+    {
+      "index": 0,
+      "document_type": "sales_invoice",
+      "page_range": [
+        1,
+        1
+      ],
+      "fields": [
+        {
+          "key": "invoice_no",
+          "value": "INV2802730",
+          "printed": "INV2802730",
+          "page": 1,
+          "bbox": [
+            76,
+            691,
+            87,
+            778
+          ]
+        },
+        {
+          "key": "invoice_date",
+          "value": "2026-10-23",
+          "printed": "10/23/2026",
+          "page": 1,
+          "bbox": [
+            92,
+            691,
+            104,
+            778
+          ]
+        },
+        {
+          "key": "customer_name",
+          "value": "Borneo Trading Sdn Bhd",
+          "printed": "Borneo Trading Sdn Bhd",
+          "page": 1,
+          "bbox": [
+            210,
+            67,
+            226,
+            333
+          ]
+        },
+        {
+          "key": "currency",
+          "value": "USD",
+          "printed": "USD",
+          "page": 1,
+          "bbox": [
+            109,
+            691,
+            121,
+            717
+          ]
+        },
+        {
+          "key": "subtotal_amount",
+          "value": "25472.18",
+          "printed": "25472.18",
+          "page": 1,
+          "bbox": [
+            427,
+            865,
+            438,
+            935
+          ]
+        },
+        {
+          "key": "total_amount",
+          "value": "25472.18",
+          "printed": "25472.18",
+          "page": 1,
+          "bbox": [
+            446,
+            856,
+            460,
+            935
+          ]
+        }
+      ],
+      "line_items": [
+        {
+          "stock_code": {
+            "value": "BLT-M8-50",
+            "page": 1,
+            "bbox": [
+              303,
+              63,
+              315,
+              141
+            ]
+          },
+          "description": {
+            "value": "Hex bolt M8 x 50mm zinc",
+            "page": 1,
+            "bbox": [
+              304,
+              194,
+              315,
+              394
+            ]
+          },
+          "quantity": {
+            "value": "140",
+            "page": 1,
+            "bbox": [
+              303,
+              621,
+              315,
+              647
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              303,
+              662,
+              315,
+              689
+            ]
+          },
+          "unit_price": {
+            "value": "0.55",
+            "page": 1,
+            "bbox": [
+              303,
+              781,
+              315,
+              816
+            ]
+          },
+          "amount": {
+            "value": "77.00",
+            "page": 1,
+            "bbox": [
+              303,
+              894,
+              315,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "BX-1O5-IL",
+            "page": 1,
+            "bbox": [
+              326,
+              63,
+              338,
+              141
+            ]
+          },
+          "description": {
+            "value": "Bracket 1O5 steel, I/L type",
+            "page": 1,
+            "bbox": [
+              327,
+              194,
+              339,
+              429
+            ]
+          },
+          "quantity": {
+            "value": "195",
+            "page": 1,
+            "bbox": [
+              326,
+              621,
+              338,
+              647
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              326,
+              662,
+              338,
+              689
+            ]
+          },
+          "unit_price": {
+            "value": "4.31",
+            "page": 1,
+            "bbox": [
+              326,
+              781,
+              338,
+              816
+            ]
+          },
+          "amount": {
+            "value": "840.45",
+            "page": 1,
+            "bbox": [
+              326,
+              885,
+              338,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "CBL-C6-305",
+            "page": 1,
+            "bbox": [
+              349,
+              63,
+              361,
+              150
+            ]
+          },
+          "description": {
+            "value": "Cat6 cable, 305m box",
+            "page": 1,
+            "bbox": [
+              350,
+              194,
+              362,
+              368
+            ]
+          },
+          "quantity": {
+            "value": "173",
+            "page": 1,
+            "bbox": [
+              349,
+              621,
+              361,
+              647
+            ]
+          },
+          "uom": {
+            "value": "BOX",
+            "page": 1,
+            "bbox": [
+              349,
+              662,
+              361,
+              689
+            ]
+          },
+          "unit_price": {
+            "value": "133.29",
+            "page": 1,
+            "bbox": [
+              349,
+              764,
+              361,
+              816
+            ]
+          },
+          "amount": {
+            "value": "23059.17",
+            "page": 1,
+            "bbox": [
+              349,
+              867,
+              361,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "CTN-403030",
+            "page": 1,
+            "bbox": [
+              372,
+              63,
+              384,
+              150
+            ]
+          },
+          "description": {
+            "value": "Carton box 40x30x30cm",
+            "page": 1,
+            "bbox": [
+              373,
+              194,
+              385,
+              376
+            ]
+          },
+          "quantity": {
+            "value": "143",
+            "page": 1,
+            "bbox": [
+              372,
+              621,
+              384,
+              647
+            ]
+          },
+          "uom": {
+            "value": "EA",
+            "page": 1,
+            "bbox": [
+              372,
+              662,
+              384,
+              680
+            ]
+          },
+          "unit_price": {
+            "value": "1.59",
+            "page": 1,
+            "bbox": [
+              372,
+              781,
+              384,
+              816
+            ]
+          },
+          "amount": {
+            "value": "227.37",
+            "page": 1,
+            "bbox": [
+              372,
+              885,
+              384,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "PPR-A4-80",
+            "page": 1,
+            "bbox": [
+              396,
+              63,
+              407,
+              141
+            ]
+          },
+          "description": {
+            "value": "Copy paper A4 80gsm \"Premium\"",
+            "page": 1,
+            "bbox": [
+              396,
+              194,
+              408,
+              446
+            ]
+          },
+          "quantity": {
+            "value": "183",
+            "page": 1,
+            "bbox": [
+              396,
+              621,
+              407,
+              647
+            ]
+          },
+          "uom": {
+            "value": "RM",
+            "page": 1,
+            "bbox": [
+              396,
+              662,
+              407,
+              680
+            ]
+          },
+          "unit_price": {
+            "value": "6.93",
+            "page": 1,
+            "bbox": [
+              396,
+              781,
+              407,
+              816
+            ]
+          },
+          "amount": {
+            "value": "1268.19",
+            "page": 1,
+            "bbox": [
+              396,
+              876,
+              407,
+              937
+            ]
+          }
+        }
+      ],
+      "totals": {
+        "subtotal": "25472.18",
+        "tax": "0.00",
+        "total": "25472.18",
+        "tax_rate": 0
+      },
+      "meta": {
+        "other_party": "Orchid Manufacturing Pte Ltd",
+        "locale": "en",
+        "currency": "USD",
+        "currency_mode": "code",
+        "date_style": "mdy",
+        "money_style": "plain",
+        "watermark": null,
+        "carry_forward": false
+      }
+    }
+  ]
+}

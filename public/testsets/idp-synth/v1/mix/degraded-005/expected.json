@@ -1,0 +1,285 @@
+{
+  "schema": "synth-expected@1",
+  "id": "degraded-005",
+  "seed": 826725,
+  "quality": "scan",
+  "tags": [
+    "degraded",
+    "scan",
+    "credit_note",
+    "single_page"
+  ],
+  "file": "source.pdf",
+  "page_count": 1,
+  "noise_pages": [],
+  "documents": [
+    {
+      "index": 0,
+      "document_type": "credit_note",
+      "page_range": [
+        1,
+        1
+      ],
+      "fields": [
+        {
+          "key": "credit_note_no",
+          "value": "CN-2503-3369",
+          "printed": "CN-2503-3369",
+          "page": 1,
+          "bbox": [
+            76,
+            682,
+            89,
+            781
+          ]
+        },
+        {
+          "key": "credit_note_date",
+          "value": "2025-02-24",
+          "printed": "24.02.2025",
+          "page": 1,
+          "bbox": [
+            94,
+            682,
+            107,
+            758
+          ]
+        },
+        {
+          "key": "supplier_name",
+          "value": "Harbor Steel & Wire Pte Ltd",
+          "printed": "Harbor Steel & Wire Pte Ltd",
+          "page": 1,
+          "bbox": [
+            41,
+            50,
+            59,
+            313
+          ]
+        },
+        {
+          "key": "currency",
+          "value": "SGD",
+          "printed": "S$",
+          "page": 1,
+          "bbox": [
+            423,
+            845,
+            437,
+            865
+          ]
+        },
+        {
+          "key": "subtotal_amount",
+          "value": "2155.83",
+          "printed": "2.155,83",
+          "page": 1,
+          "bbox": [
+            382,
+            874,
+            395,
+            933
+          ]
+        },
+        {
+          "key": "tax_amount",
+          "value": "194.02",
+          "printed": "194,02",
+          "page": 1,
+          "bbox": [
+            402,
+            887,
+            415,
+            933
+          ]
+        },
+        {
+          "key": "total_amount",
+          "value": "2349.85",
+          "printed": "2.349,85",
+          "page": 1,
+          "bbox": [
+            423,
+            870,
+            437,
+            934
+          ]
+        }
+      ],
+      "line_items": [
+        {
+          "description": {
+            "value": "Air filter element Ø120",
+            "page": 1,
+            "bbox": [
+              299,
+              60,
+              311,
+              211
+            ]
+          },
+          "quantity": {
+            "value": "77",
+            "page": 1,
+            "bbox": [
+              296,
+              628,
+              308,
+              645
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              295,
+              660,
+              308,
+              691
+            ]
+          },
+          "unit_price": {
+            "value": "25.15",
+            "page": 1,
+            "bbox": [
+              294,
+              776,
+              307,
+              814
+            ]
+          },
+          "amount": {
+            "value": "1936.55",
+            "page": 1,
+            "bbox": [
+              294,
+              876,
+              307,
+              935
+            ]
+          }
+        },
+        {
+          "description": {
+            "value": "Hex nut M8 zinc plated",
+            "page": 1,
+            "bbox": [
+              321,
+              61,
+              334,
+              215
+            ]
+          },
+          "quantity": {
+            "value": "152",
+            "page": 1,
+            "bbox": [
+              324,
+              620,
+              337,
+              645
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              324,
+              660,
+              336,
+              692
+            ]
+          },
+          "unit_price": {
+            "value": "0.39",
+            "page": 1,
+            "bbox": [
+              323,
+              785,
+              336,
+              814
+            ]
+          },
+          "amount": {
+            "value": "59.28",
+            "page": 1,
+            "bbox": [
+              322,
+              897,
+              335,
+              935
+            ]
+          }
+        },
+        {
+          "description": {
+            "value": "Carton box 40x30x30cm",
+            "page": 1,
+            "bbox": [
+              356,
+              61,
+              368,
+              225
+            ]
+          },
+          "quantity": {
+            "value": "64",
+            "page": 1,
+            "bbox": [
+              352,
+              629,
+              365,
+              646
+            ]
+          },
+          "uom": {
+            "value": "EA",
+            "page": 1,
+            "bbox": [
+              352,
+              661,
+              365,
+              681
+            ]
+          },
+          "unit_price": {
+            "value": "2.50",
+            "page": 1,
+            "bbox": [
+              351,
+              785,
+              364,
+              814
+            ]
+          },
+          "amount": {
+            "value": "160.00",
+            "page": 1,
+            "bbox": [
+              351,
+              889,
+              363,
+              935
+            ]
+          }
+        }
+      ],
+      "totals": {
+        "subtotal": "2155.83",
+        "tax": "194.02",
+        "total": "2349.85",
+        "tax_rate": 9
+      },
+      "meta": {
+        "other_party": "Orchid Manufacturing Pte Ltd",
+        "locale": "en",
+        "currency": "SGD",
+        "currency_mode": "symbol",
+        "date_style": "dotted",
+        "money_style": "eu",
+        "watermark": null,
+        "carry_forward": true
+      }
+    }
+  ]
+}

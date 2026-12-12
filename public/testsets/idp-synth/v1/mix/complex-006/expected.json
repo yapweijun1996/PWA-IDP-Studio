@@ -1,0 +1,870 @@
+{
+  "schema": "synth-expected@1",
+  "id": "complex-006",
+  "seed": 929672,
+  "quality": "clean",
+  "tags": [
+    "complex",
+    "rounding",
+    "tax",
+    "single_page"
+  ],
+  "file": "source.pdf",
+  "page_count": 1,
+  "noise_pages": [],
+  "documents": [
+    {
+      "index": 0,
+      "document_type": "sales_invoice",
+      "page_range": [
+        1,
+        1
+      ],
+      "fields": [
+        {
+          "key": "invoice_no",
+          "value": "INV7550062",
+          "printed": "INV7550062",
+          "page": 1,
+          "bbox": [
+            78,
+            678,
+            90,
+            762
+          ]
+        },
+        {
+          "key": "invoice_date",
+          "value": "2025-12-01",
+          "printed": "2025-12-01",
+          "page": 1,
+          "bbox": [
+            95,
+            678,
+            108,
+            756
+          ]
+        },
+        {
+          "key": "customer_name",
+          "value": "Perniagaan Seri Murni Sdn Bhd",
+          "printed": "Perniagaan Seri Murni Sdn Bhd",
+          "page": 1,
+          "bbox": [
+            200,
+            67,
+            216,
+            368
+          ]
+        },
+        {
+          "key": "currency",
+          "value": "MYR",
+          "printed": "RM",
+          "page": 1,
+          "bbox": [
+            721,
+            832,
+            735,
+            857
+          ]
+        },
+        {
+          "key": "subtotal_amount",
+          "value": "17377.88",
+          "printed": "17 377.88",
+          "page": 1,
+          "bbox": [
+            661,
+            867,
+            674,
+            935
+          ]
+        },
+        {
+          "key": "tax_amount",
+          "value": "1251.21",
+          "printed": "1 251.21",
+          "page": 1,
+          "bbox": [
+            701,
+            876,
+            713,
+            935
+          ]
+        },
+        {
+          "key": "total_amount",
+          "value": "16891.30",
+          "printed": "16 891.30",
+          "page": 1,
+          "bbox": [
+            721,
+            862,
+            735,
+            935
+          ]
+        },
+        {
+          "key": "discount",
+          "value": "1737.79",
+          "printed": "1 737.79",
+          "page": 1,
+          "bbox": [
+            681,
+            876,
+            693,
+            935
+          ],
+          "optional": true
+        }
+      ],
+      "line_items": [
+        {
+          "stock_code": {
+            "value": "MNY-HID-20",
+            "page": 1,
+            "bbox": [
+              296,
+              63,
+              309,
+              148
+            ]
+          },
+          "description": {
+            "value": "Minyak hidraulik 20L",
+            "page": 1,
+            "bbox": [
+              297,
+              194,
+              309,
+              332
+            ]
+          },
+          "quantity": {
+            "value": "12",
+            "page": 1,
+            "bbox": [
+              296,
+              628,
+              309,
+              645
+            ]
+          },
+          "unit_price": {
+            "value": "107.98",
+            "page": 1,
+            "bbox": [
+              296,
+              707,
+              309,
+              753
+            ]
+          },
+          "amount": {
+            "value": "1295.76",
+            "page": 1,
+            "bbox": [
+              296,
+              878,
+              309,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "PTA-48",
+            "page": 1,
+            "bbox": [
+              325,
+              63,
+              337,
+              113
+            ]
+          },
+          "description": {
+            "value": "Pita pelekat 48mm",
+            "page": 1,
+            "bbox": [
+              320,
+              194,
+              331,
+              319
+            ]
+          },
+          "quantity": {
+            "value": "130",
+            "page": 1,
+            "bbox": [
+              325,
+              620,
+              337,
+              645
+            ]
+          },
+          "unit_price": {
+            "value": "1.26",
+            "page": 1,
+            "bbox": [
+              325,
+              724,
+              337,
+              753
+            ]
+          },
+          "amount": {
+            "value": "139.23",
+            "page": 1,
+            "bbox": [
+              325,
+              891,
+              337,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "KTN-403030",
+            "page": 1,
+            "bbox": [
+              353,
+              63,
+              366,
+              149
+            ]
+          },
+          "description": {
+            "value": "Kotak karton 40x30x30cm",
+            "page": 1,
+            "bbox": [
+              354,
+              194,
+              365,
+              369
+            ]
+          },
+          "quantity": {
+            "value": "161",
+            "page": 1,
+            "bbox": [
+              353,
+              620,
+              366,
+              645
+            ]
+          },
+          "unit_price": {
+            "value": "1.46",
+            "page": 1,
+            "bbox": [
+              353,
+              724,
+              366,
+              753
+            ]
+          },
+          "amount": {
+            "value": "235.06",
+            "page": 1,
+            "bbox": [
+              353,
+              891,
+              366,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "BLT-M8-50",
+            "page": 1,
+            "bbox": [
+              377,
+              63,
+              389,
+              137
+            ]
+          },
+          "description": {
+            "value": "Bolt heksagon M8 x 50mm",
+            "page": 1,
+            "bbox": [
+              377,
+              194,
+              389,
+              373
+            ]
+          },
+          "quantity": {
+            "value": "46",
+            "page": 1,
+            "bbox": [
+              377,
+              628,
+              389,
+              645
+            ]
+          },
+          "unit_price": {
+            "value": "0.88",
+            "page": 1,
+            "bbox": [
+              377,
+              724,
+              389,
+              753
+            ]
+          },
+          "amount": {
+            "value": "40.48",
+            "page": 1,
+            "bbox": [
+              377,
+              899,
+              389,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "BLT-M8-50",
+            "page": 1,
+            "bbox": [
+              400,
+              63,
+              412,
+              137
+            ]
+          },
+          "description": {
+            "value": "Bolt heksagon M8 x 50mm",
+            "page": 1,
+            "bbox": [
+              400,
+              194,
+              412,
+              373
+            ]
+          },
+          "quantity": {
+            "value": "9.50",
+            "page": 1,
+            "bbox": [
+              400,
+              615,
+              412,
+              645
+            ]
+          },
+          "unit_price": {
+            "value": "0.27",
+            "page": 1,
+            "bbox": [
+              400,
+              724,
+              412,
+              753
+            ]
+          },
+          "amount": {
+            "value": "2.31",
+            "page": 1,
+            "bbox": [
+              400,
+              908,
+              412,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "BLT-M8-50",
+            "page": 1,
+            "bbox": [
+              423,
+              63,
+              435,
+              137
+            ]
+          },
+          "description": {
+            "value": "Bolt heksagon M8 x 50mm",
+            "page": 1,
+            "bbox": [
+              423,
+              194,
+              435,
+              373
+            ]
+          },
+          "quantity": {
+            "value": "172",
+            "page": 1,
+            "bbox": [
+              423,
+              620,
+              435,
+              645
+            ]
+          },
+          "unit_price": {
+            "value": "0.88",
+            "page": 1,
+            "bbox": [
+              423,
+              724,
+              435,
+              753
+            ]
+          },
+          "amount": {
+            "value": "151.36",
+            "page": 1,
+            "bbox": [
+              423,
+              891,
+              435,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "PTA-48",
+            "page": 1,
+            "bbox": [
+              446,
+              63,
+              458,
+              113
+            ]
+          },
+          "description": {
+            "value": "Pita pelekat 48mm",
+            "page": 1,
+            "bbox": [
+              447,
+              194,
+              458,
+              319
+            ]
+          },
+          "quantity": {
+            "value": "49",
+            "page": 1,
+            "bbox": [
+              446,
+              628,
+              458,
+              645
+            ]
+          },
+          "unit_price": {
+            "value": "1.40",
+            "page": 1,
+            "bbox": [
+              446,
+              724,
+              458,
+              753
+            ]
+          },
+          "amount": {
+            "value": "68.60",
+            "page": 1,
+            "bbox": [
+              446,
+              899,
+              458,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "BLT-M8-50",
+            "page": 1,
+            "bbox": [
+              469,
+              63,
+              482,
+              137
+            ]
+          },
+          "description": {
+            "value": "Bolt heksagon M8 x 50mm",
+            "page": 1,
+            "bbox": [
+              470,
+              194,
+              481,
+              373
+            ]
+          },
+          "quantity": {
+            "value": "72",
+            "page": 1,
+            "bbox": [
+              469,
+              628,
+              482,
+              645
+            ]
+          },
+          "unit_price": {
+            "value": "0.63",
+            "page": 1,
+            "bbox": [
+              469,
+              724,
+              482,
+              753
+            ]
+          },
+          "amount": {
+            "value": "45.36",
+            "page": 1,
+            "bbox": [
+              469,
+              899,
+              482,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "BLT-M8-50",
+            "page": 1,
+            "bbox": [
+              492,
+              63,
+              505,
+              137
+            ]
+          },
+          "description": {
+            "value": "Bolt heksagon M8 x 50mm",
+            "page": 1,
+            "bbox": [
+              493,
+              194,
+              504,
+              373
+            ]
+          },
+          "quantity": {
+            "value": "15.25",
+            "page": 1,
+            "bbox": [
+              492,
+              607,
+              505,
+              645
+            ]
+          },
+          "unit_price": {
+            "value": "0.38",
+            "page": 1,
+            "bbox": [
+              492,
+              724,
+              505,
+              753
+            ]
+          },
+          "amount": {
+            "value": "5.80",
+            "page": 1,
+            "bbox": [
+              492,
+              908,
+              505,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "MNY-HID-20",
+            "page": 1,
+            "bbox": [
+              515,
+              63,
+              528,
+              148
+            ]
+          },
+          "description": {
+            "value": "Minyak hidraulik 20L",
+            "page": 1,
+            "bbox": [
+              516,
+              194,
+              528,
+              332
+            ]
+          },
+          "quantity": {
+            "value": "141",
+            "page": 1,
+            "bbox": [
+              515,
+              620,
+              528,
+              645
+            ]
+          },
+          "unit_price": {
+            "value": "105.75",
+            "page": 1,
+            "bbox": [
+              515,
+              707,
+              528,
+              753
+            ]
+          },
+          "amount": {
+            "value": "14910.75",
+            "page": 1,
+            "bbox": [
+              515,
+              870,
+              528,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "BLT-M8-50",
+            "page": 1,
+            "bbox": [
+              544,
+              63,
+              556,
+              137
+            ]
+          },
+          "description": {
+            "value": "Bolt heksagon M8 x 50mm",
+            "page": 1,
+            "bbox": [
+              539,
+              194,
+              550,
+              373
+            ]
+          },
+          "quantity": {
+            "value": "45",
+            "page": 1,
+            "bbox": [
+              544,
+              628,
+              556,
+              645
+            ]
+          },
+          "unit_price": {
+            "value": "0.20",
+            "page": 1,
+            "bbox": [
+              544,
+              724,
+              556,
+              753
+            ]
+          },
+          "amount": {
+            "value": "8.55",
+            "page": 1,
+            "bbox": [
+              544,
+              908,
+              556,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "PTA-48",
+            "page": 1,
+            "bbox": [
+              572,
+              63,
+              585,
+              113
+            ]
+          },
+          "description": {
+            "value": "Pita pelekat 48mm",
+            "page": 1,
+            "bbox": [
+              573,
+              194,
+              585,
+              319
+            ]
+          },
+          "quantity": {
+            "value": "18.50",
+            "page": 1,
+            "bbox": [
+              572,
+              607,
+              585,
+              645
+            ]
+          },
+          "unit_price": {
+            "value": "1.02",
+            "page": 1,
+            "bbox": [
+              572,
+              724,
+              585,
+              753
+            ]
+          },
+          "amount": {
+            "value": "17.93",
+            "page": 1,
+            "bbox": [
+              572,
+              899,
+              585,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "PTA-48",
+            "page": 1,
+            "bbox": [
+              601,
+              63,
+              613,
+              113
+            ]
+          },
+          "description": {
+            "value": "Pita pelekat 48mm (special packing, please handle with care)",
+            "page": 1,
+            "bbox": [
+              596,
+              194,
+              619,
+              475
+            ]
+          },
+          "quantity": {
+            "value": "28.25",
+            "page": 1,
+            "bbox": [
+              601,
+              607,
+              613,
+              645
+            ]
+          },
+          "unit_price": {
+            "value": "2.40",
+            "page": 1,
+            "bbox": [
+              601,
+              724,
+              613,
+              753
+            ]
+          },
+          "amount": {
+            "value": "67.80",
+            "page": 1,
+            "bbox": [
+              601,
+              899,
+              613,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "PTA-48",
+            "page": 1,
+            "bbox": [
+              629,
+              63,
+              642,
+              113
+            ]
+          },
+          "description": {
+            "value": "Pita pelekat 48mm",
+            "page": 1,
+            "bbox": [
+              630,
+              194,
+              642,
+              319
+            ]
+          },
+          "quantity": {
+            "value": "172",
+            "page": 1,
+            "bbox": [
+              629,
+              620,
+              642,
+              645
+            ]
+          },
+          "unit_price": {
+            "value": "2.38",
+            "page": 1,
+            "bbox": [
+              629,
+              724,
+              642,
+              753
+            ]
+          },
+          "amount": {
+            "value": "388.89",
+            "page": 1,
+            "bbox": [
+              629,
+              891,
+              642,
+              937
+            ]
+          }
+        }
+      ],
+      "totals": {
+        "subtotal": "17377.88",
+        "tax": "1251.21",
+        "total": "16891.30",
+        "tax_rate": 8
+      },
+      "meta": {
+        "other_party": "Pacific Retail Holdings Pte Ltd",
+        "locale": "ms",
+        "currency": "MYR",
+        "currency_mode": "symbol",
+        "date_style": "iso",
+        "money_style": "space",
+        "watermark": null,
+        "carry_forward": false
+      }
+    }
+  ]
+}

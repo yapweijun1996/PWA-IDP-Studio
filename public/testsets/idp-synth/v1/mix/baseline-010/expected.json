@@ -1,0 +1,994 @@
+{
+  "schema": "synth-expected@1",
+  "id": "baseline-010",
+  "seed": 771292,
+  "quality": "clean",
+  "tags": [
+    "baseline",
+    "statement",
+    "single_page"
+  ],
+  "file": "source.pdf",
+  "page_count": 1,
+  "noise_pages": [],
+  "documents": [
+    {
+      "index": 0,
+      "document_type": "statement",
+      "page_range": [
+        1,
+        1
+      ],
+      "fields": [
+        {
+          "key": "statement_date",
+          "value": "2025-06-27",
+          "printed": "27/06/2025",
+          "page": 1,
+          "bbox": [
+            78,
+            699,
+            90,
+            775
+          ]
+        },
+        {
+          "key": "supplier_name",
+          "value": "Island Chemical Distributors",
+          "printed": "Island Chemical Distributors",
+          "page": 1,
+          "bbox": [
+            40,
+            55,
+            56,
+            329
+          ]
+        },
+        {
+          "key": "period",
+          "value": "10/06/2025 - 27/06/2025",
+          "printed": "10/06/2025 - 27/06/2025",
+          "page": 1,
+          "bbox": [
+            95,
+            699,
+            108,
+            864
+          ]
+        },
+        {
+          "key": "opening_balance",
+          "value": "17727.65",
+          "printed": "17,727.65",
+          "page": 1,
+          "bbox": [
+            113,
+            699,
+            126,
+            767
+          ]
+        },
+        {
+          "key": "closing_balance",
+          "value": "17287.79",
+          "printed": "17,287.79",
+          "page": 1,
+          "bbox": [
+            131,
+            699,
+            144,
+            767
+          ]
+        },
+        {
+          "key": "currency",
+          "value": "MYR",
+          "printed": "MYR",
+          "page": 1,
+          "bbox": [
+            149,
+            699,
+            162,
+            733
+          ]
+        }
+      ],
+      "line_items": [
+        {
+          "date": {
+            "value": "2025-06-10",
+            "page": 1,
+            "bbox": [
+              296,
+              63,
+              309,
+              139
+            ]
+          },
+          "reference": {
+            "value": "INV-040949",
+            "page": 1,
+            "bbox": [
+              296,
+              184,
+              309,
+              264
+            ]
+          },
+          "description": {
+            "value": "Credit note adjustment",
+            "page": 1,
+            "bbox": [
+              296,
+              332,
+              309,
+              485
+            ]
+          },
+          "debit": {
+            "value": "2425.31",
+            "page": 1,
+            "bbox": [
+              296,
+              626,
+              309,
+              685
+            ]
+          },
+          "balance": {
+            "value": "20152.96",
+            "page": 1,
+            "bbox": [
+              296,
+              870,
+              309,
+              937
+            ]
+          }
+        },
+        {
+          "date": {
+            "value": "2025-06-11",
+            "page": 1,
+            "bbox": [
+              320,
+              63,
+              332,
+              138
+            ]
+          },
+          "reference": {
+            "value": "CN-941242",
+            "page": 1,
+            "bbox": [
+              320,
+              184,
+              332,
+              261
+            ]
+          },
+          "description": {
+            "value": "Debit note",
+            "page": 1,
+            "bbox": [
+              319,
+              332,
+              332,
+              401
+            ]
+          },
+          "credit": {
+            "value": "2614.77",
+            "page": 1,
+            "bbox": [
+              320,
+              752,
+              332,
+              811
+            ]
+          },
+          "balance": {
+            "value": "17538.19",
+            "page": 1,
+            "bbox": [
+              320,
+              870,
+              332,
+              937
+            ]
+          }
+        },
+        {
+          "date": {
+            "value": "2025-06-12",
+            "page": 1,
+            "bbox": [
+              343,
+              63,
+              355,
+              139
+            ]
+          },
+          "reference": {
+            "value": "CN-927925",
+            "page": 1,
+            "bbox": [
+              343,
+              184,
+              355,
+              261
+            ]
+          },
+          "description": {
+            "value": "Sales invoice",
+            "page": 1,
+            "bbox": [
+              342,
+              332,
+              355,
+              422
+            ]
+          },
+          "credit": {
+            "value": "3677.77",
+            "page": 1,
+            "bbox": [
+              343,
+              752,
+              355,
+              811
+            ]
+          },
+          "balance": {
+            "value": "13860.42",
+            "page": 1,
+            "bbox": [
+              343,
+              870,
+              355,
+              937
+            ]
+          }
+        },
+        {
+          "date": {
+            "value": "2025-06-13",
+            "page": 1,
+            "bbox": [
+              366,
+              63,
+              378,
+              139
+            ]
+          },
+          "reference": {
+            "value": "DN-268789",
+            "page": 1,
+            "bbox": [
+              366,
+              184,
+              378,
+              261
+            ]
+          },
+          "description": {
+            "value": "Credit note adjustment",
+            "page": 1,
+            "bbox": [
+              365,
+              332,
+              378,
+              485
+            ]
+          },
+          "credit": {
+            "value": "321.84",
+            "page": 1,
+            "bbox": [
+              366,
+              765,
+              378,
+              811
+            ]
+          },
+          "balance": {
+            "value": "13538.58",
+            "page": 1,
+            "bbox": [
+              366,
+              870,
+              378,
+              937
+            ]
+          }
+        },
+        {
+          "date": {
+            "value": "2025-06-14",
+            "page": 1,
+            "bbox": [
+              389,
+              63,
+              401,
+              139
+            ]
+          },
+          "reference": {
+            "value": "PMT-272103",
+            "page": 1,
+            "bbox": [
+              389,
+              184,
+              401,
+              270
+            ]
+          },
+          "description": {
+            "value": "Goods returned",
+            "page": 1,
+            "bbox": [
+              389,
+              332,
+              401,
+              438
+            ]
+          },
+          "debit": {
+            "value": "800.88",
+            "page": 1,
+            "bbox": [
+              389,
+              639,
+              401,
+              685
+            ]
+          },
+          "balance": {
+            "value": "14339.46",
+            "page": 1,
+            "bbox": [
+              389,
+              870,
+              401,
+              937
+            ]
+          }
+        },
+        {
+          "date": {
+            "value": "2025-06-15",
+            "page": 1,
+            "bbox": [
+              412,
+              63,
+              425,
+              139
+            ]
+          },
+          "reference": {
+            "value": "CN-019726",
+            "page": 1,
+            "bbox": [
+              412,
+              184,
+              425,
+              261
+            ]
+          },
+          "description": {
+            "value": "Goods returned",
+            "page": 1,
+            "bbox": [
+              412,
+              332,
+              424,
+              438
+            ]
+          },
+          "credit": {
+            "value": "3095.70",
+            "page": 1,
+            "bbox": [
+              412,
+              752,
+              425,
+              811
+            ]
+          },
+          "balance": {
+            "value": "11243.76",
+            "page": 1,
+            "bbox": [
+              412,
+              871,
+              425,
+              937
+            ]
+          }
+        },
+        {
+          "date": {
+            "value": "2025-06-16",
+            "page": 1,
+            "bbox": [
+              435,
+              63,
+              448,
+              139
+            ]
+          },
+          "reference": {
+            "value": "INV-578507",
+            "page": 1,
+            "bbox": [
+              435,
+              184,
+              448,
+              264
+            ]
+          },
+          "description": {
+            "value": "Goods returned",
+            "page": 1,
+            "bbox": [
+              435,
+              332,
+              447,
+              438
+            ]
+          },
+          "debit": {
+            "value": "4082.02",
+            "page": 1,
+            "bbox": [
+              435,
+              626,
+              448,
+              685
+            ]
+          },
+          "balance": {
+            "value": "15325.78",
+            "page": 1,
+            "bbox": [
+              435,
+              870,
+              448,
+              937
+            ]
+          }
+        },
+        {
+          "date": {
+            "value": "2025-06-17",
+            "page": 1,
+            "bbox": [
+              458,
+              63,
+              471,
+              139
+            ]
+          },
+          "reference": {
+            "value": "DN-385743",
+            "page": 1,
+            "bbox": [
+              458,
+              184,
+              471,
+              261
+            ]
+          },
+          "description": {
+            "value": "Debit note",
+            "page": 1,
+            "bbox": [
+              458,
+              332,
+              471,
+              401
+            ]
+          },
+          "credit": {
+            "value": "770.13",
+            "page": 1,
+            "bbox": [
+              458,
+              765,
+              471,
+              811
+            ]
+          },
+          "balance": {
+            "value": "14555.65",
+            "page": 1,
+            "bbox": [
+              458,
+              870,
+              471,
+              937
+            ]
+          }
+        },
+        {
+          "date": {
+            "value": "2025-06-18",
+            "page": 1,
+            "bbox": [
+              482,
+              63,
+              494,
+              139
+            ]
+          },
+          "reference": {
+            "value": "DN-526559",
+            "page": 1,
+            "bbox": [
+              482,
+              184,
+              494,
+              261
+            ]
+          },
+          "description": {
+            "value": "Credit note adjustment",
+            "page": 1,
+            "bbox": [
+              481,
+              332,
+              494,
+              485
+            ]
+          },
+          "credit": {
+            "value": "1324.38",
+            "page": 1,
+            "bbox": [
+              482,
+              752,
+              494,
+              811
+            ]
+          },
+          "balance": {
+            "value": "13231.27",
+            "page": 1,
+            "bbox": [
+              482,
+              870,
+              494,
+              937
+            ]
+          }
+        },
+        {
+          "date": {
+            "value": "2025-06-19",
+            "page": 1,
+            "bbox": [
+              505,
+              63,
+              517,
+              139
+            ]
+          },
+          "reference": {
+            "value": "CN-730609",
+            "page": 1,
+            "bbox": [
+              505,
+              184,
+              517,
+              261
+            ]
+          },
+          "description": {
+            "value": "Bank transfer",
+            "page": 1,
+            "bbox": [
+              504,
+              332,
+              517,
+              422
+            ]
+          },
+          "debit": {
+            "value": "3670.82",
+            "page": 1,
+            "bbox": [
+              505,
+              626,
+              517,
+              685
+            ]
+          },
+          "balance": {
+            "value": "16902.09",
+            "page": 1,
+            "bbox": [
+              505,
+              870,
+              517,
+              937
+            ]
+          }
+        },
+        {
+          "date": {
+            "value": "2025-06-20",
+            "page": 1,
+            "bbox": [
+              528,
+              63,
+              540,
+              139
+            ]
+          },
+          "reference": {
+            "value": "PMT-037884",
+            "page": 1,
+            "bbox": [
+              528,
+              184,
+              540,
+              270
+            ]
+          },
+          "description": {
+            "value": "Service charge",
+            "page": 1,
+            "bbox": [
+              528,
+              332,
+              540,
+              433
+            ]
+          },
+          "debit": {
+            "value": "1180.13",
+            "page": 1,
+            "bbox": [
+              528,
+              626,
+              540,
+              685
+            ]
+          },
+          "balance": {
+            "value": "18082.22",
+            "page": 1,
+            "bbox": [
+              528,
+              870,
+              540,
+              937
+            ]
+          }
+        },
+        {
+          "date": {
+            "value": "2025-06-21",
+            "page": 1,
+            "bbox": [
+              551,
+              63,
+              564,
+              139
+            ]
+          },
+          "reference": {
+            "value": "PMT-589571",
+            "page": 1,
+            "bbox": [
+              551,
+              184,
+              564,
+              270
+            ]
+          },
+          "description": {
+            "value": "Credit note adjustment",
+            "page": 1,
+            "bbox": [
+              551,
+              332,
+              563,
+              485
+            ]
+          },
+          "credit": {
+            "value": "1271.69",
+            "page": 1,
+            "bbox": [
+              551,
+              752,
+              564,
+              811
+            ]
+          },
+          "balance": {
+            "value": "16810.53",
+            "page": 1,
+            "bbox": [
+              551,
+              870,
+              564,
+              937
+            ]
+          }
+        },
+        {
+          "date": {
+            "value": "2025-06-22",
+            "page": 1,
+            "bbox": [
+              574,
+              63,
+              587,
+              139
+            ]
+          },
+          "reference": {
+            "value": "CN-476025",
+            "page": 1,
+            "bbox": [
+              574,
+              184,
+              587,
+              261
+            ]
+          },
+          "description": {
+            "value": "Credit note adjustment",
+            "page": 1,
+            "bbox": [
+              574,
+              332,
+              586,
+              485
+            ]
+          },
+          "credit": {
+            "value": "2182.88",
+            "page": 1,
+            "bbox": [
+              574,
+              752,
+              587,
+              811
+            ]
+          },
+          "balance": {
+            "value": "14627.65",
+            "page": 1,
+            "bbox": [
+              574,
+              870,
+              587,
+              937
+            ]
+          }
+        },
+        {
+          "date": {
+            "value": "2025-06-23",
+            "page": 1,
+            "bbox": [
+              597,
+              63,
+              610,
+              139
+            ]
+          },
+          "reference": {
+            "value": "PMT-504484",
+            "page": 1,
+            "bbox": [
+              597,
+              184,
+              610,
+              270
+            ]
+          },
+          "description": {
+            "value": "Debit note",
+            "page": 1,
+            "bbox": [
+              597,
+              332,
+              609,
+              401
+            ]
+          },
+          "debit": {
+            "value": "2169.51",
+            "page": 1,
+            "bbox": [
+              597,
+              626,
+              610,
+              685
+            ]
+          },
+          "balance": {
+            "value": "16797.16",
+            "page": 1,
+            "bbox": [
+              597,
+              870,
+              610,
+              937
+            ]
+          }
+        },
+        {
+          "date": {
+            "value": "2025-06-24",
+            "page": 1,
+            "bbox": [
+              621,
+              63,
+              633,
+              139
+            ]
+          },
+          "reference": {
+            "value": "CN-626382",
+            "page": 1,
+            "bbox": [
+              621,
+              184,
+              633,
+              261
+            ]
+          },
+          "description": {
+            "value": "Debit note",
+            "page": 1,
+            "bbox": [
+              620,
+              332,
+              633,
+              401
+            ]
+          },
+          "credit": {
+            "value": "3958.80",
+            "page": 1,
+            "bbox": [
+              621,
+              752,
+              633,
+              811
+            ]
+          },
+          "balance": {
+            "value": "12838.36",
+            "page": 1,
+            "bbox": [
+              621,
+              870,
+              633,
+              937
+            ]
+          }
+        },
+        {
+          "date": {
+            "value": "2025-06-25",
+            "page": 1,
+            "bbox": [
+              644,
+              63,
+              656,
+              139
+            ]
+          },
+          "reference": {
+            "value": "INV-703272",
+            "page": 1,
+            "bbox": [
+              644,
+              184,
+              656,
+              264
+            ]
+          },
+          "description": {
+            "value": "Payment received - thank you",
+            "page": 1,
+            "bbox": [
+              643,
+              332,
+              656,
+              532
+            ]
+          },
+          "debit": {
+            "value": "3408.30",
+            "page": 1,
+            "bbox": [
+              644,
+              626,
+              656,
+              685
+            ]
+          },
+          "balance": {
+            "value": "16246.66",
+            "page": 1,
+            "bbox": [
+              644,
+              870,
+              656,
+              937
+            ]
+          }
+        },
+        {
+          "date": {
+            "value": "2025-06-26",
+            "page": 1,
+            "bbox": [
+              667,
+              63,
+              679,
+              139
+            ]
+          },
+          "reference": {
+            "value": "DN-463079",
+            "page": 1,
+            "bbox": [
+              667,
+              184,
+              679,
+              261
+            ]
+          },
+          "description": {
+            "value": "Credit note adjustment",
+            "page": 1,
+            "bbox": [
+              666,
+              332,
+              679,
+              485
+            ]
+          },
+          "debit": {
+            "value": "1041.13",
+            "page": 1,
+            "bbox": [
+              667,
+              626,
+              679,
+              685
+            ]
+          },
+          "balance": {
+            "value": "17287.79",
+            "page": 1,
+            "bbox": [
+              667,
+              870,
+              679,
+              937
+            ]
+          }
+        }
+      ],
+      "meta": {
+        "other_party": "Orchid Manufacturing Pte Ltd",
+        "locale": "en",
+        "currency": "MYR",
+        "currency_mode": "code",
+        "date_style": "dmy",
+        "money_style": "us",
+        "watermark": null,
+        "carry_forward": false
+      }
+    }
+  ]
+}

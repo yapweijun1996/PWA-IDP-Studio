@@ -1,0 +1,376 @@
+{
+  "schema": "synth-expected@1",
+  "id": "baseline-001",
+  "seed": 700021,
+  "quality": "clean",
+  "tags": [
+    "baseline",
+    "purchase_invoice",
+    "single_page"
+  ],
+  "file": "source.pdf",
+  "page_count": 1,
+  "noise_pages": [],
+  "documents": [
+    {
+      "index": 0,
+      "document_type": "purchase_invoice",
+      "page_range": [
+        1,
+        1
+      ],
+      "fields": [
+        {
+          "key": "invoice_no",
+          "value": "INV/26/77511",
+          "printed": "INV/26/77511",
+          "page": 1,
+          "bbox": [
+            76,
+            717,
+            87,
+            822
+          ]
+        },
+        {
+          "key": "invoice_date",
+          "value": "2026-02-19",
+          "printed": "19 Feb 2026",
+          "page": 1,
+          "bbox": [
+            92,
+            717,
+            104,
+            813
+          ]
+        },
+        {
+          "key": "supplier_name",
+          "value": "Fujiwara Industrial Co., Ltd",
+          "printed": "Fujiwara Industrial Co., Ltd",
+          "page": 1,
+          "bbox": [
+            40,
+            55,
+            56,
+            394
+          ]
+        },
+        {
+          "key": "currency",
+          "value": "SGD",
+          "printed": "S$",
+          "page": 1,
+          "bbox": [
+            408,
+            817,
+            421,
+            836
+          ]
+        },
+        {
+          "key": "subtotal_amount",
+          "value": "123685.93",
+          "printed": "123685.93",
+          "page": 1,
+          "bbox": [
+            370,
+            856,
+            381,
+            935
+          ]
+        },
+        {
+          "key": "tax_amount",
+          "value": "11131.73",
+          "printed": "11131.73",
+          "page": 1,
+          "bbox": [
+            388,
+            865,
+            400,
+            935
+          ]
+        },
+        {
+          "key": "total_amount",
+          "value": "134817.66",
+          "printed": "134817.66",
+          "page": 1,
+          "bbox": [
+            408,
+            846,
+            421,
+            935
+          ]
+        }
+      ],
+      "line_items": [
+        {
+          "stock_code": {
+            "value": "MTR-3PH-2K",
+            "page": 1,
+            "bbox": [
+              269,
+              63,
+              281,
+              150
+            ]
+          },
+          "description": {
+            "value": "Motor 3-phase 2.2kW 4P",
+            "page": 1,
+            "bbox": [
+              270,
+              194,
+              282,
+              385
+            ]
+          },
+          "quantity": {
+            "value": "172",
+            "page": 1,
+            "bbox": [
+              269,
+              621,
+              281,
+              647
+            ]
+          },
+          "uom": {
+            "value": "EA",
+            "page": 1,
+            "bbox": [
+              269,
+              662,
+              281,
+              680
+            ]
+          },
+          "unit_price": {
+            "value": "715.98",
+            "page": 1,
+            "bbox": [
+              269,
+              764,
+              281,
+              816
+            ]
+          },
+          "amount": {
+            "value": "123148.56",
+            "page": 1,
+            "bbox": [
+              269,
+              859,
+              281,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "LBL-A5-500",
+            "page": 1,
+            "bbox": [
+              292,
+              63,
+              304,
+              150
+            ]
+          },
+          "description": {
+            "value": "Thermal label A5 (500/roll)",
+            "page": 1,
+            "bbox": [
+              293,
+              194,
+              305,
+              429
+            ]
+          },
+          "quantity": {
+            "value": "15",
+            "page": 1,
+            "bbox": [
+              292,
+              630,
+              304,
+              647
+            ]
+          },
+          "uom": {
+            "value": "ROLL",
+            "page": 1,
+            "bbox": [
+              292,
+              662,
+              304,
+              697
+            ]
+          },
+          "unit_price": {
+            "value": "14.95",
+            "page": 1,
+            "bbox": [
+              292,
+              773,
+              304,
+              816
+            ]
+          },
+          "amount": {
+            "value": "224.25",
+            "page": 1,
+            "bbox": [
+              292,
+              885,
+              304,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "PPR-A4-80",
+            "page": 1,
+            "bbox": [
+              316,
+              63,
+              327,
+              141
+            ]
+          },
+          "description": {
+            "value": "Copy paper A4 80gsm \"Premium\"",
+            "page": 1,
+            "bbox": [
+              316,
+              194,
+              328,
+              446
+            ]
+          },
+          "quantity": {
+            "value": "17",
+            "page": 1,
+            "bbox": [
+              316,
+              630,
+              327,
+              647
+            ]
+          },
+          "uom": {
+            "value": "RM",
+            "page": 1,
+            "bbox": [
+              316,
+              662,
+              327,
+              680
+            ]
+          },
+          "unit_price": {
+            "value": "8.10",
+            "page": 1,
+            "bbox": [
+              316,
+              781,
+              327,
+              816
+            ]
+          },
+          "amount": {
+            "value": "137.70",
+            "page": 1,
+            "bbox": [
+              316,
+              885,
+              327,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "TAP-48-CL",
+            "page": 1,
+            "bbox": [
+              339,
+              63,
+              350,
+              141
+            ]
+          },
+          "description": {
+            "value": "Packing tape 48mm clear",
+            "page": 1,
+            "bbox": [
+              340,
+              194,
+              351,
+              394
+            ]
+          },
+          "quantity": {
+            "value": "179",
+            "page": 1,
+            "bbox": [
+              339,
+              621,
+              350,
+              647
+            ]
+          },
+          "uom": {
+            "value": "ROLL",
+            "page": 1,
+            "bbox": [
+              339,
+              662,
+              350,
+              697
+            ]
+          },
+          "unit_price": {
+            "value": "0.98",
+            "page": 1,
+            "bbox": [
+              339,
+              781,
+              350,
+              816
+            ]
+          },
+          "amount": {
+            "value": "175.42",
+            "page": 1,
+            "bbox": [
+              339,
+              885,
+              350,
+              937
+            ]
+          }
+        }
+      ],
+      "totals": {
+        "subtotal": "123685.93",
+        "tax": "11131.73",
+        "total": "134817.66",
+        "tax_rate": 9
+      },
+      "meta": {
+        "other_party": "Northwind Assembly Sdn Bhd",
+        "locale": "en",
+        "currency": "SGD",
+        "currency_mode": "symbol",
+        "date_style": "dmon",
+        "money_style": "plain",
+        "watermark": null,
+        "carry_forward": false
+      }
+    }
+  ]
+}

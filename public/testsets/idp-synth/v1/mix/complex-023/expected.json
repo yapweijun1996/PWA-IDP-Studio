@@ -1,0 +1,243 @@
+{
+  "schema": "synth-expected@1",
+  "id": "complex-023",
+  "seed": 1064295,
+  "quality": "scan",
+  "tags": [
+    "complex",
+    "locale_zh",
+    "cjk",
+    "single_page"
+  ],
+  "file": "source.pdf",
+  "page_count": 1,
+  "noise_pages": [],
+  "documents": [
+    {
+      "index": 0,
+      "document_type": "delivery_order",
+      "page_range": [
+        1,
+        1
+      ],
+      "fields": [
+        {
+          "key": "do_no",
+          "value": "DO-2026-786471",
+          "printed": "DO-2026-786471",
+          "page": 1,
+          "bbox": [
+            79,
+            684,
+            92,
+            800
+          ]
+        },
+        {
+          "key": "delivery_date",
+          "value": "2026-02-01",
+          "printed": "2026-02-01",
+          "page": 1,
+          "bbox": [
+            97,
+            683,
+            110,
+            761
+          ]
+        },
+        {
+          "key": "customer_name",
+          "value": "鼎盛电子科技有限公司",
+          "printed": "鼎盛电子科技有限公司",
+          "page": 1,
+          "bbox": [
+            161,
+            71,
+            179,
+            276
+          ]
+        }
+      ],
+      "line_items": [
+        {
+          "stock_code": {
+            "value": "BZ-4030",
+            "page": 1,
+            "bbox": [
+              258,
+              104,
+              271,
+              162
+            ]
+          },
+          "description": {
+            "value": "包装纸箱 40×30×30cm",
+            "page": 1,
+            "bbox": [
+              259,
+              235,
+              272,
+              389
+            ]
+          },
+          "uom": {
+            "value": "EA",
+            "page": 1,
+            "bbox": [
+              262,
+              816,
+              275,
+              837
+            ]
+          },
+          "quantity": {
+            "value": "96",
+            "page": 1,
+            "bbox": [
+              263,
+              923,
+              276,
+              940
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "LJ-M8-50",
+            "page": 1,
+            "bbox": [
+              281,
+              103,
+              294,
+              167
+            ]
+          },
+          "description": {
+            "value": "螺栓 M8×50 镀锌",
+            "page": 1,
+            "bbox": [
+              282,
+              234,
+              295,
+              351
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              286,
+              816,
+              298,
+              847
+            ]
+          },
+          "quantity": {
+            "value": "35",
+            "page": 1,
+            "bbox": [
+              286,
+              923,
+              299,
+              940
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "DL-3X2",
+            "page": 1,
+            "bbox": [
+              304,
+              103,
+              317,
+              154
+            ]
+          },
+          "description": {
+            "value": "电缆 3×2.5mm²",
+            "page": 1,
+            "bbox": [
+              306,
+              234,
+              318,
+              338
+            ]
+          },
+          "uom": {
+            "value": "M",
+            "page": 1,
+            "bbox": [
+              309,
+              816,
+              321,
+              829
+            ]
+          },
+          "quantity": {
+            "value": "34.50",
+            "page": 1,
+            "bbox": [
+              309,
+              901,
+              322,
+              939
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "SK-20L",
+            "page": 1,
+            "bbox": [
+              327,
+              103,
+              340,
+              153
+            ]
+          },
+          "description": {
+            "value": "液压油 20升桶装",
+            "page": 1,
+            "bbox": [
+              329,
+              234,
+              341,
+              347
+            ]
+          },
+          "uom": {
+            "value": "DRM",
+            "page": 1,
+            "bbox": [
+              332,
+              816,
+              345,
+              850
+            ]
+          },
+          "quantity": {
+            "value": "80",
+            "page": 1,
+            "bbox": [
+              333,
+              922,
+              345,
+              939
+            ]
+          }
+        }
+      ],
+      "meta": {
+        "other_party": "Orchid Manufacturing Pte Ltd",
+        "locale": "zh",
+        "currency": "SGD",
+        "currency_mode": "symbol",
+        "date_style": "iso",
+        "money_style": "space",
+        "watermark": null,
+        "carry_forward": false
+      }
+    }
+  ]
+}

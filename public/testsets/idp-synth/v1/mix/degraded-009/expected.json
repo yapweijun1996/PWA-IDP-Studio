@@ -1,0 +1,337 @@
+{
+  "schema": "synth-expected@1",
+  "id": "degraded-009",
+  "seed": 858401,
+  "quality": "scan",
+  "tags": [
+    "degraded",
+    "scan",
+    "purchase_invoice",
+    "single_page"
+  ],
+  "file": "source.pdf",
+  "page_count": 1,
+  "noise_pages": [],
+  "documents": [
+    {
+      "index": 0,
+      "document_type": "purchase_invoice",
+      "page_range": [
+        1,
+        1
+      ],
+      "fields": [
+        {
+          "key": "invoice_no",
+          "value": "INV-2025-587944",
+          "printed": "INV-2025-587944",
+          "page": 1,
+          "bbox": [
+            75,
+            683,
+            88,
+            802
+          ]
+        },
+        {
+          "key": "invoice_date",
+          "value": "2025-03-04",
+          "printed": "2025-03-04",
+          "page": 1,
+          "bbox": [
+            93,
+            683,
+            106,
+            761
+          ]
+        },
+        {
+          "key": "supplier_name",
+          "value": "Delta Fastener Supplies",
+          "printed": "Delta Fastener Supplies",
+          "page": 1,
+          "bbox": [
+            42,
+            48,
+            60,
+            276
+          ]
+        },
+        {
+          "key": "currency",
+          "value": "SGD",
+          "printed": "S$",
+          "page": 1,
+          "bbox": [
+            435,
+            845,
+            448,
+            865
+          ]
+        },
+        {
+          "key": "subtotal_amount",
+          "value": "2609.19",
+          "printed": "2,609.19",
+          "page": 1,
+          "bbox": [
+            394,
+            874,
+            407,
+            933
+          ]
+        },
+        {
+          "key": "tax_amount",
+          "value": "234.83",
+          "printed": "234.83",
+          "page": 1,
+          "bbox": [
+            414,
+            887,
+            426,
+            933
+          ]
+        },
+        {
+          "key": "total_amount",
+          "value": "2844.02",
+          "printed": "2,844.02",
+          "page": 1,
+          "bbox": [
+            434,
+            870,
+            448,
+            934
+          ]
+        }
+      ],
+      "line_items": [
+        {
+          "description": {
+            "value": "Hex bolt M8 x 50mm zinc",
+            "page": 1,
+            "bbox": [
+              299,
+              59,
+              312,
+              229
+            ]
+          },
+          "quantity": {
+            "value": "16",
+            "page": 1,
+            "bbox": [
+              295,
+              627,
+              308,
+              644
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              295,
+              659,
+              307,
+              690
+            ]
+          },
+          "unit_price": {
+            "value": "0.67",
+            "page": 1,
+            "bbox": [
+              294,
+              783,
+              306,
+              813
+            ]
+          },
+          "amount": {
+            "value": "10.72",
+            "page": 1,
+            "bbox": [
+              293,
+              896,
+              305,
+              934
+            ]
+          }
+        },
+        {
+          "description": {
+            "value": "Air filter element Ø120",
+            "page": 1,
+            "bbox": [
+              323,
+              60,
+              335,
+              210
+            ]
+          },
+          "quantity": {
+            "value": "51",
+            "page": 1,
+            "bbox": [
+              318,
+              627,
+              331,
+              644
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              318,
+              659,
+              331,
+              691
+            ]
+          },
+          "unit_price": {
+            "value": "30.43",
+            "page": 1,
+            "bbox": [
+              317,
+              775,
+              330,
+              813
+            ]
+          },
+          "amount": {
+            "value": "1551.93",
+            "page": 1,
+            "bbox": [
+              316,
+              875,
+              329,
+              934
+            ]
+          }
+        },
+        {
+          "description": {
+            "value": "Packing tape 48mm clear",
+            "page": 1,
+            "bbox": [
+              346,
+              60,
+              359,
+              231
+            ]
+          },
+          "quantity": {
+            "value": "37",
+            "page": 1,
+            "bbox": [
+              341,
+              628,
+              354,
+              645
+            ]
+          },
+          "uom": {
+            "value": "ROLL",
+            "page": 1,
+            "bbox": [
+              341,
+              660,
+              354,
+              699
+            ]
+          },
+          "unit_price": {
+            "value": "2.09",
+            "page": 1,
+            "bbox": [
+              340,
+              784,
+              353,
+              814
+            ]
+          },
+          "amount": {
+            "value": "77.33",
+            "page": 1,
+            "bbox": [
+              339,
+              896,
+              352,
+              934
+            ]
+          }
+        },
+        {
+          "description": {
+            "value": "Nitrile gloves size L",
+            "page": 1,
+            "bbox": [
+              369,
+              61,
+              382,
+              191
+            ]
+          },
+          "quantity": {
+            "value": "89",
+            "page": 1,
+            "bbox": [
+              365,
+              628,
+              377,
+              645
+            ]
+          },
+          "uom": {
+            "value": "BOX",
+            "page": 1,
+            "bbox": [
+              364,
+              660,
+              377,
+              692
+            ]
+          },
+          "unit_price": {
+            "value": "10.89",
+            "page": 1,
+            "bbox": [
+              363,
+              776,
+              376,
+              814
+            ]
+          },
+          "amount": {
+            "value": "969.21",
+            "page": 1,
+            "bbox": [
+              362,
+              888,
+              375,
+              935
+            ]
+          }
+        }
+      ],
+      "totals": {
+        "subtotal": "2609.19",
+        "tax": "234.83",
+        "total": "2844.02",
+        "tax_rate": 9
+      },
+      "meta": {
+        "other_party": "Pacific Retail Holdings Pte Ltd",
+        "locale": "en",
+        "currency": "SGD",
+        "currency_mode": "symbol",
+        "date_style": "iso",
+        "money_style": "us",
+        "watermark": null,
+        "carry_forward": true
+      }
+    }
+  ]
+}

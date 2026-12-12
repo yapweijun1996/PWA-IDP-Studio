@@ -23,3 +23,12 @@ Description ground truth is the item text plus its second line; serial/lot remar
 
 ## Not covered yet
 bank_receipt and payment_document, handwriting, negative/bracketed amounts, barcodes, rotated 90-degree pages, mixed-orientation bundles.
+
+## Published test sets (immutable, versioned)
+The app serves a fixed copy of the generated data from `public/testsets/<id>/v<N>/`, so a score always names the exact documents it came from.
+- Publish: `node --disable-warning=ExperimentalWarning scripts/testset/build.mjs --version=2 --suite=mix=test/synth --suite=bundles=test/synth-bundles --suite=hard=test/synth-hard`. It copies each case's source file and `expected.json`, writes `manifest.json` (every file with its SHA-256, one `set_hash`, the scorer version) and adds the set to `public/testsets/registry.json`.
+- It refuses to write into an existing version. A published version is never edited: change the data, publish the next version.
+- `npm run check:testsets` (part of `npm run check` and the deploy workflow) fails on any modified, missing or extra file, or when the manifest no longer matches the registry.
+- Test files are served as static files and excluded from the service worker precache, so they add nothing to the install size (precache stays at 40 entries); they are fetched when an evaluation runs.
+- v1 (2026-12-12): `mix` 48 cases (seed 7), `bundles` 12 files and `hard` 12 files (seed 21), 144 files, 51.7 MB. Chrome's PDF output is not byte-stable, so v1 was generated once and committed; it is never regenerated.
+- Known gaps in v1: no handwriting, rotated pages, bank receipts, payment documents or negative amounts, and one document per page.

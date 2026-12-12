@@ -1,0 +1,1146 @@
+{
+  "schema": "synth-expected@1",
+  "id": "complex-020",
+  "seed": 1040538,
+  "quality": "clean",
+  "tags": [
+    "complex",
+    "three_way",
+    "short_delivery",
+    "multipage"
+  ],
+  "file": "source.pdf",
+  "page_count": 3,
+  "noise_pages": [],
+  "group": {
+    "kind": "three_way",
+    "po_no": "PO-2025-423632"
+  },
+  "documents": [
+    {
+      "index": 0,
+      "document_type": "purchase_order",
+      "page_range": [
+        1,
+        1
+      ],
+      "fields": [
+        {
+          "key": "po_no",
+          "value": "PO-2025-423632",
+          "printed": "PO-2025-423632",
+          "page": 1,
+          "bbox": [
+            78,
+            706,
+            90,
+            822
+          ]
+        },
+        {
+          "key": "po_date",
+          "value": "2025-01-05",
+          "printed": "2025-01-05",
+          "page": 1,
+          "bbox": [
+            95,
+            706,
+            108,
+            784
+          ]
+        },
+        {
+          "key": "supplier_name",
+          "value": "Delta Fastener Supplies",
+          "printed": "Delta Fastener Supplies",
+          "page": 1,
+          "bbox": [
+            164,
+            67,
+            180,
+            295
+          ]
+        },
+        {
+          "key": "currency",
+          "value": "SGD",
+          "printed": "S$",
+          "page": 1,
+          "bbox": [
+            477,
+            846,
+            490,
+            866
+          ]
+        },
+        {
+          "key": "subtotal_amount",
+          "value": "5338.23",
+          "printed": "5,338.23",
+          "page": 1,
+          "bbox": [
+            417,
+            876,
+            429,
+            935
+          ]
+        },
+        {
+          "key": "tax_amount",
+          "value": "456.42",
+          "printed": "456.42",
+          "page": 1,
+          "bbox": [
+            456,
+            888,
+            469,
+            935
+          ]
+        },
+        {
+          "key": "total_amount",
+          "value": "5527.74",
+          "printed": "5,527.74",
+          "page": 1,
+          "bbox": [
+            477,
+            871,
+            490,
+            935
+          ]
+        },
+        {
+          "key": "discount",
+          "value": "266.91",
+          "printed": "266.91",
+          "page": 1,
+          "bbox": [
+            437,
+            888,
+            449,
+            935
+          ],
+          "optional": true
+        }
+      ],
+      "line_items": [
+        {
+          "stock_code": {
+            "value": "FLT-AIR-01",
+            "page": 1,
+            "bbox": [
+              266,
+              101,
+              278,
+              178
+            ]
+          },
+          "description": {
+            "value": "Air filter element Ø120",
+            "page": 1,
+            "bbox": [
+              261,
+              232,
+              272,
+              382
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              266,
+              584,
+              278,
+              615
+            ]
+          },
+          "quantity": {
+            "value": "78",
+            "page": 1,
+            "bbox": [
+              266,
+              691,
+              278,
+              708
+            ]
+          },
+          "unit_price": {
+            "value": "47.22",
+            "page": 1,
+            "bbox": [
+              266,
+              778,
+              278,
+              816
+            ]
+          },
+          "amount": {
+            "value": "3683.16",
+            "page": 1,
+            "bbox": [
+              266,
+              878,
+              278,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "WSH-8-FL",
+            "page": 1,
+            "bbox": [
+              294,
+              101,
+              307,
+              172
+            ]
+          },
+          "description": {
+            "value": "Flat washer 8mm",
+            "page": 1,
+            "bbox": [
+              295,
+              232,
+              306,
+              348
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              294,
+              584,
+              307,
+              615
+            ]
+          },
+          "quantity": {
+            "value": "13",
+            "page": 1,
+            "bbox": [
+              294,
+              691,
+              307,
+              708
+            ]
+          },
+          "unit_price": {
+            "value": "0.11",
+            "page": 1,
+            "bbox": [
+              294,
+              788,
+              307,
+              816
+            ]
+          },
+          "amount": {
+            "value": "1.43",
+            "page": 1,
+            "bbox": [
+              294,
+              908,
+              307,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "PEN-BLK-12",
+            "page": 1,
+            "bbox": [
+              323,
+              101,
+              335,
+              187
+            ]
+          },
+          "description": {
+            "value": "Ball pen black (12 pcs) ex-stock, see attached spec",
+            "page": 1,
+            "bbox": [
+              318,
+              232,
+              341,
+              419
+            ]
+          },
+          "uom": {
+            "value": "DOZ",
+            "page": 1,
+            "bbox": [
+              323,
+              584,
+              335,
+              616
+            ]
+          },
+          "quantity": {
+            "value": "37",
+            "page": 1,
+            "bbox": [
+              323,
+              691,
+              335,
+              708
+            ]
+          },
+          "unit_price": {
+            "value": "3.72",
+            "page": 1,
+            "bbox": [
+              323,
+              787,
+              335,
+              816
+            ]
+          },
+          "amount": {
+            "value": "137.64",
+            "page": 1,
+            "bbox": [
+              323,
+              891,
+              335,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "LBL-A5-500",
+            "page": 1,
+            "bbox": [
+              351,
+              101,
+              364,
+              181
+            ]
+          },
+          "description": {
+            "value": "Thermal label A5 (500/roll)",
+            "page": 1,
+            "bbox": [
+              352,
+              232,
+              363,
+              409
+            ]
+          },
+          "uom": {
+            "value": "ROLL",
+            "page": 1,
+            "bbox": [
+              351,
+              584,
+              364,
+              624
+            ]
+          },
+          "quantity": {
+            "value": "136",
+            "page": 1,
+            "bbox": [
+              351,
+              683,
+              364,
+              708
+            ]
+          },
+          "unit_price": {
+            "value": "9.40",
+            "page": 1,
+            "bbox": [
+              351,
+              787,
+              364,
+              816
+            ]
+          },
+          "amount": {
+            "value": "1278.40",
+            "page": 1,
+            "bbox": [
+              351,
+              878,
+              364,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "PPR-A4-80",
+            "page": 1,
+            "bbox": [
+              380,
+              101,
+              392,
+              177
+            ]
+          },
+          "description": {
+            "value": "Copy paper A4 80gsm \"Premium\" (special packing, please handle with care)",
+            "page": 1,
+            "bbox": [
+              375,
+              232,
+              398,
+              512
+            ]
+          },
+          "uom": {
+            "value": "RM",
+            "page": 1,
+            "bbox": [
+              380,
+              584,
+              392,
+              608
+            ]
+          },
+          "quantity": {
+            "value": "30",
+            "page": 1,
+            "bbox": [
+              380,
+              691,
+              392,
+              708
+            ]
+          },
+          "unit_price": {
+            "value": "7.92",
+            "page": 1,
+            "bbox": [
+              380,
+              787,
+              392,
+              816
+            ]
+          },
+          "amount": {
+            "value": "237.60",
+            "page": 1,
+            "bbox": [
+              380,
+              891,
+              392,
+              937
+            ]
+          }
+        }
+      ],
+      "totals": {
+        "subtotal": "5338.23",
+        "tax": "456.42",
+        "total": "5527.74",
+        "tax_rate": 9
+      },
+      "meta": {
+        "other_party": "Northwind Assembly Sdn Bhd",
+        "locale": "en",
+        "currency": "SGD",
+        "currency_mode": "symbol",
+        "date_style": "iso",
+        "money_style": "us",
+        "watermark": null,
+        "carry_forward": true
+      }
+    },
+    {
+      "index": 1,
+      "document_type": "delivery_order",
+      "page_range": [
+        2,
+        2
+      ],
+      "fields": [
+        {
+          "key": "do_no",
+          "value": "DO3470055",
+          "printed": "DO3470055",
+          "page": 2,
+          "bbox": [
+            78,
+            690,
+            90,
+            772
+          ]
+        },
+        {
+          "key": "delivery_date",
+          "value": "2025-01-05",
+          "printed": "5 Jan 2025",
+          "page": 2,
+          "bbox": [
+            95,
+            690,
+            108,
+            765
+          ]
+        },
+        {
+          "key": "customer_name",
+          "value": "Delta Fastener Supplies",
+          "printed": "Delta Fastener Supplies",
+          "page": 2,
+          "bbox": [
+            164,
+            67,
+            180,
+            295
+          ]
+        }
+      ],
+      "line_items": [
+        {
+          "stock_code": {
+            "value": "FLT-AIR-01",
+            "page": 2,
+            "bbox": [
+              266,
+              101,
+              278,
+              178
+            ]
+          },
+          "description": {
+            "value": "Air filter element Ø120",
+            "page": 2,
+            "bbox": [
+              261,
+              232,
+              272,
+              382
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 2,
+            "bbox": [
+              266,
+              814,
+              278,
+              845
+            ]
+          },
+          "quantity": {
+            "value": "78",
+            "page": 2,
+            "bbox": [
+              266,
+              920,
+              278,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "WSH-8-FL",
+            "page": 2,
+            "bbox": [
+              294,
+              101,
+              307,
+              172
+            ]
+          },
+          "description": {
+            "value": "Flat washer 8mm",
+            "page": 2,
+            "bbox": [
+              295,
+              232,
+              306,
+              348
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 2,
+            "bbox": [
+              294,
+              814,
+              307,
+              845
+            ]
+          },
+          "quantity": {
+            "value": "6",
+            "page": 2,
+            "bbox": [
+              294,
+              929,
+              307,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "PEN-BLK-12",
+            "page": 2,
+            "bbox": [
+              323,
+              101,
+              335,
+              187
+            ]
+          },
+          "description": {
+            "value": "Ball pen black (12 pcs) ex-stock, see attached spec",
+            "page": 2,
+            "bbox": [
+              318,
+              232,
+              341,
+              419
+            ]
+          },
+          "uom": {
+            "value": "DOZ",
+            "page": 2,
+            "bbox": [
+              323,
+              814,
+              335,
+              846
+            ]
+          },
+          "quantity": {
+            "value": "37",
+            "page": 2,
+            "bbox": [
+              323,
+              920,
+              335,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "LBL-A5-500",
+            "page": 2,
+            "bbox": [
+              351,
+              101,
+              364,
+              181
+            ]
+          },
+          "description": {
+            "value": "Thermal label A5 (500/roll)",
+            "page": 2,
+            "bbox": [
+              352,
+              232,
+              363,
+              409
+            ]
+          },
+          "uom": {
+            "value": "ROLL",
+            "page": 2,
+            "bbox": [
+              351,
+              814,
+              364,
+              853
+            ]
+          },
+          "quantity": {
+            "value": "136",
+            "page": 2,
+            "bbox": [
+              351,
+              912,
+              364,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "PPR-A4-80",
+            "page": 2,
+            "bbox": [
+              380,
+              101,
+              392,
+              177
+            ]
+          },
+          "description": {
+            "value": "Copy paper A4 80gsm \"Premium\" (special packing, please handle with care)",
+            "page": 2,
+            "bbox": [
+              375,
+              232,
+              398,
+              512
+            ]
+          },
+          "uom": {
+            "value": "RM",
+            "page": 2,
+            "bbox": [
+              380,
+              814,
+              392,
+              837
+            ]
+          },
+          "quantity": {
+            "value": "15",
+            "page": 2,
+            "bbox": [
+              380,
+              920,
+              392,
+              937
+            ]
+          }
+        }
+      ],
+      "meta": {
+        "other_party": "Northwind Assembly Sdn Bhd",
+        "locale": "en",
+        "currency": "SGD",
+        "currency_mode": "symbol",
+        "date_style": "dmon",
+        "money_style": "plain",
+        "watermark": null,
+        "carry_forward": false
+      }
+    },
+    {
+      "index": 2,
+      "document_type": "purchase_invoice",
+      "page_range": [
+        3,
+        3
+      ],
+      "fields": [
+        {
+          "key": "invoice_no",
+          "value": "INV-2506-3338",
+          "printed": "INV-2506-3338",
+          "page": 3,
+          "bbox": [
+            78,
+            678,
+            90,
+            780
+          ]
+        },
+        {
+          "key": "invoice_date",
+          "value": "2025-01-05",
+          "printed": "05.01.2025",
+          "page": 3,
+          "bbox": [
+            95,
+            678,
+            108,
+            754
+          ]
+        },
+        {
+          "key": "supplier_name",
+          "value": "Delta Fastener Supplies",
+          "printed": "Delta Fastener Supplies",
+          "page": 3,
+          "bbox": [
+            40,
+            55,
+            56,
+            284
+          ]
+        },
+        {
+          "key": "currency",
+          "value": "SGD",
+          "printed": "S$",
+          "page": 3,
+          "bbox": [
+            493,
+            846,
+            507,
+            866
+          ]
+        },
+        {
+          "key": "subtotal_amount",
+          "value": "5218.66",
+          "printed": "5,218.66",
+          "page": 3,
+          "bbox": [
+            453,
+            876,
+            465,
+            935
+          ]
+        },
+        {
+          "key": "tax_amount",
+          "value": "469.68",
+          "printed": "469.68",
+          "page": 3,
+          "bbox": [
+            473,
+            888,
+            485,
+            935
+          ]
+        },
+        {
+          "key": "total_amount",
+          "value": "5688.34",
+          "printed": "5,688.34",
+          "page": 3,
+          "bbox": [
+            493,
+            871,
+            507,
+            935
+          ]
+        }
+      ],
+      "line_items": [
+        {
+          "stock_code": {
+            "value": "FLT-AIR-01",
+            "page": 3,
+            "bbox": [
+              302,
+              101,
+              314,
+              178
+            ]
+          },
+          "description": {
+            "value": "Air filter element Ø120",
+            "page": 3,
+            "bbox": [
+              296,
+              232,
+              308,
+              382
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 3,
+            "bbox": [
+              302,
+              584,
+              314,
+              615
+            ]
+          },
+          "quantity": {
+            "value": "78",
+            "page": 3,
+            "bbox": [
+              302,
+              691,
+              314,
+              708
+            ]
+          },
+          "unit_price": {
+            "value": "47.22",
+            "page": 3,
+            "bbox": [
+              302,
+              778,
+              314,
+              816
+            ]
+          },
+          "amount": {
+            "value": "3683.16",
+            "page": 3,
+            "bbox": [
+              302,
+              878,
+              314,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "WSH-8-FL",
+            "page": 3,
+            "bbox": [
+              330,
+              101,
+              343,
+              172
+            ]
+          },
+          "description": {
+            "value": "Flat washer 8mm",
+            "page": 3,
+            "bbox": [
+              331,
+              232,
+              342,
+              348
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 3,
+            "bbox": [
+              330,
+              584,
+              343,
+              615
+            ]
+          },
+          "quantity": {
+            "value": "6",
+            "page": 3,
+            "bbox": [
+              330,
+              699,
+              343,
+              708
+            ]
+          },
+          "unit_price": {
+            "value": "0.11",
+            "page": 3,
+            "bbox": [
+              330,
+              788,
+              343,
+              816
+            ]
+          },
+          "amount": {
+            "value": "0.66",
+            "page": 3,
+            "bbox": [
+              330,
+              908,
+              343,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "PEN-BLK-12",
+            "page": 3,
+            "bbox": [
+              359,
+              101,
+              371,
+              187
+            ]
+          },
+          "description": {
+            "value": "Ball pen black (12 pcs) ex-stock, see attached spec",
+            "page": 3,
+            "bbox": [
+              353,
+              232,
+              377,
+              419
+            ]
+          },
+          "uom": {
+            "value": "DOZ",
+            "page": 3,
+            "bbox": [
+              359,
+              584,
+              371,
+              616
+            ]
+          },
+          "quantity": {
+            "value": "37",
+            "page": 3,
+            "bbox": [
+              359,
+              691,
+              371,
+              708
+            ]
+          },
+          "unit_price": {
+            "value": "3.72",
+            "page": 3,
+            "bbox": [
+              359,
+              787,
+              371,
+              816
+            ]
+          },
+          "amount": {
+            "value": "137.64",
+            "page": 3,
+            "bbox": [
+              359,
+              891,
+              371,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "LBL-A5-500",
+            "page": 3,
+            "bbox": [
+              387,
+              101,
+              400,
+              181
+            ]
+          },
+          "description": {
+            "value": "Thermal label A5 (500/roll)",
+            "page": 3,
+            "bbox": [
+              388,
+              232,
+              399,
+              409
+            ]
+          },
+          "uom": {
+            "value": "ROLL",
+            "page": 3,
+            "bbox": [
+              387,
+              584,
+              400,
+              624
+            ]
+          },
+          "quantity": {
+            "value": "136",
+            "page": 3,
+            "bbox": [
+              387,
+              683,
+              400,
+              708
+            ]
+          },
+          "unit_price": {
+            "value": "9.40",
+            "page": 3,
+            "bbox": [
+              387,
+              787,
+              400,
+              816
+            ]
+          },
+          "amount": {
+            "value": "1278.40",
+            "page": 3,
+            "bbox": [
+              387,
+              878,
+              400,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "PPR-A4-80",
+            "page": 3,
+            "bbox": [
+              416,
+              101,
+              428,
+              177
+            ]
+          },
+          "description": {
+            "value": "Copy paper A4 80gsm \"Premium\" (special packing, please handle with care)",
+            "page": 3,
+            "bbox": [
+              410,
+              232,
+              434,
+              512
+            ]
+          },
+          "uom": {
+            "value": "RM",
+            "page": 3,
+            "bbox": [
+              416,
+              584,
+              428,
+              608
+            ]
+          },
+          "quantity": {
+            "value": "15",
+            "page": 3,
+            "bbox": [
+              416,
+              691,
+              428,
+              708
+            ]
+          },
+          "unit_price": {
+            "value": "7.92",
+            "page": 3,
+            "bbox": [
+              416,
+              787,
+              428,
+              816
+            ]
+          },
+          "amount": {
+            "value": "118.80",
+            "page": 3,
+            "bbox": [
+              416,
+              892,
+              428,
+              937
+            ]
+          }
+        }
+      ],
+      "totals": {
+        "subtotal": "5218.66",
+        "tax": "469.68",
+        "total": "5688.34",
+        "tax_rate": 9
+      },
+      "meta": {
+        "other_party": "Northwind Assembly Sdn Bhd",
+        "locale": "en",
+        "currency": "SGD",
+        "currency_mode": "symbol",
+        "date_style": "dotted",
+        "money_style": "us",
+        "watermark": null,
+        "carry_forward": true
+      }
+    }
+  ]
+}

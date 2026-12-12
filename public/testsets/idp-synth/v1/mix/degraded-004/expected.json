@@ -1,0 +1,527 @@
+{
+  "schema": "synth-expected@1",
+  "id": "degraded-004",
+  "seed": 818806,
+  "quality": "photo",
+  "tags": [
+    "degraded",
+    "photo",
+    "sales_order",
+    "single_page"
+  ],
+  "file": "source.png",
+  "page_count": 1,
+  "noise_pages": [],
+  "documents": [
+    {
+      "index": 0,
+      "document_type": "sales_order",
+      "page_range": [
+        1,
+        1
+      ],
+      "fields": [
+        {
+          "key": "order_no",
+          "value": "SO-2505-5683",
+          "printed": "SO-2505-5683",
+          "page": 1,
+          "bbox": [
+            115,
+            675,
+            125,
+            771
+          ]
+        },
+        {
+          "key": "order_date",
+          "value": "2025-09-05",
+          "printed": "05/09/2025",
+          "page": 1,
+          "bbox": [
+            130,
+            675,
+            140,
+            755
+          ]
+        },
+        {
+          "key": "customer_name",
+          "value": "Lion City Electrical Pte Ltd",
+          "printed": "Lion City Electrical Pte Ltd",
+          "page": 1,
+          "bbox": [
+            203,
+            112,
+            218,
+            420
+          ]
+        },
+        {
+          "key": "currency",
+          "value": "MYR",
+          "printed": "MYR",
+          "page": 1,
+          "bbox": [
+            145,
+            675,
+            155,
+            699
+          ]
+        },
+        {
+          "key": "subtotal_amount",
+          "value": "11100.43",
+          "printed": "11,100.43",
+          "page": 1,
+          "bbox": [
+            455,
+            833,
+            466,
+            907
+          ]
+        },
+        {
+          "key": "tax_amount",
+          "value": "801.48",
+          "printed": "801.48",
+          "page": 1,
+          "bbox": [
+            507,
+            858,
+            518,
+            907
+          ]
+        },
+        {
+          "key": "total_amount",
+          "value": "10819.95",
+          "printed": "10,819.95",
+          "page": 1,
+          "bbox": [
+            525,
+            823,
+            538,
+            907
+          ]
+        },
+        {
+          "key": "discount",
+          "value": "1110.04",
+          "printed": "1,110.04",
+          "page": 1,
+          "bbox": [
+            472,
+            841,
+            484,
+            907
+          ],
+          "optional": true
+        },
+        {
+          "key": "shipping_fee",
+          "value": "28.08",
+          "printed": "28.08",
+          "page": 1,
+          "bbox": [
+            490,
+            866,
+            501,
+            907
+          ],
+          "optional": true
+        }
+      ],
+      "line_items": [
+        {
+          "stock_code": {
+            "value": "BX-1O5-IL",
+            "page": 1,
+            "bbox": [
+              291,
+              140,
+              302,
+              211
+            ]
+          },
+          "description": {
+            "value": "Bracket 1O5 steel, I/L type",
+            "page": 1,
+            "bbox": [
+              287,
+              259,
+              299,
+              474
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              294,
+              582,
+              304,
+              606
+            ]
+          },
+          "quantity": {
+            "value": "56",
+            "page": 1,
+            "bbox": [
+              294,
+              680,
+              305,
+              696
+            ]
+          },
+          "unit_price": {
+            "value": "4.62",
+            "page": 1,
+            "bbox": [
+              295,
+              764,
+              305,
+              797
+            ]
+          },
+          "amount": {
+            "value": "258.72",
+            "page": 1,
+            "bbox": [
+              295,
+              861,
+              306,
+              910
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "BLT-M8-50",
+            "page": 1,
+            "bbox": [
+              322,
+              138,
+              333,
+              210
+            ]
+          },
+          "description": {
+            "value": "Hex bolt M8 x 50mm zinc replacement for item of previous order",
+            "page": 1,
+            "bbox": [
+              318,
+              257,
+              341,
+              561
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              324,
+              582,
+              335,
+              606
+            ]
+          },
+          "quantity": {
+            "value": "159",
+            "page": 1,
+            "bbox": [
+              325,
+              672,
+              336,
+              696
+            ]
+          },
+          "unit_price": {
+            "value": "0.82",
+            "page": 1,
+            "bbox": [
+              325,
+              764,
+              336,
+              797
+            ]
+          },
+          "amount": {
+            "value": "123.86",
+            "page": 1,
+            "bbox": [
+              326,
+              861,
+              337,
+              909
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "NUT-M8-ZN",
+            "page": 1,
+            "bbox": [
+              352,
+              137,
+              363,
+              209
+            ]
+          },
+          "description": {
+            "value": "Hex nut M8 zinc plated replacement for item of previous order",
+            "page": 1,
+            "bbox": [
+              349,
+              256,
+              372,
+              561
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              355,
+              581,
+              366,
+              605
+            ]
+          },
+          "quantity": {
+            "value": "35",
+            "page": 1,
+            "bbox": [
+              356,
+              679,
+              367,
+              696
+            ]
+          },
+          "unit_price": {
+            "value": "0.36",
+            "page": 1,
+            "bbox": [
+              356,
+              764,
+              367,
+              796
+            ]
+          },
+          "amount": {
+            "value": "12.60",
+            "page": 1,
+            "bbox": [
+              357,
+              869,
+              368,
+              909
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "PEN-BLK-12",
+            "page": 1,
+            "bbox": [
+              378,
+              136,
+              389,
+              216
+            ]
+          },
+          "description": {
+            "value": "Ball pen black (12 pcs)",
+            "page": 1,
+            "bbox": [
+              380,
+              256,
+              392,
+              440
+            ]
+          },
+          "uom": {
+            "value": "DOZ",
+            "page": 1,
+            "bbox": [
+              381,
+              581,
+              392,
+              605
+            ]
+          },
+          "quantity": {
+            "value": "126",
+            "page": 1,
+            "bbox": [
+              382,
+              671,
+              393,
+              695
+            ]
+          },
+          "unit_price": {
+            "value": "2.70",
+            "page": 1,
+            "bbox": [
+              383,
+              764,
+              394,
+              796
+            ]
+          },
+          "amount": {
+            "value": "340.20",
+            "page": 1,
+            "bbox": [
+              383,
+              860,
+              394,
+              909
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "PPR-A4-80",
+            "page": 1,
+            "bbox": [
+              399,
+              135,
+              410,
+              207
+            ]
+          },
+          "description": {
+            "value": "Copy paper A4 80gsm \"Premium\"",
+            "page": 1,
+            "bbox": [
+              401,
+              255,
+              413,
+              487
+            ]
+          },
+          "uom": {
+            "value": "RM",
+            "page": 1,
+            "bbox": [
+              403,
+              580,
+              413,
+              596
+            ]
+          },
+          "quantity": {
+            "value": "87",
+            "page": 1,
+            "bbox": [
+              403,
+              679,
+              414,
+              695
+            ]
+          },
+          "unit_price": {
+            "value": "5.83",
+            "page": 1,
+            "bbox": [
+              404,
+              764,
+              415,
+              796
+            ]
+          },
+          "amount": {
+            "value": "507.21",
+            "page": 1,
+            "bbox": [
+              405,
+              860,
+              416,
+              909
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "SLV-50-SS",
+            "page": 1,
+            "bbox": [
+              420,
+              134,
+              432,
+              206
+            ]
+          },
+          "description": {
+            "value": "Sleeve 50mm, S/S 304 & seal",
+            "page": 1,
+            "bbox": [
+              422,
+              254,
+              435,
+              471
+            ]
+          },
+          "uom": {
+            "value": "SET",
+            "page": 1,
+            "bbox": [
+              424,
+              580,
+              435,
+              604
+            ]
+          },
+          "quantity": {
+            "value": "149",
+            "page": 1,
+            "bbox": [
+              425,
+              670,
+              436,
+              695
+            ]
+          },
+          "unit_price": {
+            "value": "66.16",
+            "page": 1,
+            "bbox": [
+              425,
+              755,
+              436,
+              796
+            ]
+          },
+          "amount": {
+            "value": "9857.84",
+            "page": 1,
+            "bbox": [
+              426,
+              844,
+              437,
+              909
+            ]
+          }
+        }
+      ],
+      "totals": {
+        "subtotal": "11100.43",
+        "tax": "801.48",
+        "total": "10819.95",
+        "tax_rate": 8
+      },
+      "meta": {
+        "other_party": "Orchid Manufacturing Pte Ltd",
+        "locale": "en",
+        "currency": "MYR",
+        "currency_mode": "code",
+        "date_style": "dmy",
+        "money_style": "us",
+        "watermark": null,
+        "carry_forward": true
+      }
+    }
+  ]
+}

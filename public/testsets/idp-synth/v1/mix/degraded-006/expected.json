@@ -1,0 +1,501 @@
+{
+  "schema": "synth-expected@1",
+  "id": "degraded-006",
+  "seed": 834644,
+  "quality": "photo",
+  "tags": [
+    "degraded",
+    "photo",
+    "quotation",
+    "single_page"
+  ],
+  "file": "source.png",
+  "page_count": 1,
+  "noise_pages": [],
+  "documents": [
+    {
+      "index": 0,
+      "document_type": "quotation",
+      "page_range": [
+        1,
+        1
+      ],
+      "fields": [
+        {
+          "key": "quotation_no",
+          "value": "QT/26/72059",
+          "printed": "QT/26/72059",
+          "page": 1,
+          "bbox": [
+            115,
+            641,
+            127,
+            722
+          ]
+        },
+        {
+          "key": "quotation_date",
+          "value": "2026-03-16",
+          "printed": "16/03/2026",
+          "page": 1,
+          "bbox": [
+            131,
+            642,
+            143,
+            711
+          ]
+        },
+        {
+          "key": "supplier_name",
+          "value": "Evergreen Packaging Co., Ltd",
+          "printed": "Evergreen Packaging Co., Ltd",
+          "page": 1,
+          "bbox": [
+            83,
+            83,
+            98,
+            346
+          ]
+        },
+        {
+          "key": "currency",
+          "value": "MYR",
+          "printed": "MYR",
+          "page": 1,
+          "bbox": [
+            148,
+            642,
+            159,
+            673
+          ]
+        },
+        {
+          "key": "subtotal_amount",
+          "value": "13653.61",
+          "printed": "13653.61",
+          "page": 1,
+          "bbox": [
+            428,
+            840,
+            440,
+            898
+          ]
+        },
+        {
+          "key": "tax_amount",
+          "value": "1092.29",
+          "printed": "1092.29",
+          "page": 1,
+          "bbox": [
+            446,
+            849,
+            458,
+            899
+          ]
+        },
+        {
+          "key": "total_amount",
+          "value": "14745.90",
+          "printed": "14745.90",
+          "page": 1,
+          "bbox": [
+            465,
+            837,
+            478,
+            900
+          ]
+        }
+      ],
+      "line_items": [
+        {
+          "stock_code": {
+            "value": "TAP-48-CL",
+            "page": 1,
+            "bbox": [
+              298,
+              90,
+              310,
+              160
+            ]
+          },
+          "description": {
+            "value": "Packing tape 48mm clear",
+            "page": 1,
+            "bbox": [
+              298,
+              213,
+              309,
+              371
+            ]
+          },
+          "quantity": {
+            "value": "31.50",
+            "page": 1,
+            "bbox": [
+              296,
+              596,
+              307,
+              631
+            ]
+          },
+          "uom": {
+            "value": "ROLL",
+            "page": 1,
+            "bbox": [
+              296,
+              644,
+              307,
+              681
+            ]
+          },
+          "unit_price": {
+            "value": "1.57",
+            "page": 1,
+            "bbox": [
+              295,
+              758,
+              306,
+              785
+            ]
+          },
+          "amount": {
+            "value": "49.46",
+            "page": 1,
+            "bbox": [
+              294,
+              860,
+              306,
+              895
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "WSH-8-FL",
+            "page": 1,
+            "bbox": [
+              320,
+              91,
+              332,
+              157
+            ]
+          },
+          "description": {
+            "value": "Flat washer 8mm",
+            "page": 1,
+            "bbox": [
+              319,
+              213,
+              330,
+              320
+            ]
+          },
+          "quantity": {
+            "value": "94",
+            "page": 1,
+            "bbox": [
+              317,
+              616,
+              328,
+              632
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              317,
+              645,
+              328,
+              674
+            ]
+          },
+          "unit_price": {
+            "value": "0.05",
+            "page": 1,
+            "bbox": [
+              316,
+              759,
+              327,
+              786
+            ]
+          },
+          "amount": {
+            "value": "4.70",
+            "page": 1,
+            "bbox": [
+              315,
+              869,
+              327,
+              896
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "SLV-50-SS",
+            "page": 1,
+            "bbox": [
+              341,
+              91,
+              353,
+              159
+            ]
+          },
+          "description": {
+            "value": "Sleeve 50mm, S/S 304 & seal",
+            "page": 1,
+            "bbox": [
+              340,
+              213,
+              352,
+              399
+            ]
+          },
+          "quantity": {
+            "value": "43",
+            "page": 1,
+            "bbox": [
+              338,
+              616,
+              349,
+              632
+            ]
+          },
+          "uom": {
+            "value": "SET",
+            "page": 1,
+            "bbox": [
+              338,
+              646,
+              349,
+              673
+            ]
+          },
+          "unit_price": {
+            "value": "61.03",
+            "page": 1,
+            "bbox": [
+              337,
+              752,
+              348,
+              787
+            ]
+          },
+          "amount": {
+            "value": "2624.29",
+            "page": 1,
+            "bbox": [
+              336,
+              846,
+              348,
+              897
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "BLT-M8-50",
+            "page": 1,
+            "bbox": [
+              362,
+              91,
+              374,
+              160
+            ]
+          },
+          "description": {
+            "value": "Hex bolt M8 x 50mm zinc",
+            "page": 1,
+            "bbox": [
+              361,
+              213,
+              373,
+              371
+            ]
+          },
+          "quantity": {
+            "value": "4.25",
+            "page": 1,
+            "bbox": [
+              359,
+              605,
+              371,
+              633
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              359,
+              646,
+              370,
+              675
+            ]
+          },
+          "unit_price": {
+            "value": "0.31",
+            "page": 1,
+            "bbox": [
+              358,
+              760,
+              369,
+              787
+            ]
+          },
+          "amount": {
+            "value": "1.32",
+            "page": 1,
+            "bbox": [
+              357,
+              870,
+              369,
+              898
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "CBL-C6-305",
+            "page": 1,
+            "bbox": [
+              383,
+              91,
+              396,
+              169
+            ]
+          },
+          "description": {
+            "value": "Cat6 cable, 305m box",
+            "page": 1,
+            "bbox": [
+              383,
+              213,
+              394,
+              350
+            ]
+          },
+          "quantity": {
+            "value": "55",
+            "page": 1,
+            "bbox": [
+              380,
+              618,
+              392,
+              633
+            ]
+          },
+          "uom": {
+            "value": "BOX",
+            "page": 1,
+            "bbox": [
+              380,
+              647,
+              391,
+              677
+            ]
+          },
+          "unit_price": {
+            "value": "150.09",
+            "page": 1,
+            "bbox": [
+              379,
+              745,
+              391,
+              788
+            ]
+          },
+          "amount": {
+            "value": "8254.95",
+            "page": 1,
+            "bbox": [
+              378,
+              848,
+              390,
+              898
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "OIL-HYD-20",
+            "page": 1,
+            "bbox": [
+              405,
+              91,
+              417,
+              169
+            ]
+          },
+          "description": {
+            "value": "Hydraulic oil 20L drum",
+            "page": 1,
+            "bbox": [
+              404,
+              213,
+              416,
+              353
+            ]
+          },
+          "quantity": {
+            "value": "18.25",
+            "page": 1,
+            "bbox": [
+              401,
+              599,
+              413,
+              634
+            ]
+          },
+          "uom": {
+            "value": "DRM",
+            "page": 1,
+            "bbox": [
+              401,
+              648,
+              413,
+              680
+            ]
+          },
+          "unit_price": {
+            "value": "148.98",
+            "page": 1,
+            "bbox": [
+              400,
+              746,
+              412,
+              789
+            ]
+          },
+          "amount": {
+            "value": "2718.89",
+            "page": 1,
+            "bbox": [
+              399,
+              849,
+              411,
+              899
+            ]
+          }
+        }
+      ],
+      "totals": {
+        "subtotal": "13653.61",
+        "tax": "1092.29",
+        "total": "14745.90",
+        "tax_rate": 8
+      },
+      "meta": {
+        "other_party": "Northwind Assembly Sdn Bhd",
+        "locale": "en",
+        "currency": "MYR",
+        "currency_mode": "code",
+        "date_style": "dmy",
+        "money_style": "plain",
+        "watermark": null,
+        "carry_forward": false
+      }
+    }
+  ]
+}

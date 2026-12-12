@@ -1,0 +1,328 @@
+{
+  "schema": "synth-expected@1",
+  "id": "degraded-011",
+  "seed": 874239,
+  "quality": "scan",
+  "tags": [
+    "degraded",
+    "scan",
+    "purchase_order",
+    "single_page"
+  ],
+  "file": "source.pdf",
+  "page_count": 1,
+  "noise_pages": [],
+  "documents": [
+    {
+      "index": 0,
+      "document_type": "purchase_order",
+      "page_range": [
+        1,
+        1
+      ],
+      "fields": [
+        {
+          "key": "po_no",
+          "value": "PO-2505-0559",
+          "printed": "PO-2505-0559",
+          "page": 1,
+          "bbox": [
+            73,
+            719,
+            85,
+            823
+          ]
+        },
+        {
+          "key": "po_date",
+          "value": "2025-11-02",
+          "printed": "02.11.2025",
+          "page": 1,
+          "bbox": [
+            90,
+            719,
+            102,
+            806
+          ]
+        },
+        {
+          "key": "supplier_name",
+          "value": "Global Tech Components Ltd",
+          "printed": "Global Tech Components Ltd",
+          "page": 1,
+          "bbox": [
+            177,
+            61,
+            196,
+            376
+          ]
+        },
+        {
+          "key": "currency",
+          "value": "SGD",
+          "printed": "SGD",
+          "page": 1,
+          "bbox": [
+            107,
+            719,
+            119,
+            745
+          ]
+        },
+        {
+          "key": "subtotal_amount",
+          "value": "6451.62",
+          "printed": "6,451.62",
+          "page": 1,
+          "bbox": [
+            343,
+            862,
+            355,
+            932
+          ]
+        },
+        {
+          "key": "tax_amount",
+          "value": "522.58",
+          "printed": "522.58",
+          "page": 1,
+          "bbox": [
+            380,
+            880,
+            392,
+            933
+          ]
+        },
+        {
+          "key": "total_amount",
+          "value": "6329.04",
+          "printed": "6,329.04",
+          "page": 1,
+          "bbox": [
+            400,
+            854,
+            414,
+            933
+          ]
+        },
+        {
+          "key": "discount",
+          "value": "645.16",
+          "printed": "645.16",
+          "page": 1,
+          "bbox": [
+            362,
+            880,
+            374,
+            932
+          ],
+          "optional": true
+        }
+      ],
+      "line_items": [
+        {
+          "stock_code": {
+            "value": "PEN-BLK-12",
+            "page": 1,
+            "bbox": [
+              272,
+              97,
+              284,
+              184
+            ]
+          },
+          "description": {
+            "value": "Ball pen black (12 pcs)",
+            "page": 1,
+            "bbox": [
+              271,
+              228,
+              284,
+              428
+            ]
+          },
+          "uom": {
+            "value": "DOZ",
+            "page": 1,
+            "bbox": [
+              268,
+              580,
+              280,
+              607
+            ]
+          },
+          "quantity": {
+            "value": "194",
+            "page": 1,
+            "bbox": [
+              267,
+              678,
+              279,
+              704
+            ]
+          },
+          "unit_price": {
+            "value": "4.13",
+            "page": 1,
+            "bbox": [
+              267,
+              777,
+              278,
+              812
+            ]
+          },
+          "amount": {
+            "value": "681.04",
+            "page": 1,
+            "bbox": [
+              265,
+              881,
+              277,
+              933
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "SLV-50-SS",
+            "page": 1,
+            "bbox": [
+              295,
+              97,
+              307,
+              176
+            ]
+          },
+          "description": {
+            "value": "Sleeve 50mm, S/S 304 & seal",
+            "page": 1,
+            "bbox": [
+              294,
+              228,
+              307,
+              463
+            ]
+          },
+          "uom": {
+            "value": "SET",
+            "page": 1,
+            "bbox": [
+              291,
+              581,
+              303,
+              607
+            ]
+          },
+          "quantity": {
+            "value": "116",
+            "page": 1,
+            "bbox": [
+              291,
+              678,
+              302,
+              704
+            ]
+          },
+          "unit_price": {
+            "value": "34.69",
+            "page": 1,
+            "bbox": [
+              290,
+              769,
+              302,
+              813
+            ]
+          },
+          "amount": {
+            "value": "3621.64",
+            "page": 1,
+            "bbox": [
+              289,
+              864,
+              301,
+              934
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "PAL-1200",
+            "page": 1,
+            "bbox": [
+              318,
+              98,
+              331,
+              167
+            ]
+          },
+          "description": {
+            "value": "Wooden pallet 1200x1000",
+            "page": 1,
+            "bbox": [
+              317,
+              229,
+              330,
+              429
+            ]
+          },
+          "uom": {
+            "value": "EA",
+            "page": 1,
+            "bbox": [
+              315,
+              581,
+              326,
+              599
+            ]
+          },
+          "quantity": {
+            "value": "97",
+            "page": 1,
+            "bbox": [
+              314,
+              687,
+              325,
+              705
+            ]
+          },
+          "unit_price": {
+            "value": "23.32",
+            "page": 1,
+            "bbox": [
+              313,
+              769,
+              325,
+              813
+            ]
+          },
+          "amount": {
+            "value": "2148.94",
+            "page": 1,
+            "bbox": [
+              312,
+              864,
+              324,
+              934
+            ]
+          }
+        }
+      ],
+      "totals": {
+        "subtotal": "6451.62",
+        "tax": "522.58",
+        "total": "6329.04",
+        "tax_rate": 9
+      },
+      "meta": {
+        "other_party": "Northwind Assembly Sdn Bhd",
+        "locale": "en",
+        "currency": "SGD",
+        "currency_mode": "code",
+        "date_style": "dotted",
+        "money_style": "us",
+        "watermark": null,
+        "carry_forward": true
+      }
+    }
+  ]
+}

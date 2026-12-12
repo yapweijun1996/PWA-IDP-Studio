@@ -1,0 +1,235 @@
+{
+  "schema": "synth-expected@1",
+  "id": "degraded-008",
+  "seed": 850482,
+  "quality": "photo",
+  "tags": [
+    "degraded",
+    "photo",
+    "packing_list",
+    "single_page"
+  ],
+  "file": "source.png",
+  "page_count": 1,
+  "noise_pages": [],
+  "documents": [
+    {
+      "index": 0,
+      "document_type": "packing_list",
+      "page_range": [
+        1,
+        1
+      ],
+      "fields": [
+        {
+          "key": "packing_list_no",
+          "value": "PL-2604-7664",
+          "printed": "PL-2604-7664",
+          "page": 1,
+          "bbox": [
+            117,
+            695,
+            129,
+            786
+          ]
+        },
+        {
+          "key": "packing_date",
+          "value": "2026-07-02",
+          "printed": "02.07.2026",
+          "page": 1,
+          "bbox": [
+            133,
+            695,
+            145,
+            767
+          ]
+        },
+        {
+          "key": "shipper_name",
+          "value": "Fujiwara Industrial Co., Ltd",
+          "printed": "Fujiwara Industrial Co., Ltd",
+          "page": 1,
+          "bbox": [
+            80,
+            123,
+            97,
+            381
+          ]
+        }
+      ],
+      "line_items": [
+        {
+          "description": {
+            "value": "Cat6 cable, 305m box",
+            "page": 1,
+            "bbox": [
+              259,
+              117,
+              271,
+              246
+            ]
+          },
+          "quantity": {
+            "value": "29",
+            "page": 1,
+            "bbox": [
+              269,
+              846,
+              280,
+              862
+            ]
+          },
+          "uom": {
+            "value": "BOX",
+            "page": 1,
+            "bbox": [
+              269,
+              876,
+              281,
+              906
+            ]
+          }
+        },
+        {
+          "description": {
+            "value": "Copy paper A4 80gsm \"Premium\"",
+            "page": 1,
+            "bbox": [
+              280,
+              115,
+              293,
+              319
+            ]
+          },
+          "quantity": {
+            "value": "58",
+            "page": 1,
+            "bbox": [
+              290,
+              845,
+              301,
+              861
+            ]
+          },
+          "uom": {
+            "value": "RM",
+            "page": 1,
+            "bbox": [
+              290,
+              875,
+              302,
+              899
+            ]
+          }
+        },
+        {
+          "description": {
+            "value": "Hex nut M8 zinc plated",
+            "page": 1,
+            "bbox": [
+              301,
+              114,
+              313,
+              255
+            ]
+          },
+          "quantity": {
+            "value": "55",
+            "page": 1,
+            "bbox": [
+              311,
+              845,
+              323,
+              861
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              312,
+              874,
+              323,
+              901
+            ]
+          }
+        },
+        {
+          "description": {
+            "value": "Hydraulic oil 20L drum",
+            "page": 1,
+            "bbox": [
+              321,
+              112,
+              334,
+              255
+            ]
+          },
+          "quantity": {
+            "value": "15",
+            "page": 1,
+            "bbox": [
+              332,
+              846,
+              344,
+              860
+            ]
+          },
+          "uom": {
+            "value": "DRM",
+            "page": 1,
+            "bbox": [
+              333,
+              874,
+              345,
+              908
+            ]
+          }
+        },
+        {
+          "description": {
+            "value": "Hex bolt M8 x 50mm zinc",
+            "page": 1,
+            "bbox": [
+              342,
+              111,
+              355,
+              267
+            ]
+          },
+          "quantity": {
+            "value": "87",
+            "page": 1,
+            "bbox": [
+              354,
+              843,
+              366,
+              859
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              354,
+              873,
+              366,
+              899
+            ]
+          }
+        }
+      ],
+      "meta": {
+        "other_party": "Pacific Retail Holdings Pte Ltd",
+        "locale": "en",
+        "currency": "MYR",
+        "currency_mode": "code",
+        "date_style": "dotted",
+        "money_style": "us",
+        "watermark": null,
+        "carry_forward": false
+      }
+    }
+  ]
+}

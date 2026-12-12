@@ -1,0 +1,624 @@
+{
+  "schema": "synth-expected@1",
+  "id": "baseline-006",
+  "seed": 739616,
+  "quality": "clean",
+  "tags": [
+    "baseline",
+    "quotation",
+    "single_page"
+  ],
+  "file": "source.pdf",
+  "page_count": 1,
+  "noise_pages": [],
+  "documents": [
+    {
+      "index": 0,
+      "document_type": "quotation",
+      "page_range": [
+        1,
+        1
+      ],
+      "fields": [
+        {
+          "key": "quotation_no",
+          "value": "QT/25/33980",
+          "printed": "QT/25/33980",
+          "page": 1,
+          "bbox": [
+            78,
+            678,
+            90,
+            767
+          ]
+        },
+        {
+          "key": "quotation_date",
+          "value": "2025-12-20",
+          "printed": "20.12.2025",
+          "page": 1,
+          "bbox": [
+            95,
+            678,
+            108,
+            754
+          ]
+        },
+        {
+          "key": "supplier_name",
+          "value": "Island Chemical Distributors",
+          "printed": "Island Chemical Distributors",
+          "page": 1,
+          "bbox": [
+            40,
+            55,
+            56,
+            329
+          ]
+        },
+        {
+          "key": "currency",
+          "value": "GBP",
+          "printed": "£",
+          "page": 1,
+          "bbox": [
+            513,
+            848,
+            526,
+            857
+          ]
+        },
+        {
+          "key": "subtotal_amount",
+          "value": "63012.96",
+          "printed": "63 012.96",
+          "page": 1,
+          "bbox": [
+            472,
+            867,
+            485,
+            935
+          ]
+        },
+        {
+          "key": "tax_amount",
+          "value": "12602.59",
+          "printed": "12 602.59",
+          "page": 1,
+          "bbox": [
+            492,
+            867,
+            504,
+            935
+          ]
+        },
+        {
+          "key": "total_amount",
+          "value": "75615.55",
+          "printed": "75 615.55",
+          "page": 1,
+          "bbox": [
+            513,
+            862,
+            526,
+            935
+          ]
+        }
+      ],
+      "line_items": [
+        {
+          "stock_code": {
+            "value": "TAP-48-CL",
+            "page": 1,
+            "bbox": [
+              278,
+              101,
+              291,
+              175
+            ]
+          },
+          "description": {
+            "value": "Packing tape 48mm clear",
+            "page": 1,
+            "bbox": [
+              279,
+              232,
+              291,
+              402
+            ]
+          },
+          "uom": {
+            "value": "ROLL",
+            "page": 1,
+            "bbox": [
+              278,
+              584,
+              291,
+              624
+            ]
+          },
+          "quantity": {
+            "value": "182",
+            "page": 1,
+            "bbox": [
+              278,
+              683,
+              291,
+              708
+            ]
+          },
+          "unit_price": {
+            "value": "1.98",
+            "page": 1,
+            "bbox": [
+              278,
+              787,
+              291,
+              816
+            ]
+          },
+          "amount": {
+            "value": "360.36",
+            "page": 1,
+            "bbox": [
+              278,
+              891,
+              291,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "CBL-C6-305",
+            "page": 1,
+            "bbox": [
+              302,
+              101,
+              314,
+              185
+            ]
+          },
+          "description": {
+            "value": "Cat6 cable, 305m box",
+            "page": 1,
+            "bbox": [
+              302,
+              232,
+              314,
+              379
+            ]
+          },
+          "uom": {
+            "value": "BOX",
+            "page": 1,
+            "bbox": [
+              302,
+              584,
+              314,
+              616
+            ]
+          },
+          "quantity": {
+            "value": "176",
+            "page": 1,
+            "bbox": [
+              302,
+              683,
+              314,
+              708
+            ]
+          },
+          "unit_price": {
+            "value": "207.76",
+            "page": 1,
+            "bbox": [
+              302,
+              770,
+              314,
+              816
+            ]
+          },
+          "amount": {
+            "value": "36565.76",
+            "page": 1,
+            "bbox": [
+              302,
+              870,
+              314,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "BX-1O5-IL",
+            "page": 1,
+            "bbox": [
+              325,
+              101,
+              337,
+              172
+            ]
+          },
+          "description": {
+            "value": "Bracket 1O5 steel, I/L type",
+            "page": 1,
+            "bbox": [
+              325,
+              232,
+              337,
+              409
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              325,
+              584,
+              337,
+              615
+            ]
+          },
+          "quantity": {
+            "value": "100",
+            "page": 1,
+            "bbox": [
+              325,
+              683,
+              337,
+              708
+            ]
+          },
+          "unit_price": {
+            "value": "5.20",
+            "page": 1,
+            "bbox": [
+              325,
+              787,
+              337,
+              816
+            ]
+          },
+          "amount": {
+            "value": "520.00",
+            "page": 1,
+            "bbox": [
+              325,
+              891,
+              337,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "GLV-NIT-L",
+            "page": 1,
+            "bbox": [
+              348,
+              101,
+              360,
+              171
+            ]
+          },
+          "description": {
+            "value": "Nitrile gloves size L",
+            "page": 1,
+            "bbox": [
+              348,
+              232,
+              360,
+              362
+            ]
+          },
+          "uom": {
+            "value": "BOX",
+            "page": 1,
+            "bbox": [
+              348,
+              584,
+              360,
+              616
+            ]
+          },
+          "quantity": {
+            "value": "63",
+            "page": 1,
+            "bbox": [
+              348,
+              691,
+              360,
+              708
+            ]
+          },
+          "unit_price": {
+            "value": "11.37",
+            "page": 1,
+            "bbox": [
+              348,
+              779,
+              360,
+              816
+            ]
+          },
+          "amount": {
+            "value": "716.31",
+            "page": 1,
+            "bbox": [
+              348,
+              891,
+              360,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "LBL-A5-500",
+            "page": 1,
+            "bbox": [
+              371,
+              101,
+              384,
+              181
+            ]
+          },
+          "description": {
+            "value": "Thermal label A5 (500/roll)",
+            "page": 1,
+            "bbox": [
+              372,
+              232,
+              383,
+              409
+            ]
+          },
+          "uom": {
+            "value": "ROLL",
+            "page": 1,
+            "bbox": [
+              371,
+              584,
+              384,
+              624
+            ]
+          },
+          "quantity": {
+            "value": "35.25",
+            "page": 1,
+            "bbox": [
+              371,
+              670,
+              384,
+              708
+            ]
+          },
+          "unit_price": {
+            "value": "17.34",
+            "page": 1,
+            "bbox": [
+              371,
+              778,
+              384,
+              816
+            ]
+          },
+          "amount": {
+            "value": "611.24",
+            "page": 1,
+            "bbox": [
+              371,
+              892,
+              384,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "MTR-3PH-2K",
+            "page": 1,
+            "bbox": [
+              394,
+              101,
+              407,
+              191
+            ]
+          },
+          "description": {
+            "value": "Motor 3-phase 2.2kW 4P",
+            "page": 1,
+            "bbox": [
+              395,
+              232,
+              406,
+              399
+            ]
+          },
+          "uom": {
+            "value": "EA",
+            "page": 1,
+            "bbox": [
+              394,
+              584,
+              407,
+              605
+            ]
+          },
+          "quantity": {
+            "value": "20",
+            "page": 1,
+            "bbox": [
+              394,
+              691,
+              407,
+              708
+            ]
+          },
+          "unit_price": {
+            "value": "881.10",
+            "page": 1,
+            "bbox": [
+              394,
+              770,
+              407,
+              816
+            ]
+          },
+          "amount": {
+            "value": "17622.00",
+            "page": 1,
+            "bbox": [
+              394,
+              870,
+              407,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "FLT-AIR-01",
+            "page": 1,
+            "bbox": [
+              417,
+              101,
+              430,
+              178
+            ]
+          },
+          "description": {
+            "value": "Air filter element Ø120",
+            "page": 1,
+            "bbox": [
+              418,
+              232,
+              429,
+              382
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              417,
+              584,
+              430,
+              615
+            ]
+          },
+          "quantity": {
+            "value": "180",
+            "page": 1,
+            "bbox": [
+              417,
+              683,
+              430,
+              708
+            ]
+          },
+          "unit_price": {
+            "value": "36.73",
+            "page": 1,
+            "bbox": [
+              417,
+              778,
+              430,
+              816
+            ]
+          },
+          "amount": {
+            "value": "6611.40",
+            "page": 1,
+            "bbox": [
+              417,
+              879,
+              430,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "NUT-M8-ZN",
+            "page": 1,
+            "bbox": [
+              440,
+              101,
+              453,
+              182
+            ]
+          },
+          "description": {
+            "value": "Hex nut M8 zinc plated",
+            "page": 1,
+            "bbox": [
+              441,
+              232,
+              453,
+              385
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              440,
+              584,
+              453,
+              615
+            ]
+          },
+          "quantity": {
+            "value": "31",
+            "page": 1,
+            "bbox": [
+              440,
+              691,
+              453,
+              708
+            ]
+          },
+          "unit_price": {
+            "value": "0.19",
+            "page": 1,
+            "bbox": [
+              440,
+              787,
+              453,
+              816
+            ]
+          },
+          "amount": {
+            "value": "5.89",
+            "page": 1,
+            "bbox": [
+              440,
+              908,
+              453,
+              937
+            ]
+          }
+        }
+      ],
+      "totals": {
+        "subtotal": "63012.96",
+        "tax": "12602.59",
+        "total": "75615.55",
+        "tax_rate": 20
+      },
+      "meta": {
+        "other_party": "Pacific Retail Holdings Pte Ltd",
+        "locale": "en",
+        "currency": "GBP",
+        "currency_mode": "symbol",
+        "date_style": "dotted",
+        "money_style": "space",
+        "watermark": null,
+        "carry_forward": false
+      }
+    }
+  ]
+}

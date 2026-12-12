@@ -1,0 +1,337 @@
+{
+  "schema": "synth-expected@1",
+  "id": "degraded-001",
+  "seed": 795049,
+  "quality": "scan",
+  "tags": [
+    "degraded",
+    "scan",
+    "purchase_invoice",
+    "single_page"
+  ],
+  "file": "source.pdf",
+  "page_count": 1,
+  "noise_pages": [],
+  "documents": [
+    {
+      "index": 0,
+      "document_type": "purchase_invoice",
+      "page_range": [
+        1,
+        1
+      ],
+      "fields": [
+        {
+          "key": "invoice_no",
+          "value": "INV-2601-5322",
+          "printed": "INV-2601-5322",
+          "page": 1,
+          "bbox": [
+            75,
+            641,
+            88,
+            743
+          ]
+        },
+        {
+          "key": "invoice_date",
+          "value": "2026-02-19",
+          "printed": "2026-02-19",
+          "page": 1,
+          "bbox": [
+            93,
+            642,
+            106,
+            719
+          ]
+        },
+        {
+          "key": "supplier_name",
+          "value": "Lion City Electrical Pte Ltd",
+          "printed": "Lion City Electrical Pte Ltd",
+          "page": 1,
+          "bbox": [
+            42,
+            45,
+            61,
+            301
+          ]
+        },
+        {
+          "key": "currency",
+          "value": "SGD",
+          "printed": "S$",
+          "page": 1,
+          "bbox": [
+            416,
+            835,
+            430,
+            856
+          ]
+        },
+        {
+          "key": "subtotal_amount",
+          "value": "19359.36",
+          "printed": "19 359.36",
+          "page": 1,
+          "bbox": [
+            375,
+            865,
+            388,
+            932
+          ]
+        },
+        {
+          "key": "tax_amount",
+          "value": "1742.34",
+          "printed": "1 742.34",
+          "page": 1,
+          "bbox": [
+            395,
+            873,
+            408,
+            932
+          ]
+        },
+        {
+          "key": "total_amount",
+          "value": "21101.70",
+          "printed": "21 101.70",
+          "page": 1,
+          "bbox": [
+            415,
+            860,
+            429,
+            933
+          ]
+        }
+      ],
+      "line_items": [
+        {
+          "description": {
+            "value": "Hex bolt M8 x 50mm zinc",
+            "page": 1,
+            "bbox": [
+              282,
+              58,
+              295,
+              228
+            ]
+          },
+          "quantity": {
+            "value": "150",
+            "page": 1,
+            "bbox": [
+              277,
+              617,
+              290,
+              643
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              276,
+              658,
+              289,
+              689
+            ]
+          },
+          "unit_price": {
+            "value": "0.93",
+            "page": 1,
+            "bbox": [
+              275,
+              782,
+              288,
+              811
+            ]
+          },
+          "amount": {
+            "value": "139.50",
+            "page": 1,
+            "bbox": [
+              274,
+              886,
+              287,
+              932
+            ]
+          }
+        },
+        {
+          "description": {
+            "value": "Hydraulic oil 20L drum",
+            "page": 1,
+            "bbox": [
+              305,
+              59,
+              319,
+              209
+            ]
+          },
+          "quantity": {
+            "value": "36.50",
+            "page": 1,
+            "bbox": [
+              300,
+              605,
+              313,
+              643
+            ]
+          },
+          "uom": {
+            "value": "DRM",
+            "page": 1,
+            "bbox": [
+              299,
+              658,
+              312,
+              693
+            ]
+          },
+          "unit_price": {
+            "value": "143.09",
+            "page": 1,
+            "bbox": [
+              298,
+              765,
+              311,
+              812
+            ]
+          },
+          "amount": {
+            "value": "5222.79",
+            "page": 1,
+            "bbox": [
+              297,
+              874,
+              310,
+              933
+            ]
+          }
+        },
+        {
+          "description": {
+            "value": "Cat6 cable, 305m box",
+            "page": 1,
+            "bbox": [
+              329,
+              59,
+              342,
+              206
+            ]
+          },
+          "quantity": {
+            "value": "83",
+            "page": 1,
+            "bbox": [
+              323,
+              627,
+              336,
+              644
+            ]
+          },
+          "uom": {
+            "value": "BOX",
+            "page": 1,
+            "bbox": [
+              323,
+              659,
+              335,
+              691
+            ]
+          },
+          "unit_price": {
+            "value": "165.27",
+            "page": 1,
+            "bbox": [
+              321,
+              766,
+              334,
+              812
+            ]
+          },
+          "amount": {
+            "value": "13717.41",
+            "page": 1,
+            "bbox": [
+              320,
+              866,
+              333,
+              933
+            ]
+          }
+        },
+        {
+          "description": {
+            "value": "Ball pen black (12 pcs)",
+            "page": 1,
+            "bbox": [
+              352,
+              60,
+              365,
+              213
+            ]
+          },
+          "quantity": {
+            "value": "59",
+            "page": 1,
+            "bbox": [
+              346,
+              627,
+              359,
+              644
+            ]
+          },
+          "uom": {
+            "value": "DOZ",
+            "page": 1,
+            "bbox": [
+              346,
+              659,
+              359,
+              691
+            ]
+          },
+          "unit_price": {
+            "value": "4.74",
+            "page": 1,
+            "bbox": [
+              344,
+              783,
+              357,
+              813
+            ]
+          },
+          "amount": {
+            "value": "279.66",
+            "page": 1,
+            "bbox": [
+              343,
+              887,
+              356,
+              934
+            ]
+          }
+        }
+      ],
+      "totals": {
+        "subtotal": "19359.36",
+        "tax": "1742.34",
+        "total": "21101.70",
+        "tax_rate": 9
+      },
+      "meta": {
+        "other_party": "Pacific Retail Holdings Pte Ltd",
+        "locale": "en",
+        "currency": "SGD",
+        "currency_mode": "symbol",
+        "date_style": "iso",
+        "money_style": "space",
+        "watermark": null,
+        "carry_forward": false
+      }
+    }
+  ]
+}

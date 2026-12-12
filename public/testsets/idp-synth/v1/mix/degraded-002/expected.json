@@ -1,0 +1,285 @@
+{
+  "schema": "synth-expected@1",
+  "id": "degraded-002",
+  "seed": 802968,
+  "quality": "photo",
+  "tags": [
+    "degraded",
+    "photo",
+    "sales_invoice",
+    "single_page"
+  ],
+  "file": "source.png",
+  "page_count": 1,
+  "noise_pages": [],
+  "documents": [
+    {
+      "index": 0,
+      "document_type": "sales_invoice",
+      "page_range": [
+        1,
+        1
+      ],
+      "fields": [
+        {
+          "key": "invoice_no",
+          "value": "INV/25/95336",
+          "printed": "INV/25/95336",
+          "page": 1,
+          "bbox": [
+            115,
+            682,
+            129,
+            774
+          ]
+        },
+        {
+          "key": "invoice_date",
+          "value": "2025-08-18",
+          "printed": "18.08.2025",
+          "page": 1,
+          "bbox": [
+            131,
+            681,
+            145,
+            751
+          ]
+        },
+        {
+          "key": "customer_name",
+          "value": "Crestline Logistics Pte Ltd",
+          "printed": "Crestline Logistics Pte Ltd",
+          "page": 1,
+          "bbox": [
+            210,
+            110,
+            233,
+            363
+          ]
+        },
+        {
+          "key": "currency",
+          "value": "SGD",
+          "printed": "S$",
+          "page": 1,
+          "bbox": [
+            449,
+            801,
+            462,
+            821
+          ]
+        },
+        {
+          "key": "subtotal_amount",
+          "value": "131093.56",
+          "printed": "131093.56",
+          "page": 1,
+          "bbox": [
+            413,
+            842,
+            426,
+            905
+          ]
+        },
+        {
+          "key": "tax_amount",
+          "value": "11798.42",
+          "printed": "11798.42",
+          "page": 1,
+          "bbox": [
+            431,
+            850,
+            444,
+            904
+          ]
+        },
+        {
+          "key": "total_amount",
+          "value": "142891.98",
+          "printed": "142891.98",
+          "page": 1,
+          "bbox": [
+            450,
+            824,
+            464,
+            903
+          ]
+        }
+      ],
+      "line_items": [
+        {
+          "stock_code": {
+            "value": "PEN-BLK-12",
+            "page": 1,
+            "bbox": [
+              304,
+              101,
+              318,
+              183
+            ]
+          },
+          "description": {
+            "value": "Ball pen black (12 pcs)",
+            "page": 1,
+            "bbox": [
+              303,
+              224,
+              318,
+              364
+            ]
+          },
+          "quantity": {
+            "value": "90",
+            "page": 1,
+            "bbox": [
+              320,
+              626,
+              332,
+              643
+            ]
+          },
+          "unit_price": {
+            "value": "3.21",
+            "page": 1,
+            "bbox": [
+              322,
+              717,
+              335,
+              743
+            ]
+          },
+          "amount": {
+            "value": "288.90",
+            "page": 1,
+            "bbox": [
+              327,
+              867,
+              340,
+              911
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "MTR-3PH-2K",
+            "page": 1,
+            "bbox": [
+              336,
+              99,
+              350,
+              188
+            ]
+          },
+          "description": {
+            "value": "Motor 3-phase 2.2kW 4P",
+            "page": 1,
+            "bbox": [
+              334,
+              222,
+              350,
+              379
+            ]
+          },
+          "quantity": {
+            "value": "186",
+            "page": 1,
+            "bbox": [
+              351,
+              619,
+              363,
+              642
+            ]
+          },
+          "unit_price": {
+            "value": "676.54",
+            "page": 1,
+            "bbox": [
+              353,
+              699,
+              366,
+              741
+            ]
+          },
+          "amount": {
+            "value": "125836.44",
+            "page": 1,
+            "bbox": [
+              357,
+              845,
+              371,
+              910
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "SLV-50-SS",
+            "page": 1,
+            "bbox": [
+              362,
+              98,
+              376,
+              167
+            ]
+          },
+          "description": {
+            "value": "Sleeve 50mm, S/S 304 & seal",
+            "page": 1,
+            "bbox": [
+              366,
+              221,
+              382,
+              403
+            ]
+          },
+          "quantity": {
+            "value": "153",
+            "page": 1,
+            "bbox": [
+              377,
+              619,
+              389,
+              640
+            ]
+          },
+          "unit_price": {
+            "value": "36.08",
+            "page": 1,
+            "bbox": [
+              380,
+              704,
+              392,
+              740
+            ]
+          },
+          "amount": {
+            "value": "4968.22",
+            "page": 1,
+            "bbox": [
+              384,
+              857,
+              397,
+              909
+            ]
+          }
+        }
+      ],
+      "totals": {
+        "subtotal": "131093.56",
+        "tax": "11798.42",
+        "total": "142891.98",
+        "tax_rate": 9
+      },
+      "meta": {
+        "other_party": "Orchid Manufacturing Pte Ltd",
+        "locale": "en",
+        "currency": "SGD",
+        "currency_mode": "symbol",
+        "date_style": "dotted",
+        "money_style": "plain",
+        "watermark": null,
+        "carry_forward": false
+      }
+    }
+  ]
+}

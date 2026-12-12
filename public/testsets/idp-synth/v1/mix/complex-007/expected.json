@@ -1,0 +1,662 @@
+{
+  "schema": "synth-expected@1",
+  "id": "complex-007",
+  "seed": 937591,
+  "quality": "scan",
+  "tags": [
+    "complex",
+    "locale_zh",
+    "cjk",
+    "single_page"
+  ],
+  "file": "source.pdf",
+  "page_count": 1,
+  "noise_pages": [],
+  "documents": [
+    {
+      "index": 0,
+      "document_type": "purchase_invoice",
+      "page_range": [
+        1,
+        1
+      ],
+      "fields": [
+        {
+          "key": "invoice_no",
+          "value": "INV8970593",
+          "printed": "INV8970593",
+          "page": 1,
+          "bbox": [
+            77,
+            689,
+            89,
+            776
+          ]
+        },
+        {
+          "key": "invoice_date",
+          "value": "2025-10-27",
+          "printed": "2025年10月27日",
+          "page": 1,
+          "bbox": [
+            94,
+            688,
+            106,
+            802
+          ]
+        },
+        {
+          "key": "supplier_name",
+          "value": "华信包装材料有限公司",
+          "printed": "华信包装材料有限公司",
+          "page": 1,
+          "bbox": [
+            37,
+            62,
+            54,
+            268
+          ]
+        },
+        {
+          "key": "currency",
+          "value": "SGD",
+          "printed": "S$",
+          "page": 1,
+          "bbox": [
+            669,
+            814,
+            682,
+            834
+          ]
+        },
+        {
+          "key": "subtotal_amount",
+          "value": "28634.40",
+          "printed": "28.634,40",
+          "page": 1,
+          "bbox": [
+            612,
+            854,
+            625,
+            933
+          ]
+        },
+        {
+          "key": "tax_amount",
+          "value": "2578.17",
+          "printed": "2.578,17",
+          "page": 1,
+          "bbox": [
+            650,
+            863,
+            662,
+            932
+          ]
+        },
+        {
+          "key": "total_amount",
+          "value": "31224.48",
+          "printed": "31.224,48",
+          "page": 1,
+          "bbox": [
+            669,
+            843,
+            683,
+            932
+          ]
+        },
+        {
+          "key": "shipping_fee",
+          "value": "11.91",
+          "printed": "11,91",
+          "page": 1,
+          "bbox": [
+            631,
+            889,
+            643,
+            933
+          ],
+          "optional": true
+        }
+      ],
+      "line_items": [
+        {
+          "stock_code": {
+            "value": "BZ-4030",
+            "page": 1,
+            "bbox": [
+              291,
+              66,
+              303,
+              127
+            ]
+          },
+          "description": {
+            "value": "包装纸箱 40×30×30cm",
+            "page": 1,
+            "bbox": [
+              293,
+              197,
+              306,
+              352
+            ]
+          },
+          "quantity": {
+            "value": "39.50",
+            "page": 1,
+            "bbox": [
+              295,
+              604,
+              307,
+              648
+            ]
+          },
+          "unit_price": {
+            "value": "1.37",
+            "page": 1,
+            "bbox": [
+              296,
+              721,
+              308,
+              756
+            ]
+          },
+          "amount": {
+            "value": "54.12",
+            "page": 1,
+            "bbox": [
+              298,
+              896,
+              309,
+              940
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "LJ-M8-50",
+            "page": 1,
+            "bbox": [
+              315,
+              66,
+              327,
+              135
+            ]
+          },
+          "description": {
+            "value": "螺栓 M8×50 镀锌",
+            "page": 1,
+            "bbox": [
+              316,
+              196,
+              329,
+              317
+            ]
+          },
+          "quantity": {
+            "value": "175",
+            "page": 1,
+            "bbox": [
+              319,
+              621,
+              330,
+              648
+            ]
+          },
+          "unit_price": {
+            "value": "0.23",
+            "page": 1,
+            "bbox": [
+              319,
+              721,
+              331,
+              756
+            ]
+          },
+          "amount": {
+            "value": "40.25",
+            "page": 1,
+            "bbox": [
+              321,
+              896,
+              333,
+              940
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "SK-20L",
+            "page": 1,
+            "bbox": [
+              343,
+              65,
+              355,
+              117
+            ]
+          },
+          "description": {
+            "value": "液压油 20升桶装 (special packing, please handle with care)",
+            "page": 1,
+            "bbox": [
+              339,
+              196,
+              365,
+              561
+            ]
+          },
+          "quantity": {
+            "value": "7.25",
+            "page": 1,
+            "bbox": [
+              347,
+              612,
+              359,
+              647
+            ]
+          },
+          "unit_price": {
+            "value": "103.70",
+            "page": 1,
+            "bbox": [
+              348,
+              703,
+              360,
+              755
+            ]
+          },
+          "amount": {
+            "value": "714.23",
+            "page": 1,
+            "bbox": [
+              349,
+              887,
+              361,
+              939
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "DL-3X2",
+            "page": 1,
+            "bbox": [
+              372,
+              65,
+              384,
+              117
+            ]
+          },
+          "description": {
+            "value": "电缆 3×2.5mm²",
+            "page": 1,
+            "bbox": [
+              373,
+              196,
+              386,
+              304
+            ]
+          },
+          "quantity": {
+            "value": "122",
+            "page": 1,
+            "bbox": [
+              376,
+              620,
+              387,
+              647
+            ]
+          },
+          "unit_price": {
+            "value": "6.55",
+            "page": 1,
+            "bbox": [
+              376,
+              720,
+              388,
+              755
+            ]
+          },
+          "amount": {
+            "value": "799.10",
+            "page": 1,
+            "bbox": [
+              378,
+              887,
+              390,
+              939
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "JD-48",
+            "page": 1,
+            "bbox": [
+              406,
+              64,
+              418,
+              108
+            ]
+          },
+          "description": {
+            "value": "透明胶带 48mm ex-stock, see attached spec",
+            "page": 1,
+            "bbox": [
+              396,
+              195,
+              421,
+              430
+            ]
+          },
+          "quantity": {
+            "value": "45",
+            "page": 1,
+            "bbox": [
+              410,
+              629,
+              422,
+              646
+            ]
+          },
+          "unit_price": {
+            "value": "2.15",
+            "page": 1,
+            "bbox": [
+              411,
+              720,
+              423,
+              754
+            ]
+          },
+          "amount": {
+            "value": "96.75",
+            "page": 1,
+            "bbox": [
+              412,
+              895,
+              424,
+              938
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "SK-20L",
+            "page": 1,
+            "bbox": [
+              445,
+              64,
+              457,
+              116
+            ]
+          },
+          "description": {
+            "value": "液压油 20升桶装 replacement for item of previous order",
+            "page": 1,
+            "bbox": [
+              441,
+              194,
+              467,
+              525
+            ]
+          },
+          "quantity": {
+            "value": "140",
+            "page": 1,
+            "bbox": [
+              450,
+              619,
+              461,
+              646
+            ]
+          },
+          "unit_price": {
+            "value": "131.44",
+            "page": 1,
+            "bbox": [
+              450,
+              702,
+              462,
+              754
+            ]
+          },
+          "amount": {
+            "value": "18401.60",
+            "page": 1,
+            "bbox": [
+              451,
+              859,
+              464,
+              938
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "JD-48",
+            "page": 1,
+            "bbox": [
+              474,
+              63,
+              486,
+              107
+            ]
+          },
+          "description": {
+            "value": "透明胶带 48mm",
+            "page": 1,
+            "bbox": [
+              476,
+              194,
+              488,
+              297
+            ]
+          },
+          "quantity": {
+            "value": "149",
+            "page": 1,
+            "bbox": [
+              478,
+              619,
+              490,
+              645
+            ]
+          },
+          "unit_price": {
+            "value": "1.55",
+            "page": 1,
+            "bbox": [
+              479,
+              719,
+              491,
+              753
+            ]
+          },
+          "amount": {
+            "value": "230.95",
+            "page": 1,
+            "bbox": [
+              480,
+              885,
+              492,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "SK-20L",
+            "page": 1,
+            "bbox": [
+              502,
+              63,
+              514,
+              115
+            ]
+          },
+          "description": {
+            "value": "液压油 20升桶装 ex-stock, see attached spec",
+            "page": 1,
+            "bbox": [
+              498,
+              194,
+              523,
+              429
+            ]
+          },
+          "quantity": {
+            "value": "61",
+            "page": 1,
+            "bbox": [
+              507,
+              627,
+              518,
+              645
+            ]
+          },
+          "unit_price": {
+            "value": "134.30",
+            "page": 1,
+            "bbox": [
+              507,
+              701,
+              519,
+              753
+            ]
+          },
+          "amount": {
+            "value": "8192.30",
+            "page": 1,
+            "bbox": [
+              508,
+              867,
+              520,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "BZ-4030",
+            "page": 1,
+            "bbox": [
+              536,
+              62,
+              548,
+              123
+            ]
+          },
+          "description": {
+            "value": "包装纸箱 40×30×30cm",
+            "page": 1,
+            "bbox": [
+              532,
+              193,
+              545,
+              348
+            ]
+          },
+          "quantity": {
+            "value": "6.50",
+            "page": 1,
+            "bbox": [
+              540,
+              609,
+              552,
+              644
+            ]
+          },
+          "unit_price": {
+            "value": "1.63",
+            "page": 1,
+            "bbox": [
+              541,
+              718,
+              553,
+              753
+            ]
+          },
+          "amount": {
+            "value": "10.60",
+            "page": 1,
+            "bbox": [
+              542,
+              893,
+              554,
+              936
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "LJ-M8-50",
+            "page": 1,
+            "bbox": [
+              570,
+              62,
+              582,
+              131
+            ]
+          },
+          "description": {
+            "value": "螺栓 M8×50 镀锌 replacement for item of previous order",
+            "page": 1,
+            "bbox": [
+              566,
+              193,
+              592,
+              523
+            ]
+          },
+          "quantity": {
+            "value": "105",
+            "page": 1,
+            "bbox": [
+              574,
+              617,
+              586,
+              644
+            ]
+          },
+          "unit_price": {
+            "value": "0.90",
+            "page": 1,
+            "bbox": [
+              575,
+              717,
+              587,
+              752
+            ]
+          },
+          "amount": {
+            "value": "94.50",
+            "page": 1,
+            "bbox": [
+              576,
+              892,
+              588,
+              936
+            ]
+          }
+        }
+      ],
+      "totals": {
+        "subtotal": "28634.40",
+        "tax": "2578.17",
+        "total": "31224.48",
+        "tax_rate": 9
+      },
+      "meta": {
+        "other_party": "Orchid Manufacturing Pte Ltd",
+        "locale": "zh",
+        "currency": "SGD",
+        "currency_mode": "symbol",
+        "date_style": "dmon",
+        "money_style": "eu",
+        "watermark": null,
+        "carry_forward": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,285 @@
+{
+  "schema": "synth-expected@1",
+  "id": "degraded-007",
+  "seed": 842563,
+  "quality": "scan",
+  "tags": [
+    "degraded",
+    "scan",
+    "delivery_order",
+    "single_page"
+  ],
+  "file": "source.pdf",
+  "page_count": 1,
+  "noise_pages": [],
+  "documents": [
+    {
+      "index": 0,
+      "document_type": "delivery_order",
+      "page_range": [
+        1,
+        1
+      ],
+      "fields": [
+        {
+          "key": "do_no",
+          "value": "DO-2605-6342",
+          "printed": "DO-2605-6342",
+          "page": 1,
+          "bbox": [
+            75,
+            684,
+            88,
+            786
+          ]
+        },
+        {
+          "key": "delivery_date",
+          "value": "2026-05-05",
+          "printed": "2026-05-05",
+          "page": 1,
+          "bbox": [
+            93,
+            684,
+            106,
+            765
+          ]
+        },
+        {
+          "key": "customer_name",
+          "value": "Maple & Oak Furniture LLP",
+          "printed": "Maple & Oak Furniture LLP",
+          "page": 1,
+          "bbox": [
+            147,
+            60,
+            167,
+            346
+          ]
+        }
+      ],
+      "line_items": [
+        {
+          "stock_code": {
+            "value": "NUT-M8-ZN",
+            "page": 1,
+            "bbox": [
+              246,
+              58,
+              259,
+              146
+            ]
+          },
+          "description": {
+            "value": "Hex nut M8 zinc plated",
+            "page": 1,
+            "bbox": [
+              245,
+              189,
+              258,
+              346
+            ]
+          },
+          "quantity": {
+            "value": "12",
+            "page": 1,
+            "bbox": [
+              239,
+              857,
+              251,
+              872
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              238,
+              887,
+              251,
+              914
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "BLT-M8-50",
+            "page": 1,
+            "bbox": [
+              269,
+              58,
+              282,
+              139
+            ]
+          },
+          "description": {
+            "value": "Hex bolt M8 x 50mm zinc",
+            "page": 1,
+            "bbox": [
+              267,
+              189,
+              281,
+              363
+            ]
+          },
+          "quantity": {
+            "value": "62",
+            "page": 1,
+            "bbox": [
+              262,
+              855,
+              275,
+              872
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              262,
+              887,
+              274,
+              915
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "TAP-48-CL",
+            "page": 1,
+            "bbox": [
+              292,
+              59,
+              306,
+              135
+            ]
+          },
+          "description": {
+            "value": "Packing tape 48mm clear",
+            "page": 1,
+            "bbox": [
+              291,
+              190,
+              304,
+              359
+            ]
+          },
+          "quantity": {
+            "value": "153",
+            "page": 1,
+            "bbox": [
+              285,
+              850,
+              298,
+              873
+            ]
+          },
+          "uom": {
+            "value": "ROLL",
+            "page": 1,
+            "bbox": [
+              285,
+              887,
+              297,
+              928
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "FLT-AIR-01",
+            "page": 1,
+            "bbox": [
+              315,
+              59,
+              329,
+              141
+            ]
+          },
+          "description": {
+            "value": "Air filter element Ø120",
+            "page": 1,
+            "bbox": [
+              314,
+              190,
+              327,
+              344
+            ]
+          },
+          "quantity": {
+            "value": "85",
+            "page": 1,
+            "bbox": [
+              308,
+              856,
+              321,
+              873
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              308,
+              888,
+              321,
+              916
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "PAL-1200",
+            "page": 1,
+            "bbox": [
+              339,
+              60,
+              352,
+              128
+            ]
+          },
+          "description": {
+            "value": "Wooden pallet 1200x1000",
+            "page": 1,
+            "bbox": [
+              337,
+              191,
+              350,
+              367
+            ]
+          },
+          "quantity": {
+            "value": "144",
+            "page": 1,
+            "bbox": [
+              331,
+              850,
+              344,
+              874
+            ]
+          },
+          "uom": {
+            "value": "EA",
+            "page": 1,
+            "bbox": [
+              331,
+              888,
+              344,
+              909
+            ]
+          }
+        }
+      ],
+      "meta": {
+        "other_party": "Northwind Assembly Sdn Bhd",
+        "locale": "en",
+        "currency": "MYR",
+        "currency_mode": "code",
+        "date_style": "iso",
+        "money_style": "us",
+        "watermark": null,
+        "carry_forward": false
+      }
+    }
+  ]
+}

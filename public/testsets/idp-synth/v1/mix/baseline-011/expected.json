@@ -1,0 +1,545 @@
+{
+  "schema": "synth-expected@1",
+  "id": "baseline-011",
+  "seed": 779211,
+  "quality": "clean",
+  "tags": [
+    "baseline",
+    "purchase_invoice",
+    "locale_ms",
+    "single_page"
+  ],
+  "file": "source.pdf",
+  "page_count": 1,
+  "noise_pages": [],
+  "documents": [
+    {
+      "index": 0,
+      "document_type": "purchase_invoice",
+      "page_range": [
+        1,
+        1
+      ],
+      "fields": [
+        {
+          "key": "invoice_no",
+          "value": "INV3945318",
+          "printed": "INV3945318",
+          "page": 1,
+          "bbox": [
+            78,
+            656,
+            90,
+            741
+          ]
+        },
+        {
+          "key": "invoice_date",
+          "value": "2026-05-15",
+          "printed": "15/05/2026",
+          "page": 1,
+          "bbox": [
+            95,
+            656,
+            108,
+            736
+          ]
+        },
+        {
+          "key": "supplier_name",
+          "value": "Perniagaan Seri Murni Sdn Bhd",
+          "printed": "Perniagaan Seri Murni Sdn Bhd",
+          "page": 1,
+          "bbox": [
+            40,
+            55,
+            57,
+            385
+          ]
+        },
+        {
+          "key": "currency",
+          "value": "MYR",
+          "printed": "MYR",
+          "page": 1,
+          "bbox": [
+            113,
+            656,
+            126,
+            690
+          ]
+        },
+        {
+          "key": "subtotal_amount",
+          "value": "3215.24",
+          "printed": "3.215,24",
+          "page": 1,
+          "bbox": [
+            500,
+            878,
+            512,
+            935
+          ]
+        },
+        {
+          "key": "tax_amount",
+          "value": "257.22",
+          "printed": "257,22",
+          "page": 1,
+          "bbox": [
+            519,
+            890,
+            532,
+            935
+          ]
+        },
+        {
+          "key": "total_amount",
+          "value": "3472.46",
+          "printed": "3.472,46",
+          "page": 1,
+          "bbox": [
+            540,
+            862,
+            553,
+            935
+          ]
+        }
+      ],
+      "line_items": [
+        {
+          "description": {
+            "value": "Minyak hidraulik 20L",
+            "page": 1,
+            "bbox": [
+              306,
+              63,
+              318,
+              209
+            ]
+          },
+          "quantity": {
+            "value": "16.50",
+            "page": 1,
+            "bbox": [
+              306,
+              611,
+              318,
+              647
+            ]
+          },
+          "uom": {
+            "value": "DRM",
+            "page": 1,
+            "bbox": [
+              306,
+              662,
+              318,
+              698
+            ]
+          },
+          "unit_price": {
+            "value": "124.37",
+            "page": 1,
+            "bbox": [
+              306,
+              773,
+              318,
+              816
+            ]
+          },
+          "amount": {
+            "value": "2052.11",
+            "page": 1,
+            "bbox": [
+              306,
+              882,
+              318,
+              937
+            ]
+          }
+        },
+        {
+          "description": {
+            "value": "Pita pelekat 48mm",
+            "page": 1,
+            "bbox": [
+              330,
+              63,
+              341,
+              189
+            ]
+          },
+          "quantity": {
+            "value": "174",
+            "page": 1,
+            "bbox": [
+              329,
+              625,
+              342,
+              647
+            ]
+          },
+          "uom": {
+            "value": "ROLL",
+            "page": 1,
+            "bbox": [
+              329,
+              662,
+              342,
+              703
+            ]
+          },
+          "unit_price": {
+            "value": "1.17",
+            "page": 1,
+            "bbox": [
+              329,
+              791,
+              342,
+              816
+            ]
+          },
+          "amount": {
+            "value": "203.58",
+            "page": 1,
+            "bbox": [
+              329,
+              890,
+              342,
+              937
+            ]
+          }
+        },
+        {
+          "description": {
+            "value": "Bolt heksagon M8 x 50mm",
+            "page": 1,
+            "bbox": [
+              353,
+              63,
+              364,
+              243
+            ]
+          },
+          "quantity": {
+            "value": "140",
+            "page": 1,
+            "bbox": [
+              352,
+              623,
+              365,
+              647
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              352,
+              662,
+              365,
+              690
+            ]
+          },
+          "unit_price": {
+            "value": "0.89",
+            "page": 1,
+            "bbox": [
+              352,
+              785,
+              365,
+              816
+            ]
+          },
+          "amount": {
+            "value": "124.60",
+            "page": 1,
+            "bbox": [
+              352,
+              892,
+              365,
+              937
+            ]
+          }
+        },
+        {
+          "description": {
+            "value": "Kotak karton 40x30x30cm",
+            "page": 1,
+            "bbox": [
+              376,
+              63,
+              387,
+              243
+            ]
+          },
+          "quantity": {
+            "value": "81",
+            "page": 1,
+            "bbox": [
+              375,
+              632,
+              388,
+              647
+            ]
+          },
+          "uom": {
+            "value": "EA",
+            "page": 1,
+            "bbox": [
+              375,
+              662,
+              388,
+              682
+            ]
+          },
+          "unit_price": {
+            "value": "2.53",
+            "page": 1,
+            "bbox": [
+              375,
+              787,
+              388,
+              816
+            ]
+          },
+          "amount": {
+            "value": "204.93",
+            "page": 1,
+            "bbox": [
+              375,
+              890,
+              388,
+              937
+            ]
+          }
+        },
+        {
+          "description": {
+            "value": "Kotak karton 40x30x30cm",
+            "page": 1,
+            "bbox": [
+              399,
+              63,
+              411,
+              243
+            ]
+          },
+          "quantity": {
+            "value": "32.50",
+            "page": 1,
+            "bbox": [
+              399,
+              609,
+              411,
+              647
+            ]
+          },
+          "uom": {
+            "value": "EA",
+            "page": 1,
+            "bbox": [
+              399,
+              662,
+              411,
+              682
+            ]
+          },
+          "unit_price": {
+            "value": "3.58",
+            "page": 1,
+            "bbox": [
+              399,
+              787,
+              411,
+              816
+            ]
+          },
+          "amount": {
+            "value": "116.35",
+            "page": 1,
+            "bbox": [
+              399,
+              895,
+              411,
+              937
+            ]
+          }
+        },
+        {
+          "description": {
+            "value": "Pita pelekat 48mm",
+            "page": 1,
+            "bbox": [
+              422,
+              63,
+              434,
+              189
+            ]
+          },
+          "quantity": {
+            "value": "57",
+            "page": 1,
+            "bbox": [
+              422,
+              632,
+              434,
+              647
+            ]
+          },
+          "uom": {
+            "value": "ROLL",
+            "page": 1,
+            "bbox": [
+              422,
+              662,
+              434,
+              703
+            ]
+          },
+          "unit_price": {
+            "value": "2.31",
+            "page": 1,
+            "bbox": [
+              422,
+              789,
+              434,
+              816
+            ]
+          },
+          "amount": {
+            "value": "131.67",
+            "page": 1,
+            "bbox": [
+              422,
+              895,
+              434,
+              937
+            ]
+          }
+        },
+        {
+          "description": {
+            "value": "Bolt heksagon M8 x 50mm",
+            "page": 1,
+            "bbox": [
+              445,
+              63,
+              457,
+              243
+            ]
+          },
+          "quantity": {
+            "value": "56",
+            "page": 1,
+            "bbox": [
+              445,
+              631,
+              457,
+              647
+            ]
+          },
+          "uom": {
+            "value": "PCS",
+            "page": 1,
+            "bbox": [
+              445,
+              662,
+              457,
+              690
+            ]
+          },
+          "unit_price": {
+            "value": "0.25",
+            "page": 1,
+            "bbox": [
+              445,
+              786,
+              457,
+              816
+            ]
+          },
+          "amount": {
+            "value": "14.00",
+            "page": 1,
+            "bbox": [
+              445,
+              899,
+              457,
+              937
+            ]
+          }
+        },
+        {
+          "description": {
+            "value": "Kotak karton 40x30x30cm",
+            "page": 1,
+            "bbox": [
+              469,
+              63,
+              480,
+              243
+            ]
+          },
+          "quantity": {
+            "value": "115",
+            "page": 1,
+            "bbox": [
+              468,
+              626,
+              480,
+              647
+            ]
+          },
+          "uom": {
+            "value": "EA",
+            "page": 1,
+            "bbox": [
+              468,
+              662,
+              480,
+              682
+            ]
+          },
+          "unit_price": {
+            "value": "3.20",
+            "page": 1,
+            "bbox": [
+              468,
+              786,
+              480,
+              816
+            ]
+          },
+          "amount": {
+            "value": "368.00",
+            "page": 1,
+            "bbox": [
+              468,
+              888,
+              480,
+              937
+            ]
+          }
+        }
+      ],
+      "totals": {
+        "subtotal": "3215.24",
+        "tax": "257.22",
+        "total": "3472.46",
+        "tax_rate": 8
+      },
+      "meta": {
+        "other_party": "Orchid Manufacturing Pte Ltd",
+        "locale": "ms",
+        "currency": "MYR",
+        "currency_mode": "code",
+        "date_style": "dmy",
+        "money_style": "eu",
+        "watermark": null,
+        "carry_forward": false
+      }
+    }
+  ]
+}

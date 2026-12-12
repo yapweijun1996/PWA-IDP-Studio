@@ -1,0 +1,1933 @@
+{
+ "schema": 1,
+ "id": "idp-synth",
+ "version": 1,
+ "created_at": "2026-12-12T06:45:26.141Z",
+ "scorer_version": "1",
+ "set_hash": "7fcf4940f66b00a8dd7ff56dc5e1cd24fe5a2d4c9a39c3060a9eec349774cfcb",
+ "files": 144,
+ "suites": [
+  {
+   "id": "mix",
+   "seed": 7,
+   "preset": "mix",
+   "cases": [
+    {
+     "id": "baseline-001",
+     "source": "mix/baseline-001/source.pdf",
+     "source_sha256": "1ad02e604f2f8721c45de7a4287038c828f312054f762f7be0cd2568f7172afc",
+     "expected": "mix/baseline-001/expected.json",
+     "expected_sha256": "9917454d9d4ac047960777a629973f57a88ee478c8a2be91c6d87c004b25fa1e",
+     "quality": "clean",
+     "pages": 1,
+     "documents": [
+      "purchase_invoice"
+     ],
+     "tags": [
+      "baseline",
+      "purchase_invoice",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "baseline-002",
+     "source": "mix/baseline-002/source.pdf",
+     "source_sha256": "aee576e52be42ba128e6166f241849c32a19ad01967dd2d4e48cb7f879d0571c",
+     "expected": "mix/baseline-002/expected.json",
+     "expected_sha256": "b5b0b89c556130a6a52219607b21f8aebe2baf30bef658563bd6ba7fc33c42a9",
+     "quality": "clean",
+     "pages": 1,
+     "documents": [
+      "sales_invoice"
+     ],
+     "tags": [
+      "baseline",
+      "sales_invoice",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "baseline-003",
+     "source": "mix/baseline-003/source.pdf",
+     "source_sha256": "6734a97d2ddc37fc7b1e8cf9a8943499530a51246281e6853ee61b842ee6d283",
+     "expected": "mix/baseline-003/expected.json",
+     "expected_sha256": "030020bb76e0c9d6c2757a20c8d99f55e87b2fb4a17e4d1826e0d1a07ea6f56c",
+     "quality": "clean",
+     "pages": 1,
+     "documents": [
+      "purchase_order"
+     ],
+     "tags": [
+      "baseline",
+      "purchase_order",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "baseline-004",
+     "source": "mix/baseline-004/source.pdf",
+     "source_sha256": "61e11d53de8a1225e2a6d121f56f0da815409a53e97615c6d756c72d0ec4a2fe",
+     "expected": "mix/baseline-004/expected.json",
+     "expected_sha256": "acb675091956d1c95ee0d0a35394b517fba9f3bad4a8f33aeb6ef9628680c1a6",
+     "quality": "clean",
+     "pages": 1,
+     "documents": [
+      "sales_order"
+     ],
+     "tags": [
+      "baseline",
+      "sales_order",
+      "locale_ms",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "baseline-005",
+     "source": "mix/baseline-005/source.pdf",
+     "source_sha256": "e4aba9aa5af9922415c8bef01f1b7b3de22d43d9974039a545d8e79073116be1",
+     "expected": "mix/baseline-005/expected.json",
+     "expected_sha256": "125e54b2bce722b5de94a3a13ce215cd909f92ffb926b8da0b55daa5dcd47f3a",
+     "quality": "clean",
+     "pages": 1,
+     "documents": [
+      "credit_note"
+     ],
+     "tags": [
+      "baseline",
+      "credit_note",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "baseline-006",
+     "source": "mix/baseline-006/source.pdf",
+     "source_sha256": "bd6f4ea9f9854e1403a6de9f413789a36e3355947cef10b83646a1a45435d812",
+     "expected": "mix/baseline-006/expected.json",
+     "expected_sha256": "5fbb6a87c1f7d35177da0e2a3c8c19aa8a2ed3f500fcb5514d5c437005d5054b",
+     "quality": "clean",
+     "pages": 1,
+     "documents": [
+      "quotation"
+     ],
+     "tags": [
+      "baseline",
+      "quotation",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "baseline-007",
+     "source": "mix/baseline-007/source.pdf",
+     "source_sha256": "00920375a67acc21a0c45c1db685889f37e972139a20fdf3c6e77d618d2a8993",
+     "expected": "mix/baseline-007/expected.json",
+     "expected_sha256": "ea26ba368648e74d6dd37e5a28fc6a9663c14a91e746ff48c0536cd2be434c40",
+     "quality": "clean",
+     "pages": 1,
+     "documents": [
+      "delivery_order"
+     ],
+     "tags": [
+      "baseline",
+      "delivery_order",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "baseline-008",
+     "source": "mix/baseline-008/source.pdf",
+     "source_sha256": "2723bf1df7133c9230b035a7b583b2db0fad3883c4b0384c72f59de88c7b6cdb",
+     "expected": "mix/baseline-008/expected.json",
+     "expected_sha256": "b30b5ed1d450b2799bd39ce130b0794c8b2a0c13df6c53489e562a40ffb02935",
+     "quality": "clean",
+     "pages": 1,
+     "documents": [
+      "packing_list"
+     ],
+     "tags": [
+      "baseline",
+      "packing_list",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "baseline-009",
+     "source": "mix/baseline-009/source.pdf",
+     "source_sha256": "b204d281c4139b1aa972e3c947b82171d4f3853ca5d61d4a6fb80ba1b336b61d",
+     "expected": "mix/baseline-009/expected.json",
+     "expected_sha256": "efcf2cb94a67c6ce5c78e2c21ca6bc70892b39451411f4c3c118ae5b697fac9d",
+     "quality": "clean",
+     "pages": 1,
+     "documents": [
+      "bill_of_lading"
+     ],
+     "tags": [
+      "baseline",
+      "bill_of_lading",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "baseline-010",
+     "source": "mix/baseline-010/source.pdf",
+     "source_sha256": "376e9108d412648d51eecc11c9ba31d000831ff8479882650c067d5a18a0121c",
+     "expected": "mix/baseline-010/expected.json",
+     "expected_sha256": "c1d3a8d6bf76c264985ed55e720915e275557c80e324887d03ee8a9eb72d8a3c",
+     "quality": "clean",
+     "pages": 1,
+     "documents": [
+      "statement"
+     ],
+     "tags": [
+      "baseline",
+      "statement",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "baseline-011",
+     "source": "mix/baseline-011/source.pdf",
+     "source_sha256": "b025a358d07bd4e8da5377b32b71d1c6d47401967380e5277b17c1520f3d1377",
+     "expected": "mix/baseline-011/expected.json",
+     "expected_sha256": "d392914dc47f4d6d0f024d24267687966cbdef71bc9b2c795db0abcaa77a4cda",
+     "quality": "clean",
+     "pages": 1,
+     "documents": [
+      "purchase_invoice"
+     ],
+     "tags": [
+      "baseline",
+      "purchase_invoice",
+      "locale_ms",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "baseline-012",
+     "source": "mix/baseline-012/source.pdf",
+     "source_sha256": "928e27fcbdfae73dcaf87c50ba42c7a8ae2671cd254cd008449ae2b275a22e14",
+     "expected": "mix/baseline-012/expected.json",
+     "expected_sha256": "0ac32b81749182a9e781de1de30ba3119f3f64b7ac8baccfc2f9d41c225cd227",
+     "quality": "clean",
+     "pages": 1,
+     "documents": [
+      "sales_invoice"
+     ],
+     "tags": [
+      "baseline",
+      "sales_invoice",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "degraded-001",
+     "source": "mix/degraded-001/source.pdf",
+     "source_sha256": "b58700e4eff1c92f2b3f884b44e8df493d958648da4fb0efdde5ea859d96e02f",
+     "expected": "mix/degraded-001/expected.json",
+     "expected_sha256": "b31557b7ce4fc4f74d3164bba3334085022d30c698a6c7d34143b9cc1af1fab9",
+     "quality": "scan",
+     "pages": 1,
+     "documents": [
+      "purchase_invoice"
+     ],
+     "tags": [
+      "degraded",
+      "scan",
+      "purchase_invoice",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "degraded-002",
+     "source": "mix/degraded-002/source.png",
+     "source_sha256": "5a2a60845a22db8fe7dfb3daf6594c80c509d855194532942326eaa1b571cf29",
+     "expected": "mix/degraded-002/expected.json",
+     "expected_sha256": "21f28328719b533045c1f3c900274c32c5a5670d011945498eb61017b960faab",
+     "quality": "photo",
+     "pages": 1,
+     "documents": [
+      "sales_invoice"
+     ],
+     "tags": [
+      "degraded",
+      "photo",
+      "sales_invoice",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "degraded-003",
+     "source": "mix/degraded-003/source.pdf",
+     "source_sha256": "22396c4821e8d212a8334216aaf794024e008299dbca666f23dc1b92e773de18",
+     "expected": "mix/degraded-003/expected.json",
+     "expected_sha256": "bf30b4b76a6326354d6f4bdaa460de866135fe9e02564183ff52b49dd77e4eed",
+     "quality": "scan",
+     "pages": 1,
+     "documents": [
+      "purchase_order"
+     ],
+     "tags": [
+      "degraded",
+      "scan",
+      "purchase_order",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "degraded-004",
+     "source": "mix/degraded-004/source.png",
+     "source_sha256": "2b55414118e2b303b67ef1b14599229cb4394191bbaba0df55291c032327cd00",
+     "expected": "mix/degraded-004/expected.json",
+     "expected_sha256": "c56ce29888a99bd97055772c8bbace9bd333b9247b1e9fbbaae3e33a83f56dd3",
+     "quality": "photo",
+     "pages": 1,
+     "documents": [
+      "sales_order"
+     ],
+     "tags": [
+      "degraded",
+      "photo",
+      "sales_order",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "degraded-005",
+     "source": "mix/degraded-005/source.pdf",
+     "source_sha256": "085b5951399add9b1a0ba1d3f56a53e070514af8e9c1208ddf70f9efc01ac225",
+     "expected": "mix/degraded-005/expected.json",
+     "expected_sha256": "3cbf30523f3f7c0d4bb19d1b8e9aa94b00310aac05c8664f78a7f7715623a22c",
+     "quality": "scan",
+     "pages": 1,
+     "documents": [
+      "credit_note"
+     ],
+     "tags": [
+      "degraded",
+      "scan",
+      "credit_note",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "degraded-006",
+     "source": "mix/degraded-006/source.png",
+     "source_sha256": "1400ab36cfd2b37269d760a3d64fb5b55355d5f8b8efd48f94558101e0d36044",
+     "expected": "mix/degraded-006/expected.json",
+     "expected_sha256": "086e5503d99a41870e7d06e2f386cb5994bf274486c81bfa177a95b04f90ac41",
+     "quality": "photo",
+     "pages": 1,
+     "documents": [
+      "quotation"
+     ],
+     "tags": [
+      "degraded",
+      "photo",
+      "quotation",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "degraded-007",
+     "source": "mix/degraded-007/source.pdf",
+     "source_sha256": "3c2fd26af6c2b05acff2314b98bae050e1b5ee827c7c90678a990edaf6a3ab3c",
+     "expected": "mix/degraded-007/expected.json",
+     "expected_sha256": "7dfc493b61ff3c14fdd962048a01d48af341bf22e8b2a51eec63d67f7eaf65f7",
+     "quality": "scan",
+     "pages": 1,
+     "documents": [
+      "delivery_order"
+     ],
+     "tags": [
+      "degraded",
+      "scan",
+      "delivery_order",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "degraded-008",
+     "source": "mix/degraded-008/source.png",
+     "source_sha256": "79b49f59c9ab0fc29d5bd691f88bfaaff28fd597da67c59da3060cc4bb715116",
+     "expected": "mix/degraded-008/expected.json",
+     "expected_sha256": "820114e6d8f49683e5b252833c076ed85ae33beb0efd9aa19d1efee15e0a4d26",
+     "quality": "photo",
+     "pages": 1,
+     "documents": [
+      "packing_list"
+     ],
+     "tags": [
+      "degraded",
+      "photo",
+      "packing_list",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "degraded-009",
+     "source": "mix/degraded-009/source.pdf",
+     "source_sha256": "77520dcb92cea8190c4d496e7aff0b8fc545940d3c47c190543bf595785d5483",
+     "expected": "mix/degraded-009/expected.json",
+     "expected_sha256": "2e66b2adc6e713b9574874a447008e69e2cf775db0bd01d0202a1ed8e08155e8",
+     "quality": "scan",
+     "pages": 1,
+     "documents": [
+      "purchase_invoice"
+     ],
+     "tags": [
+      "degraded",
+      "scan",
+      "purchase_invoice",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "degraded-010",
+     "source": "mix/degraded-010/source.png",
+     "source_sha256": "b3396da60e9e7b930d7b4bbc77b28f448d9534baf7e98cf084f0f2c6c5fb7c90",
+     "expected": "mix/degraded-010/expected.json",
+     "expected_sha256": "69cb0ed02156c1172271a42f20e97570c84d6d9f12c313284d7c42fac41fe2e8",
+     "quality": "photo",
+     "pages": 1,
+     "documents": [
+      "sales_invoice"
+     ],
+     "tags": [
+      "degraded",
+      "photo",
+      "sales_invoice",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "degraded-011",
+     "source": "mix/degraded-011/source.pdf",
+     "source_sha256": "3f0ab844dc93859fb53818ef02cdaea64258e2f8ba755d451c6119b24d99e156",
+     "expected": "mix/degraded-011/expected.json",
+     "expected_sha256": "8f9f09ae8163b056e3a6d66e294b426da62093252eb80770938d464f92d10140",
+     "quality": "scan",
+     "pages": 1,
+     "documents": [
+      "purchase_order"
+     ],
+     "tags": [
+      "degraded",
+      "scan",
+      "purchase_order",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "degraded-012",
+     "source": "mix/degraded-012/source.png",
+     "source_sha256": "d2858091a0596ddf0bf5047fdf2697b19567345e4ab5ac8ace2c229680eb66d3",
+     "expected": "mix/degraded-012/expected.json",
+     "expected_sha256": "21d457c4feceadbff1227a3fdc57498d7a81345208caf4358526a8333507c7ea",
+     "quality": "photo",
+     "pages": 1,
+     "documents": [
+      "sales_order"
+     ],
+     "tags": [
+      "degraded",
+      "photo",
+      "sales_order",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "complex-001",
+     "source": "mix/complex-001/source.pdf",
+     "source_sha256": "543c2454aefe053fbaafc2c37814a62c2b9ed58c9a1ebae541b85f235454a3ee",
+     "expected": "mix/complex-001/expected.json",
+     "expected_sha256": "d5ae446900c77ae1826787d5e4b1697af3146e6f08988b4886913624519a259a",
+     "quality": "clean",
+     "pages": 4,
+     "documents": [
+      "purchase_invoice"
+     ],
+     "tags": [
+      "complex",
+      "multipage",
+      "footer_lines",
+      "carry_forward",
+      "multipage"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "complex-002",
+     "source": "mix/complex-002/source.pdf",
+     "source_sha256": "df27d7eddaef8ee5f4c2b8196a48cb4e69e926a07df144159e974c8e7d4f57e1",
+     "expected": "mix/complex-002/expected.json",
+     "expected_sha256": "ff44436e4e88c6fe3de65b21aa2f362868cc5bf4cb10058f2cfef129c0d80a73",
+     "quality": "scan",
+     "pages": 12,
+     "documents": [
+      "quotation",
+      "purchase_invoice",
+      "credit_note",
+      "purchase_invoice",
+      "sales_invoice",
+      "packing_list",
+      "bill_of_lading"
+     ],
+     "tags": [
+      "complex",
+      "bundle",
+      "noise_pages",
+      "multipage"
+     ],
+     "noise_pages": [
+      1,
+      9,
+      12
+     ]
+    },
+    {
+     "id": "complex-003",
+     "source": "mix/complex-003/source.pdf",
+     "source_sha256": "7e54c0336d01cb486984f40a678fcaff69d5de2855674dc9f089a79c4d36a240",
+     "expected": "mix/complex-003/expected.json",
+     "expected_sha256": "d26f57d5005b31f2b2502c59905e1f277bb3b4649fdabfe2ff2c1fe21362a710",
+     "quality": "scan",
+     "pages": 5,
+     "documents": [
+      "statement"
+     ],
+     "tags": [
+      "complex",
+      "multipage",
+      "long_table",
+      "statement",
+      "multipage"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "complex-004",
+     "source": "mix/complex-004/source.pdf",
+     "source_sha256": "7ef3f3cf29b59642f0e25aada34ad8fb9bc1b98580f353c224018e7d3b20d204",
+     "expected": "mix/complex-004/expected.json",
+     "expected_sha256": "916c6ab048c9d4a707c2e8faa70e2a688e88790059121a875762384f12ef7f1a",
+     "quality": "clean",
+     "pages": 3,
+     "documents": [
+      "purchase_order",
+      "delivery_order",
+      "purchase_invoice"
+     ],
+     "tags": [
+      "complex",
+      "three_way",
+      "short_delivery",
+      "multipage"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "complex-005",
+     "source": "mix/complex-005/source.pdf",
+     "source_sha256": "d5d93042ee01411e1036fbc1d130870227fec3a3e6caaeee56d84f8c216dcafc",
+     "expected": "mix/complex-005/expected.json",
+     "expected_sha256": "628757e9034117a66958c404a1fb4482b70229cada4dcfded003f7f3ddb54da4",
+     "quality": "scan",
+     "pages": 2,
+     "documents": [
+      "purchase_invoice"
+     ],
+     "tags": [
+      "complex",
+      "multipage",
+      "scan",
+      "stamp",
+      "multipage"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "complex-006",
+     "source": "mix/complex-006/source.pdf",
+     "source_sha256": "4d507ae08ece72908bff47ae363238a24584a8a944bdf4156e121d5bc1e1a79b",
+     "expected": "mix/complex-006/expected.json",
+     "expected_sha256": "f2ff6723c8d72b2223eccc917f94e7d4fc9f92fa06ff1a00a04a3c9db24531b4",
+     "quality": "clean",
+     "pages": 1,
+     "documents": [
+      "sales_invoice"
+     ],
+     "tags": [
+      "complex",
+      "rounding",
+      "tax",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "complex-007",
+     "source": "mix/complex-007/source.pdf",
+     "source_sha256": "aa077a28b743d56fb622da767f6549f8024107caa55282466da99a3af5b5f2e4",
+     "expected": "mix/complex-007/expected.json",
+     "expected_sha256": "1724b2c51d398604a9d1e80446974106e10bf12bb2f24a526bc13f240638b4be",
+     "quality": "scan",
+     "pages": 1,
+     "documents": [
+      "purchase_invoice"
+     ],
+     "tags": [
+      "complex",
+      "locale_zh",
+      "cjk",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "complex-008",
+     "source": "mix/complex-008/source.pdf",
+     "source_sha256": "c5f4da4cdf2d6cef75ad9d47cfb63e06bb539736c7ead8743888d4910d7c691b",
+     "expected": "mix/complex-008/expected.json",
+     "expected_sha256": "482c06e00f22ca7898962907cfccc439a026e0a39257e617b1332cd1d846e26d",
+     "quality": "scan",
+     "pages": 9,
+     "documents": [
+      "purchase_invoice",
+      "purchase_invoice",
+      "purchase_invoice",
+      "purchase_invoice",
+      "purchase_invoice",
+      "purchase_invoice"
+     ],
+     "tags": [
+      "complex",
+      "bundle",
+      "same_type_boundaries",
+      "multipage"
+     ],
+     "noise_pages": [
+      1
+     ]
+    },
+    {
+     "id": "complex-009",
+     "source": "mix/complex-009/source.pdf",
+     "source_sha256": "221bb3c1dc43cacce46729219ce6989b8af6fab926955edc67ed215f3ce95066",
+     "expected": "mix/complex-009/expected.json",
+     "expected_sha256": "e564cb681ae54bd9435809623b7bad55181c49ae9a0c3925117895ff429a2d6f",
+     "quality": "clean",
+     "pages": 2,
+     "documents": [
+      "purchase_invoice"
+     ],
+     "tags": [
+      "complex",
+      "multipage",
+      "footer_lines",
+      "carry_forward",
+      "multipage"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "complex-010",
+     "source": "mix/complex-010/source.pdf",
+     "source_sha256": "ee7cf6942bb2066f862d8d064d3cbf8c9f228937066ae3b7217f913790b08190",
+     "expected": "mix/complex-010/expected.json",
+     "expected_sha256": "0df90fc18f067bb6594f1eeb113cde0b8661f0cf4c19f27aa1e07da6fd6c2c66",
+     "quality": "scan",
+     "pages": 15,
+     "documents": [
+      "quotation",
+      "statement",
+      "quotation",
+      "packing_list",
+      "sales_order",
+      "purchase_order",
+      "sales_invoice"
+     ],
+     "tags": [
+      "complex",
+      "bundle",
+      "noise_pages",
+      "multipage"
+     ],
+     "noise_pages": [
+      1,
+      12,
+      15
+     ]
+    },
+    {
+     "id": "complex-011",
+     "source": "mix/complex-011/source.pdf",
+     "source_sha256": "9ee06002b76e8689473ad62bada0344bda49ab45b70a497ca3b2c18b82343da8",
+     "expected": "mix/complex-011/expected.json",
+     "expected_sha256": "d912c5ae1869d7175202d789dbf2f5a2bf5099cf738ede69489c1f44913b3cbd",
+     "quality": "clean",
+     "pages": 4,
+     "documents": [
+      "statement"
+     ],
+     "tags": [
+      "complex",
+      "multipage",
+      "long_table",
+      "statement",
+      "multipage"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "complex-012",
+     "source": "mix/complex-012/source.pdf",
+     "source_sha256": "b6d02ceaf361287c689990cbedb1d95b5ccf81cb01bb44a5ad49fbf0878a1295",
+     "expected": "mix/complex-012/expected.json",
+     "expected_sha256": "eb915e6d7cffa2ffc11535d5c2a4548f082e4fa32e9da73942c82a68a8dc8b9b",
+     "quality": "clean",
+     "pages": 3,
+     "documents": [
+      "purchase_order",
+      "delivery_order",
+      "purchase_invoice"
+     ],
+     "tags": [
+      "complex",
+      "three_way",
+      "short_delivery",
+      "multipage"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "complex-013",
+     "source": "mix/complex-013/source.pdf",
+     "source_sha256": "224fda74c8a6cff97de7811c9707d04630fb61bcf6f9190938212c60cb1b9a46",
+     "expected": "mix/complex-013/expected.json",
+     "expected_sha256": "b9338918fab5c1a4f22c771ece4c4327d86827e12d7e26b34e90062e3b7e2034",
+     "quality": "scan",
+     "pages": 2,
+     "documents": [
+      "sales_invoice"
+     ],
+     "tags": [
+      "complex",
+      "multipage",
+      "scan",
+      "stamp",
+      "multipage"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "complex-014",
+     "source": "mix/complex-014/source.pdf",
+     "source_sha256": "547ebe5aad9312f5a72f6525901254859ada8110a64a0f03eda9324fb82131fd",
+     "expected": "mix/complex-014/expected.json",
+     "expected_sha256": "76f3c6ddc71672d0c99ac5c53ea28da04c028bfe921cff162adb1861a8db816a",
+     "quality": "clean",
+     "pages": 1,
+     "documents": [
+      "sales_invoice"
+     ],
+     "tags": [
+      "complex",
+      "rounding",
+      "tax",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "complex-015",
+     "source": "mix/complex-015/source.pdf",
+     "source_sha256": "453e968c52c4a925f47a24ed282895fc6bc7f0a909751aa1c2f84c3799c0cc1d",
+     "expected": "mix/complex-015/expected.json",
+     "expected_sha256": "db9f86f9e38f57599eaa660eeb1b765b52d0ccba7ed4c9a4e2229fc991c7d197",
+     "quality": "scan",
+     "pages": 1,
+     "documents": [
+      "purchase_invoice"
+     ],
+     "tags": [
+      "complex",
+      "locale_zh",
+      "cjk",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "complex-016",
+     "source": "mix/complex-016/source.pdf",
+     "source_sha256": "0c00a665991606943bb47aad8b283d5fcd10bfb9c41a120fdc07e06a51942632",
+     "expected": "mix/complex-016/expected.json",
+     "expected_sha256": "a968e03b50435e2e573ae8abe69b406f69f13a06628a0dddf9709a3f641262bd",
+     "quality": "clean",
+     "pages": 11,
+     "documents": [
+      "delivery_order",
+      "delivery_order",
+      "delivery_order",
+      "delivery_order",
+      "delivery_order",
+      "delivery_order"
+     ],
+     "tags": [
+      "complex",
+      "bundle",
+      "same_type_boundaries",
+      "multipage"
+     ],
+     "noise_pages": [
+      1
+     ]
+    },
+    {
+     "id": "complex-017",
+     "source": "mix/complex-017/source.pdf",
+     "source_sha256": "4e04a21d809a59dfbf3447bd775fd272a7c4996f49217f40b819ee98d38a798a",
+     "expected": "mix/complex-017/expected.json",
+     "expected_sha256": "607aedde8d95d6d655552e21000c02f01c828930bb006bca3bed9c3dc60604c2",
+     "quality": "clean",
+     "pages": 3,
+     "documents": [
+      "purchase_invoice"
+     ],
+     "tags": [
+      "complex",
+      "multipage",
+      "footer_lines",
+      "carry_forward",
+      "multipage"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "complex-018",
+     "source": "mix/complex-018/source.pdf",
+     "source_sha256": "9529f39102bf6a2037a0535d23adf04da1b6033fc130fd130ea5e49b0b762050",
+     "expected": "mix/complex-018/expected.json",
+     "expected_sha256": "883446457c2ca049510e24266160c7eaa72ada4531bcde91a13af54c87aff46a",
+     "quality": "clean",
+     "pages": 9,
+     "documents": [
+      "packing_list",
+      "statement",
+      "sales_invoice",
+      "bill_of_lading",
+      "purchase_invoice"
+     ],
+     "tags": [
+      "complex",
+      "bundle",
+      "noise_pages",
+      "multipage"
+     ],
+     "noise_pages": [
+      1,
+      3,
+      9
+     ]
+    },
+    {
+     "id": "complex-019",
+     "source": "mix/complex-019/source.pdf",
+     "source_sha256": "879e3f49b673ab453794b1c1458baccc3e8abc9ed3cb3078a66cc4213e25e976",
+     "expected": "mix/complex-019/expected.json",
+     "expected_sha256": "1c2c7881d682f48f1faa7772b28a29418479f5cac078d55daad92bfbc53de254",
+     "quality": "scan",
+     "pages": 5,
+     "documents": [
+      "statement"
+     ],
+     "tags": [
+      "complex",
+      "multipage",
+      "long_table",
+      "statement",
+      "multipage"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "complex-020",
+     "source": "mix/complex-020/source.pdf",
+     "source_sha256": "21bf4a20d15849cc051735e096876d30292d0a477ae33f7c0b8b0b6b29c0dc3b",
+     "expected": "mix/complex-020/expected.json",
+     "expected_sha256": "82c46c3606655187bf0c33a15dcdc7ba09f2021372e594917158ea7b6af8da3c",
+     "quality": "clean",
+     "pages": 3,
+     "documents": [
+      "purchase_order",
+      "delivery_order",
+      "purchase_invoice"
+     ],
+     "tags": [
+      "complex",
+      "three_way",
+      "short_delivery",
+      "multipage"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "complex-021",
+     "source": "mix/complex-021/source.pdf",
+     "source_sha256": "a0f0ce61b0e451f71986205e2e615a96392c9dbb681cf1441dcbdd754c878b2a",
+     "expected": "mix/complex-021/expected.json",
+     "expected_sha256": "3baf1ef39f2ac24bb1c97ab491855a83f5883b6ff382c444f20bcc2e937d7e57",
+     "quality": "scan",
+     "pages": 2,
+     "documents": [
+      "purchase_invoice"
+     ],
+     "tags": [
+      "complex",
+      "multipage",
+      "scan",
+      "stamp",
+      "multipage"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "complex-022",
+     "source": "mix/complex-022/source.pdf",
+     "source_sha256": "f437deab9075beabc67da228473905dfcb2f9b2e1b02eb13b2cba579c46f82a5",
+     "expected": "mix/complex-022/expected.json",
+     "expected_sha256": "39c6825a6f03798715461a7c30912be85b468c2ab8ca43023cc661653f78370b",
+     "quality": "clean",
+     "pages": 1,
+     "documents": [
+      "sales_invoice"
+     ],
+     "tags": [
+      "complex",
+      "rounding",
+      "tax",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "complex-023",
+     "source": "mix/complex-023/source.pdf",
+     "source_sha256": "54a5418de9ae49887c0c62df3fd204176ddc18668897cdc5ba98545c834c40e7",
+     "expected": "mix/complex-023/expected.json",
+     "expected_sha256": "302ea206b60d8a0d82dda66e742161709c31b4d273add72a9208e8a2958eb337",
+     "quality": "scan",
+     "pages": 1,
+     "documents": [
+      "delivery_order"
+     ],
+     "tags": [
+      "complex",
+      "locale_zh",
+      "cjk",
+      "single_page"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "complex-024",
+     "source": "mix/complex-024/source.pdf",
+     "source_sha256": "f60e37d76c074e2530ac4b19b4a477bf563943e8ebfd4e0f14b2eb88b582ae09",
+     "expected": "mix/complex-024/expected.json",
+     "expected_sha256": "6593a4f27e30ab79be02a4540712308f8f29365dec1ddfef310cf2a28af7c83d",
+     "quality": "clean",
+     "pages": 8,
+     "documents": [
+      "purchase_invoice",
+      "purchase_invoice",
+      "purchase_invoice",
+      "purchase_invoice",
+      "purchase_invoice"
+     ],
+     "tags": [
+      "complex",
+      "bundle",
+      "same_type_boundaries",
+      "multipage"
+     ],
+     "noise_pages": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bundles",
+   "seed": 21,
+   "preset": "bundles",
+   "cases": [
+    {
+     "id": "bundles-001",
+     "source": "bundles/bundles-001/source.pdf",
+     "source_sha256": "0b35c362f92ec98d38dccb8c70717bbf2de023fe8e64b3418776b8818a16b818",
+     "expected": "bundles/bundles-001/expected.json",
+     "expected_sha256": "085f4f8db5516c963892b1671d865e27fc0b866928e6b63e39fdd2490e3e604b",
+     "quality": "clean",
+     "pages": 35,
+     "documents": [
+      "statement",
+      "purchase_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "bill_of_lading",
+      "quotation",
+      "sales_invoice",
+      "purchase_invoice",
+      "purchase_invoice",
+      "statement",
+      "delivery_order",
+      "quotation",
+      "bill_of_lading",
+      "sales_order",
+      "sales_order",
+      "sales_invoice",
+      "statement",
+      "statement",
+      "quotation",
+      "sales_invoice",
+      "delivery_order",
+      "purchase_invoice",
+      "sales_order",
+      "delivery_order",
+      "packing_list",
+      "credit_note"
+     ],
+     "tags": [
+      "bundle",
+      "mixed_types",
+      "bundle_20plus",
+      "multipage"
+     ],
+     "noise_pages": [
+      1,
+      4,
+      18,
+      30,
+      35
+     ]
+    },
+    {
+     "id": "bundles-002",
+     "source": "bundles/bundles-002/source.pdf",
+     "source_sha256": "39981222d252f84dfd7229b6ee03bf5fd2bbc1a46a3c05d2460cd42822868401",
+     "expected": "bundles/bundles-002/expected.json",
+     "expected_sha256": "5e9381cfcdbf9982e82b3e9cc6b15ff01569778eb4d7840fe9b2da9108e860ea",
+     "quality": "clean",
+     "pages": 36,
+     "documents": [
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice"
+     ],
+     "tags": [
+      "bundle",
+      "same_type_boundaries",
+      "bundle_20plus",
+      "multipage"
+     ],
+     "noise_pages": [
+      1
+     ]
+    },
+    {
+     "id": "bundles-003",
+     "source": "bundles/bundles-003/source.pdf",
+     "source_sha256": "5ef52e772e12cec59c31fa25098766afe32874085468d466915e5ceaff998c02",
+     "expected": "bundles/bundles-003/expected.json",
+     "expected_sha256": "8ab25c6fa32ed26cbb4ae9f927df313cb3ac67d55d69dbf5511c6b59aac3c49d",
+     "quality": "clean",
+     "pages": 17,
+     "documents": [
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice"
+     ],
+     "tags": [
+      "bundle",
+      "same_header",
+      "same_type_boundaries",
+      "bundle_under_20",
+      "multipage"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "bundles-004",
+     "source": "bundles/bundles-004/source.pdf",
+     "source_sha256": "f27396f8e705e7df18efc02cb87fe945b8c9023090f79914cd909c3664400aa0",
+     "expected": "bundles/bundles-004/expected.json",
+     "expected_sha256": "6e5ddc42f959cd5aaa3e59092af5a4fb6457049d96d4cd38a12e80f342452409",
+     "quality": "scan",
+     "pages": 14,
+     "documents": [
+      "purchase_order",
+      "quotation",
+      "delivery_order",
+      "packing_list",
+      "quotation",
+      "quotation",
+      "purchase_order",
+      "purchase_order",
+      "delivery_order",
+      "purchase_order",
+      "delivery_order",
+      "purchase_invoice"
+     ],
+     "tags": [
+      "bundle",
+      "scan",
+      "bundle_under_20",
+      "multipage"
+     ],
+     "noise_pages": [
+      1,
+      14
+     ]
+    },
+    {
+     "id": "bundles-005",
+     "source": "bundles/bundles-005/source.pdf",
+     "source_sha256": "217b19f3b0cadbdc4d6da11f1e62d2b71f3395f86a385e60bb8a7be1379f04b1",
+     "expected": "bundles/bundles-005/expected.json",
+     "expected_sha256": "42046c4d4ee39822d1072daf88efe06ff44765bf99dd8e50aa830eb80861ab72",
+     "quality": "clean",
+     "pages": 31,
+     "documents": [
+      "packing_list",
+      "credit_note",
+      "delivery_order",
+      "credit_note",
+      "credit_note",
+      "packing_list",
+      "quotation",
+      "quotation",
+      "statement",
+      "sales_invoice",
+      "statement",
+      "bill_of_lading",
+      "statement",
+      "purchase_order",
+      "statement",
+      "sales_order",
+      "sales_invoice",
+      "sales_invoice",
+      "purchase_order",
+      "bill_of_lading",
+      "purchase_order",
+      "packing_list",
+      "delivery_order",
+      "sales_order"
+     ],
+     "tags": [
+      "bundle",
+      "mixed_types",
+      "bundle_20plus",
+      "multipage"
+     ],
+     "noise_pages": [
+      1,
+      6,
+      11,
+      31
+     ]
+    },
+    {
+     "id": "bundles-006",
+     "source": "bundles/bundles-006/source.pdf",
+     "source_sha256": "d7f2b7e8170db58f65586d9ea7fd863c974100bfb08396c96b5e8c52167d7bb3",
+     "expected": "bundles/bundles-006/expected.json",
+     "expected_sha256": "55d6263a86877838e8c75898cb9a6c371b94106ae019b511affbbe97fbc24804",
+     "quality": "clean",
+     "pages": 21,
+     "documents": [
+      "purchase_order",
+      "purchase_order",
+      "purchase_order",
+      "purchase_order",
+      "purchase_order",
+      "purchase_order",
+      "purchase_order",
+      "purchase_order",
+      "purchase_order",
+      "purchase_order",
+      "purchase_order",
+      "purchase_order",
+      "purchase_order",
+      "purchase_order",
+      "purchase_order"
+     ],
+     "tags": [
+      "bundle",
+      "same_type_boundaries",
+      "bundle_under_20",
+      "multipage"
+     ],
+     "noise_pages": [
+      1
+     ]
+    },
+    {
+     "id": "bundles-007",
+     "source": "bundles/bundles-007/source.pdf",
+     "source_sha256": "3c48c44c635fc2ee9b8befb374f374a8f6f49b92649623ede6f014c2aecb9362",
+     "expected": "bundles/bundles-007/expected.json",
+     "expected_sha256": "c4f37f8b7a22b5b4df18dd50ebe3f1838dac0f601a5e344f89a7f9ea18a3d435",
+     "quality": "clean",
+     "pages": 13,
+     "documents": [
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice"
+     ],
+     "tags": [
+      "bundle",
+      "same_header",
+      "same_type_boundaries",
+      "bundle_under_20",
+      "multipage"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "bundles-008",
+     "source": "bundles/bundles-008/source.pdf",
+     "source_sha256": "dd46d9748aaa72b532597c404f481d32ca39b95efac89276f9fc7ab82b6fd67c",
+     "expected": "bundles/bundles-008/expected.json",
+     "expected_sha256": "89ff87868e19e851d15131f2da52320e61a42e03b0b4082eac2dcbeb0b7898db",
+     "quality": "scan",
+     "pages": 13,
+     "documents": [
+      "credit_note",
+      "delivery_order",
+      "packing_list",
+      "packing_list",
+      "sales_invoice",
+      "sales_order",
+      "quotation",
+      "purchase_order",
+      "purchase_invoice",
+      "sales_order",
+      "credit_note"
+     ],
+     "tags": [
+      "bundle",
+      "scan",
+      "bundle_under_20",
+      "multipage"
+     ],
+     "noise_pages": [
+      1,
+      13
+     ]
+    },
+    {
+     "id": "bundles-009",
+     "source": "bundles/bundles-009/source.pdf",
+     "source_sha256": "38aa177d79bb30372fcadc2ec16272a63c5456457e5709a075dc6620b66746b8",
+     "expected": "bundles/bundles-009/expected.json",
+     "expected_sha256": "5e6f76af7ceef8db675e55031d8d5df8b9f72fa5a246797916b6cdc96ebea691",
+     "quality": "clean",
+     "pages": 43,
+     "documents": [
+      "sales_order",
+      "bill_of_lading",
+      "bill_of_lading",
+      "delivery_order",
+      "packing_list",
+      "sales_order",
+      "quotation",
+      "sales_order",
+      "quotation",
+      "sales_order",
+      "delivery_order",
+      "bill_of_lading",
+      "purchase_invoice",
+      "packing_list",
+      "purchase_invoice",
+      "credit_note",
+      "statement",
+      "statement",
+      "purchase_order",
+      "purchase_invoice",
+      "packing_list",
+      "purchase_invoice",
+      "bill_of_lading",
+      "sales_order",
+      "statement",
+      "quotation",
+      "purchase_order",
+      "statement",
+      "sales_order",
+      "bill_of_lading",
+      "sales_order",
+      "packing_list",
+      "quotation",
+      "statement",
+      "sales_order",
+      "delivery_order"
+     ],
+     "tags": [
+      "bundle",
+      "mixed_types",
+      "bundle_20plus",
+      "multipage"
+     ],
+     "noise_pages": [
+      1,
+      4,
+      28,
+      43
+     ]
+    },
+    {
+     "id": "bundles-010",
+     "source": "bundles/bundles-010/source.pdf",
+     "source_sha256": "839b3753e3ec717db549bc1f55f6def428faffd5c69532869a0aa3316f8e208e",
+     "expected": "bundles/bundles-010/expected.json",
+     "expected_sha256": "ec9f0a032df29408efc8f71c9179592d712993588f97bd213308a8f9fd9ad3ac",
+     "quality": "clean",
+     "pages": 37,
+     "documents": [
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice"
+     ],
+     "tags": [
+      "bundle",
+      "same_type_boundaries",
+      "bundle_20plus",
+      "multipage"
+     ],
+     "noise_pages": [
+      1
+     ]
+    },
+    {
+     "id": "bundles-011",
+     "source": "bundles/bundles-011/source.pdf",
+     "source_sha256": "ae66836de7fc34bd657c01c81c368ac7116171e54c2595bd9ff93df6aca9d37a",
+     "expected": "bundles/bundles-011/expected.json",
+     "expected_sha256": "7738a534793166d77e6bc53c5eabe30afa12e46e58dbaeb484ea7c8bc0865f45",
+     "quality": "clean",
+     "pages": 19,
+     "documents": [
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice"
+     ],
+     "tags": [
+      "bundle",
+      "same_header",
+      "same_type_boundaries",
+      "bundle_under_20",
+      "multipage"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "bundles-012",
+     "source": "bundles/bundles-012/source.pdf",
+     "source_sha256": "b30b9de46010328d9b5f887a54aded24f27c302637583f807db6788706bf9030",
+     "expected": "bundles/bundles-012/expected.json",
+     "expected_sha256": "3f7f5d2c23332e8c8346d39a006f881bc8c47f84981966283e29e7c5f1431283",
+     "quality": "scan",
+     "pages": 11,
+     "documents": [
+      "quotation",
+      "sales_invoice",
+      "quotation",
+      "sales_order",
+      "delivery_order",
+      "purchase_invoice",
+      "purchase_order",
+      "quotation",
+      "delivery_order"
+     ],
+     "tags": [
+      "bundle",
+      "scan",
+      "bundle_under_20",
+      "multipage"
+     ],
+     "noise_pages": [
+      1,
+      11
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hard",
+   "seed": 21,
+   "preset": "hard",
+   "cases": [
+    {
+     "id": "hard-001",
+     "source": "hard/hard-001/source.pdf",
+     "source_sha256": "49a14d8208d16fe8445ae073e98a5f389f37f49e552674c7bec8e5e9955327f3",
+     "expected": "hard/hard-001/expected.json",
+     "expected_sha256": "b11da645516d93aac205c7060c61225a16e5d03d219c068768ef1fb69a2f0859",
+     "quality": "clean",
+     "pages": 35,
+     "documents": [
+      "statement",
+      "purchase_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "bill_of_lading",
+      "quotation",
+      "sales_invoice",
+      "purchase_invoice",
+      "purchase_invoice",
+      "statement",
+      "delivery_order",
+      "quotation",
+      "bill_of_lading",
+      "sales_order",
+      "sales_order",
+      "sales_invoice",
+      "statement",
+      "statement",
+      "quotation",
+      "sales_invoice",
+      "delivery_order",
+      "purchase_invoice",
+      "sales_order",
+      "delivery_order",
+      "packing_list",
+      "credit_note"
+     ],
+     "tags": [
+      "bundle",
+      "mixed_types",
+      "bundle_20plus",
+      "hard",
+      "multipage"
+     ],
+     "noise_pages": [
+      1,
+      4,
+      18,
+      30,
+      35
+     ]
+    },
+    {
+     "id": "hard-002",
+     "source": "hard/hard-002/source.pdf",
+     "source_sha256": "90f5f90305ced49db211435bc3dc04d4e90f6c191dc6825681a2492b3e5dbc9c",
+     "expected": "hard/hard-002/expected.json",
+     "expected_sha256": "e856acc19ef8438d042f8786f90b11ebfa3ca48cd92c24bc753936e5bf79bc46",
+     "quality": "clean",
+     "pages": 36,
+     "documents": [
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice"
+     ],
+     "tags": [
+      "bundle",
+      "same_type_boundaries",
+      "bundle_20plus",
+      "hard",
+      "multipage"
+     ],
+     "noise_pages": [
+      1
+     ]
+    },
+    {
+     "id": "hard-003",
+     "source": "hard/hard-003/source.pdf",
+     "source_sha256": "410977d71d337c0624918659e182c685f3d16b75056e85909264df7d9423bd42",
+     "expected": "hard/hard-003/expected.json",
+     "expected_sha256": "0d6d943ad5fa69ad2b0154d62ac20c3be8434727c70e6944c44116c3977ec5f8",
+     "quality": "clean",
+     "pages": 17,
+     "documents": [
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice"
+     ],
+     "tags": [
+      "bundle",
+      "same_header",
+      "same_type_boundaries",
+      "bundle_under_20",
+      "hard",
+      "multipage"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "hard-004",
+     "source": "hard/hard-004/source.pdf",
+     "source_sha256": "09dcc7feac631bc2815e887a1b7b83a313f553598eed0da176b096250adb8077",
+     "expected": "hard/hard-004/expected.json",
+     "expected_sha256": "dd7413a01105c27447562a77b45e83854080f8756062fa9989d8e50ae20fe735",
+     "quality": "scan",
+     "pages": 14,
+     "documents": [
+      "purchase_order",
+      "quotation",
+      "delivery_order",
+      "packing_list",
+      "quotation",
+      "quotation",
+      "purchase_order",
+      "purchase_order",
+      "delivery_order",
+      "purchase_order",
+      "delivery_order",
+      "purchase_invoice"
+     ],
+     "tags": [
+      "bundle",
+      "scan",
+      "bundle_under_20",
+      "hard",
+      "multipage"
+     ],
+     "noise_pages": [
+      1,
+      14
+     ]
+    },
+    {
+     "id": "hard-005",
+     "source": "hard/hard-005/source.pdf",
+     "source_sha256": "2d0333da029426c8ca456059758956aded75bf227b8c89e84726b2f6b5c24e1b",
+     "expected": "hard/hard-005/expected.json",
+     "expected_sha256": "e26645aa1a190b2295e5065366b49c882947305e74345242ac0ab3af7ce210be",
+     "quality": "clean",
+     "pages": 31,
+     "documents": [
+      "packing_list",
+      "credit_note",
+      "delivery_order",
+      "credit_note",
+      "credit_note",
+      "packing_list",
+      "quotation",
+      "quotation",
+      "statement",
+      "sales_invoice",
+      "statement",
+      "bill_of_lading",
+      "statement",
+      "purchase_order",
+      "statement",
+      "sales_order",
+      "sales_invoice",
+      "sales_invoice",
+      "purchase_order",
+      "bill_of_lading",
+      "purchase_order",
+      "packing_list",
+      "delivery_order",
+      "sales_order"
+     ],
+     "tags": [
+      "bundle",
+      "mixed_types",
+      "bundle_20plus",
+      "hard",
+      "multipage"
+     ],
+     "noise_pages": [
+      1,
+      6,
+      11,
+      31
+     ]
+    },
+    {
+     "id": "hard-006",
+     "source": "hard/hard-006/source.pdf",
+     "source_sha256": "5c9d8b9a0f51ad75dbfcc5e9dfd845f837280f759ffeb9d9430be6e4e29cfdaf",
+     "expected": "hard/hard-006/expected.json",
+     "expected_sha256": "06e5a8a58208141ac053f619e7e7036721e39cd7278f61f9e94a9ded8d094841",
+     "quality": "clean",
+     "pages": 21,
+     "documents": [
+      "purchase_order",
+      "purchase_order",
+      "purchase_order",
+      "purchase_order",
+      "purchase_order",
+      "purchase_order",
+      "purchase_order",
+      "purchase_order",
+      "purchase_order",
+      "purchase_order",
+      "purchase_order",
+      "purchase_order",
+      "purchase_order",
+      "purchase_order",
+      "purchase_order"
+     ],
+     "tags": [
+      "bundle",
+      "same_type_boundaries",
+      "bundle_under_20",
+      "hard",
+      "multipage"
+     ],
+     "noise_pages": [
+      1
+     ]
+    },
+    {
+     "id": "hard-007",
+     "source": "hard/hard-007/source.pdf",
+     "source_sha256": "5ea36e78ce0e78361d07363219d0097b2a42dcb65b4cebfe46f218e7ec513714",
+     "expected": "hard/hard-007/expected.json",
+     "expected_sha256": "3c11aff940db2395c86d3853774b6bd5da0c06e7e65aa050afcd35c98ae6bf77",
+     "quality": "clean",
+     "pages": 13,
+     "documents": [
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice"
+     ],
+     "tags": [
+      "bundle",
+      "same_header",
+      "same_type_boundaries",
+      "bundle_under_20",
+      "hard",
+      "multipage"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "hard-008",
+     "source": "hard/hard-008/source.pdf",
+     "source_sha256": "840fef35bdc0c85cf2c8410cee7756694b09657de2e0e17cb3cd9a3a468c6803",
+     "expected": "hard/hard-008/expected.json",
+     "expected_sha256": "2cecd4c7e98f64377210aa6c53e338e16f3cc549d030201f3e901ac6d5792319",
+     "quality": "scan",
+     "pages": 13,
+     "documents": [
+      "credit_note",
+      "delivery_order",
+      "packing_list",
+      "packing_list",
+      "sales_invoice",
+      "sales_order",
+      "quotation",
+      "purchase_order",
+      "purchase_invoice",
+      "sales_order",
+      "credit_note"
+     ],
+     "tags": [
+      "bundle",
+      "scan",
+      "bundle_under_20",
+      "hard",
+      "multipage"
+     ],
+     "noise_pages": [
+      1,
+      13
+     ]
+    },
+    {
+     "id": "hard-009",
+     "source": "hard/hard-009/source.pdf",
+     "source_sha256": "64fbdd39f4572420d5f8e5dbca7c396d7d1491e50ea503c0902a4804fce4ba7c",
+     "expected": "hard/hard-009/expected.json",
+     "expected_sha256": "61e3757169dfec652c1ca46afe1ece881376fade9cfbde97d298f22be0ea05ca",
+     "quality": "clean",
+     "pages": 42,
+     "documents": [
+      "sales_order",
+      "bill_of_lading",
+      "bill_of_lading",
+      "delivery_order",
+      "packing_list",
+      "sales_order",
+      "quotation",
+      "sales_order",
+      "quotation",
+      "sales_order",
+      "delivery_order",
+      "bill_of_lading",
+      "purchase_invoice",
+      "packing_list",
+      "purchase_invoice",
+      "credit_note",
+      "statement",
+      "statement",
+      "purchase_order",
+      "purchase_invoice",
+      "packing_list",
+      "purchase_invoice",
+      "bill_of_lading",
+      "sales_order",
+      "statement",
+      "quotation",
+      "purchase_order",
+      "statement",
+      "sales_order",
+      "bill_of_lading",
+      "sales_order",
+      "packing_list",
+      "quotation",
+      "statement",
+      "sales_order",
+      "delivery_order"
+     ],
+     "tags": [
+      "bundle",
+      "mixed_types",
+      "bundle_20plus",
+      "hard",
+      "multipage"
+     ],
+     "noise_pages": [
+      1,
+      4,
+      28,
+      42
+     ]
+    },
+    {
+     "id": "hard-010",
+     "source": "hard/hard-010/source.pdf",
+     "source_sha256": "e286a03751666e6fd321b06ec077b21a425da9af91fe5b16ae46a01b4d5b6f0d",
+     "expected": "hard/hard-010/expected.json",
+     "expected_sha256": "8196921cb913160c27bedc9dfda560c1094d513501b749c17d4b62bcf3591ff7",
+     "quality": "clean",
+     "pages": 37,
+     "documents": [
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice"
+     ],
+     "tags": [
+      "bundle",
+      "same_type_boundaries",
+      "bundle_20plus",
+      "hard",
+      "multipage"
+     ],
+     "noise_pages": [
+      1
+     ]
+    },
+    {
+     "id": "hard-011",
+     "source": "hard/hard-011/source.pdf",
+     "source_sha256": "005280f238f8c8a99d505c88459c11b8304879d9f71d47fd0673526d14dba8d1",
+     "expected": "hard/hard-011/expected.json",
+     "expected_sha256": "6aada470c8b176fc1540cf2372e0a0a1a1b1beda1a698b20f86ab6b280c4cdb1",
+     "quality": "clean",
+     "pages": 19,
+     "documents": [
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice",
+      "sales_invoice"
+     ],
+     "tags": [
+      "bundle",
+      "same_header",
+      "same_type_boundaries",
+      "bundle_under_20",
+      "hard",
+      "multipage"
+     ],
+     "noise_pages": []
+    },
+    {
+     "id": "hard-012",
+     "source": "hard/hard-012/source.pdf",
+     "source_sha256": "08c665c750dd321e267afef42eb9c1a16c7a69ff548911207aca1de9ea39ac7b",
+     "expected": "hard/hard-012/expected.json",
+     "expected_sha256": "383a47a66ba823c718f9244e809c9e5d2aa7b3ca7fd1f4cd4064244c7e87c892",
+     "quality": "scan",
+     "pages": 11,
+     "documents": [
+      "quotation",
+      "sales_invoice",
+      "quotation",
+      "sales_order",
+      "delivery_order",
+      "purchase_invoice",
+      "purchase_order",
+      "quotation",
+      "delivery_order"
+     ],
+     "tags": [
+      "bundle",
+      "scan",
+      "bundle_under_20",
+      "hard",
+      "multipage"
+     ],
+     "noise_pages": [
+      1,
+      11
+     ]
+    }
+   ]
+  }
+ ]
+}

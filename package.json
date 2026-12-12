@@ -18,8 +18,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -b",
+    "check:testsets": "node scripts/check-testsets.mjs",
     "check:ssot": "node scripts/check-ssot.mjs",
-    "check": "npm run typecheck && npm run check:icons && npm run check:ssot && npm test"
+    "check": "npm run typecheck && npm run check:icons && npm run check:ssot && npm run check:testsets && npm test"
   },
   "dependencies": {
     "@mariozechner/pi-agent-core": "0.73.1",

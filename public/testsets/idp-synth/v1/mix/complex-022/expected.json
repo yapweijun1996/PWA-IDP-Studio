@@ -1,0 +1,558 @@
+{
+  "schema": "synth-expected@1",
+  "id": "complex-022",
+  "seed": 1056376,
+  "quality": "clean",
+  "tags": [
+    "complex",
+    "rounding",
+    "tax",
+    "single_page"
+  ],
+  "file": "source.pdf",
+  "page_count": 1,
+  "noise_pages": [],
+  "documents": [
+    {
+      "index": 0,
+      "document_type": "sales_invoice",
+      "page_range": [
+        1,
+        1
+      ],
+      "fields": [
+        {
+          "key": "invoice_no",
+          "value": "INV5942774",
+          "printed": "INV5942774",
+          "page": 1,
+          "bbox": [
+            78,
+            678,
+            90,
+            762
+          ]
+        },
+        {
+          "key": "invoice_date",
+          "value": "2025-06-04",
+          "printed": "4 Jun 2025",
+          "page": 1,
+          "bbox": [
+            95,
+            678,
+            108,
+            753
+          ]
+        },
+        {
+          "key": "customer_name",
+          "value": "Syarikat Maju Jaya Sdn Bhd",
+          "printed": "Syarikat Maju Jaya Sdn Bhd",
+          "page": 1,
+          "bbox": [
+            218,
+            67,
+            234,
+            336
+          ]
+        },
+        {
+          "key": "currency",
+          "value": "MYR",
+          "printed": "MYR",
+          "page": 1,
+          "bbox": [
+            113,
+            678,
+            126,
+            712
+          ]
+        },
+        {
+          "key": "subtotal_amount",
+          "value": "24227.71",
+          "printed": "24227.71",
+          "page": 1,
+          "bbox": [
+            530,
+            871,
+            542,
+            935
+          ]
+        },
+        {
+          "key": "tax_amount",
+          "value": "1938.22",
+          "printed": "1938.22",
+          "page": 1,
+          "bbox": [
+            549,
+            880,
+            562,
+            935
+          ]
+        },
+        {
+          "key": "total_amount",
+          "value": "26165.95",
+          "printed": "26165.95",
+          "page": 1,
+          "bbox": [
+            590,
+            866,
+            603,
+            935
+          ]
+        },
+        {
+          "key": "rounding",
+          "value": "0.02",
+          "printed": "0.02",
+          "page": 1,
+          "bbox": [
+            569,
+            905,
+            581,
+            935
+          ],
+          "optional": true
+        }
+      ],
+      "line_items": [
+        {
+          "stock_code": {
+            "value": "PTA-48",
+            "page": 1,
+            "bbox": [
+              314,
+              63,
+              327,
+              113
+            ]
+          },
+          "description": {
+            "value": "Pita pelekat 48mm",
+            "page": 1,
+            "bbox": [
+              315,
+              194,
+              326,
+              319
+            ]
+          },
+          "quantity": {
+            "value": "30.50",
+            "page": 1,
+            "bbox": [
+              314,
+              607,
+              327,
+              645
+            ]
+          },
+          "unit_price": {
+            "value": "2.45",
+            "page": 1,
+            "bbox": [
+              314,
+              724,
+              327,
+              753
+            ]
+          },
+          "amount": {
+            "value": "74.73",
+            "page": 1,
+            "bbox": [
+              314,
+              899,
+              327,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "KTN-403030",
+            "page": 1,
+            "bbox": [
+              338,
+              63,
+              350,
+              149
+            ]
+          },
+          "description": {
+            "value": "Kotak karton 40x30x30cm",
+            "page": 1,
+            "bbox": [
+              338,
+              194,
+              350,
+              369
+            ]
+          },
+          "quantity": {
+            "value": "4.50",
+            "page": 1,
+            "bbox": [
+              338,
+              615,
+              350,
+              645
+            ]
+          },
+          "unit_price": {
+            "value": "3.06",
+            "page": 1,
+            "bbox": [
+              338,
+              724,
+              350,
+              753
+            ]
+          },
+          "amount": {
+            "value": "13.77",
+            "page": 1,
+            "bbox": [
+              338,
+              899,
+              350,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "BLT-M8-50",
+            "page": 1,
+            "bbox": [
+              361,
+              63,
+              373,
+              137
+            ]
+          },
+          "description": {
+            "value": "Bolt heksagon M8 x 50mm",
+            "page": 1,
+            "bbox": [
+              361,
+              194,
+              373,
+              373
+            ]
+          },
+          "quantity": {
+            "value": "11",
+            "page": 1,
+            "bbox": [
+              361,
+              629,
+              373,
+              645
+            ]
+          },
+          "unit_price": {
+            "value": "0.84",
+            "page": 1,
+            "bbox": [
+              361,
+              724,
+              373,
+              753
+            ]
+          },
+          "amount": {
+            "value": "7.85",
+            "page": 1,
+            "bbox": [
+              361,
+              908,
+              373,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "MNY-HID-20",
+            "page": 1,
+            "bbox": [
+              389,
+              63,
+              402,
+              148
+            ]
+          },
+          "description": {
+            "value": "Minyak hidraulik 20L (special packing, please handle with care)",
+            "page": 1,
+            "bbox": [
+              384,
+              194,
+              407,
+              475
+            ]
+          },
+          "quantity": {
+            "value": "143",
+            "page": 1,
+            "bbox": [
+              389,
+              620,
+              402,
+              645
+            ]
+          },
+          "unit_price": {
+            "value": "112.95",
+            "page": 1,
+            "bbox": [
+              389,
+              708,
+              402,
+              753
+            ]
+          },
+          "amount": {
+            "value": "16151.85",
+            "page": 1,
+            "bbox": [
+              389,
+              874,
+              402,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "KTN-403030",
+            "page": 1,
+            "bbox": [
+              418,
+              63,
+              430,
+              149
+            ]
+          },
+          "description": {
+            "value": "Kotak karton 40x30x30cm",
+            "page": 1,
+            "bbox": [
+              418,
+              194,
+              430,
+              369
+            ]
+          },
+          "quantity": {
+            "value": "38",
+            "page": 1,
+            "bbox": [
+              418,
+              628,
+              430,
+              645
+            ]
+          },
+          "unit_price": {
+            "value": "2.70",
+            "page": 1,
+            "bbox": [
+              418,
+              724,
+              430,
+              753
+            ]
+          },
+          "amount": {
+            "value": "102.60",
+            "page": 1,
+            "bbox": [
+              418,
+              891,
+              430,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "KTN-403030",
+            "page": 1,
+            "bbox": [
+              441,
+              63,
+              453,
+              149
+            ]
+          },
+          "description": {
+            "value": "Kotak karton 40x30x30cm",
+            "page": 1,
+            "bbox": [
+              441,
+              194,
+              453,
+              369
+            ]
+          },
+          "quantity": {
+            "value": "101",
+            "page": 1,
+            "bbox": [
+              441,
+              620,
+              453,
+              645
+            ]
+          },
+          "unit_price": {
+            "value": "3.01",
+            "page": 1,
+            "bbox": [
+              441,
+              724,
+              453,
+              753
+            ]
+          },
+          "amount": {
+            "value": "304.01",
+            "page": 1,
+            "bbox": [
+              441,
+              891,
+              453,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "PTA-48",
+            "page": 1,
+            "bbox": [
+              469,
+              63,
+              482,
+              113
+            ]
+          },
+          "description": {
+            "value": "Pita pelekat 48mm",
+            "page": 1,
+            "bbox": [
+              464,
+              194,
+              476,
+              319
+            ]
+          },
+          "quantity": {
+            "value": "66",
+            "page": 1,
+            "bbox": [
+              469,
+              628,
+              482,
+              645
+            ]
+          },
+          "unit_price": {
+            "value": "1.05",
+            "page": 1,
+            "bbox": [
+              469,
+              724,
+              482,
+              753
+            ]
+          },
+          "amount": {
+            "value": "69.30",
+            "page": 1,
+            "bbox": [
+              469,
+              899,
+              482,
+              937
+            ]
+          }
+        },
+        {
+          "stock_code": {
+            "value": "MNY-HID-20",
+            "page": 1,
+            "bbox": [
+              498,
+              63,
+              510,
+              148
+            ]
+          },
+          "description": {
+            "value": "Minyak hidraulik 20L",
+            "page": 1,
+            "bbox": [
+              498,
+              194,
+              510,
+              332
+            ]
+          },
+          "quantity": {
+            "value": "60",
+            "page": 1,
+            "bbox": [
+              498,
+              628,
+              510,
+              645
+            ]
+          },
+          "unit_price": {
+            "value": "125.06",
+            "page": 1,
+            "bbox": [
+              498,
+              707,
+              510,
+              753
+            ]
+          },
+          "amount": {
+            "value": "7503.60",
+            "page": 1,
+            "bbox": [
+              498,
+              882,
+              510,
+              937
+            ]
+          }
+        }
+      ],
+      "totals": {
+        "subtotal": "24227.71",
+        "tax": "1938.22",
+        "total": "26165.95",
+        "tax_rate": 8
+      },
+      "meta": {
+        "other_party": "Northwind Assembly Sdn Bhd",
+        "locale": "ms",
+        "currency": "MYR",
+        "currency_mode": "code",
+        "date_style": "dmon",
+        "money_style": "plain",
+        "watermark": null,
+        "carry_forward": false
+      }
+    }
+  ]
+}
