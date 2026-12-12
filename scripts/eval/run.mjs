@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // Model eval on the synthetic set: node scripts/eval/run.mjs --data=test/synth --models=qwen,openai,anthropic [--limit=N] [--only=tag] [--out=dir] [--dry]
+// With --ocr (a PaddleOCR-VL endpoint, address in the OCR_BASE_URL environment variable) the pages are turned into text first and the model gets text only, no images.
 // Each expected document is shown to the model alone (its own pages), so this measures extraction, not page segmentation.
 import { mkdir, readFile, writeFile, appendFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { configuredModels, call } from './models.mjs';
 import { systemPrompt, userText } from './prompt.mjs';
 import { scoreDoc, parseOutput } from '../../src/lib/eval/score.ts';
 import { report } from './report.mjs';
+import { ocrPages } from './ocr.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).map(a => { const [k, v] = a.replace(/^--/, '').split('='); return [k, v ?? true]; }));
 const data = resolve(args.data ?? 'test/synth'); const maxImages = Number(args['max-pages'] ?? 12);
@@ -37,11 +39,15 @@ let finished = 0; const total = todo.length * models.length;
 
 async function runOne(m, job) {
   const key = `${m.id}|${job.case}|${job.doc}`; if (done.has(key)) { finished++; return; }
-  const images = await Promise.all(job.pages.map(p => readFile(join(job.dir, `${String(p).padStart(3, '0')}.jpg`))));
+  const files = job.pages.map(p => join(job.dir, `${String(p).padStart(3, '0')}.jpg`));
+  const images = args.ocr ? [] : await Promise.all(files.map(f => readFile(f)));
+  let ocr = null; const t00 = Date.now();
+  if (args.ocr) ocr = await ocrPages(files, job.pages, join(dirname(out), 'ocr-cache', `${job.case}`)).catch(e => ({ error: e.message }));
   const row = { model: m.id, case: job.case, doc: job.doc, type: job.expected.document_type, tags: job.tags, quality: job.quality, pages: job.pages.length };
-  const t0 = Date.now();
+  const t0 = Date.now(); if (ocr) row.ocr_ms = t0 - t00;
   try {
-    const r = await call(m, { system, text: userText(job.pages), images });
+    if (ocr?.error) throw new Error(`ocr failed: ${ocr.error}`);
+    const r = await call(m, { system, text: ocr ? ocr.text : userText(job.pages), images });
     row.ms = Date.now() - t0; row.usage = r.usage; row.finish = r.finish;
     await mkdir(join(out, 'raw', m.id), { recursive: true }); await writeFile(join(out, 'raw', m.id, `${job.case}_d${job.doc}.txt`), r.text);
     const p = parseOutput(r.text);
