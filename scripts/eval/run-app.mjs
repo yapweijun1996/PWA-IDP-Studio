@@ -14,27 +14,29 @@ const data = resolve(args.data ?? 'test/synth'); const out = resolve(args.out ??
 const env = await loadEnv(); if (!env.OPENAI_API_KEY) throw new Error('OPENAI_API_KEY is empty in .env');
 const manifest = JSON.parse(await readFile(join(data, 'manifest.json'), 'utf8'));
 const cases = [];
-for (const c of manifest.cases) { const e = JSON.parse(await readFile(join(data, c.expected), 'utf8')); if (e.documents.length === 1 && e.page_count <= 10 && e.quality === 'clean') cases.push({ id: c.id, e }); }
-const picked = cases.slice(0, limit);
+for (const c of manifest.cases) { const e = JSON.parse(await readFile(join(data, c.expected), 'utf8')); if (e.documents.length === 1 && e.page_count <= 10 && true) cases.push({ id: c.id, e }); }
+const only = args.cases ? String(args.cases).split(',') : null; const repeat = Number(args.repeat ?? 1);
+const picked = (only ? cases.filter(c => only.includes(c.id)) : cases.filter(c => !args.quality || c.e.quality === args.quality || String(args.quality).split(',').includes(c.e.quality)).slice(0, limit)).flatMap(c => Array.from({ length: repeat }, (_, i) => ({ ...c, run: i + 1, key: repeat > 1 ? `${c.id}#${i + 1}` : c.id })));
 await mkdir(out, { recursive: true }); const file = join(out, 'results.jsonl');
-const done = new Set(existsSync(file) ? (await readFile(file, 'utf8')).split('\n').filter(Boolean).map(l => JSON.parse(l).case) : []);
+const done = new Set(existsSync(file) ? (await readFile(file, 'utf8')).split('\n').filter(Boolean).map(l => JSON.parse(l).key) : []);
 // Maps the app's stored transaction to the shape the scorer reads.
-const toOutput = (t) => { const { line_items = [], ...header } = t.data; return { document_type: t.transaction_type, fields: Object.entries(header).filter(([, v]) => typeof v !== 'object').map(([key, value]) => ({ key, value })), line_items: line_items.map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, { value: v }]))) }; };
+const toOutput = (t, all = []) => { const { line_items: own = [], ...header } = t.data; const line_items = own.length ? own : all.filter(x => x.transaction_type === 'statement_entry').map(x => x.data); return { document_type: t.transaction_type, fields: Object.entries(header).filter(([, v]) => typeof v !== 'object').map(([key, value]) => ({ key, value })), line_items: line_items.map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, { value: v }]))) }; };
 await buildApp('e2e-eval'); const server = await startServer('dist'); const b = await launchBrowser();
 try {
   for (const c of picked) {
-    if (done.has(c.id)) continue;
+    if (done.has(c.key)) continue;
     await b.navigate(server.url); await b.wait('!!document.querySelector("main h1")', 'render', 30000);
     await b.eval(`localStorage.setItem('idp-studio.settings.v1', ${JSON.stringify(JSON.stringify({ provider: 'openai', keys: { openai: env.OPENAI_API_KEY }, models: {}, maxPages: 100 }))})`); await reload(b);
-    const name = `${c.id}.pdf`; const t0 = Date.now(); const row = { case: c.id, type: c.e.documents[0].document_type };
+    const name = `${c.id}.pdf`; if (repeat > 1) await b.eval('indexedDB.deleteDatabase("idp-studio")').catch(() => {}); const t0 = Date.now(); const row = { key: c.key, case: c.id, quality: c.e.quality, type: c.e.documents[0].document_type };
     try {
       await drop(b, name, (await readFile(join(data, c.id, 'source.pdf'))).toString('base64'));
       const batch = (await batches(b)).find(x => x.source_files[0].filename === name);
       row.ms = Date.now() - t0; row.documents = batch.documents.length;
-      const tx = batch.transactions[0]; if (tx) { row.metrics = scoreDoc(c.e.documents[0], toOutput(tx)); await writeFile(join(out, `${c.id}.json`), JSON.stringify(toOutput(tx))); }
+      await writeFile(join(out, `${c.key.replace('#', '_r')}.batch.json`), JSON.stringify(batch));
+      const tx = batch.transactions[0]; if (tx) { const o = toOutput(tx, batch.transactions); row.metrics = scoreDoc(c.e.documents[0], o); await writeFile(join(out, `${c.key.replace('#', '_r')}.json`), JSON.stringify(o)); }
       else row.error = 'no transaction stored';
     } catch (e) { row.ms = Date.now() - t0; row.error = String(e.message).replace(env.OPENAI_API_KEY, '[REDACTED]').slice(0, 200); }
     await appendFile(file, JSON.stringify(row) + '\n');
-    console.log(c.id, row.type, `${(row.ms / 1000).toFixed(0)}s`, row.metrics ? `fields ${row.metrics.fields.ok}/${row.metrics.fields.total} rows ${row.metrics.rows.exact}/${row.metrics.rows.expected} got ${row.metrics.rows.got}` : `ERROR ${row.error}`);
+    console.log(c.key, row.type, `${(row.ms / 1000).toFixed(0)}s`, row.metrics ? `fields ${row.metrics.fields.ok}/${row.metrics.fields.total} rows ${row.metrics.rows.exact}/${row.metrics.rows.expected} got ${row.metrics.rows.got}` : `ERROR ${row.error}`);
   }
 } finally { await b.close(); await server.close(); }
