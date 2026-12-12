@@ -31,6 +31,8 @@ Supported uploads: PDF, PNG, JPG and WebP. TIFF is not supported for new uploads
 
 PDF fonts: PDFs often use fonts that are not embedded. PDF.js needs its font and CMap resources to draw that text, and silently skips it otherwise, so the page images sent to the model and the text layer would lose content (descriptions, addresses). The build copies them to `pdfjs/` on the app origin (see `vite.config.ts`); nothing is fetched from a third party. The standard fonts are cached with the app shell; the CJK CMaps (~1.5 MB) are fetched on demand, so offline a stored PDF that depends on one renders without that text.
 
+Research notes: [Local, offline extraction](docs/RESEARCH-LOCAL-EXTRACTION.md) records which local models were tested on synthetic documents, how accurate they were, the zoomed re-read check that flags uncertain digits, and what is not yet proven (real documents).
+
 Offline contract: the cached app shell and stored documents remain available, including review, editing, approval and export of stored batches (subject to validation gates). Uploads and AI extraction require a connection. Offline uploads are refused before anything is stored or sent, are never queued, and show a persistent warning until reconnection or a successful upload.
 
 ## Design system
