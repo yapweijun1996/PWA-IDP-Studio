@@ -53,7 +53,7 @@ export function buildDoc(type, rng, o = {}) {
     regNo: rng.pick([`GST Reg No: M2-${digits(rng, 7)}-${digits(rng, 1)}`, `UEN ${digits(rng, 9)}K`, `SST No: W10-${digits(rng, 4)}-${digits(rng, 8)}`]),
     number: o.number ?? (cfg.no ? docNumber(rng, cfg.prefix, Number(dateIso.slice(0, 4))) : null),
     extras: { dueIso: addDays(dateIso, rng.pick([14, 30, 60])), terms: rng.pick(['Net 30', 'COD', '30 days from invoice date', 'Net 60']), poRef: o.poRef ?? (complex || rng.chance(0.4) ? `PO-${digits(rng, 6)}` : null) },
-    flags: { watermark: complex && rng.chance(0.2) ? rng.pick(['DRAFT', 'COPY', 'DUPLICATE']) : null, carry: complex && rng.chance(0.6), bank: rng.chance(0.5), signature: rng.chance(0.6) },
+    flags: { hard: !!o.hard, watermark: complex && rng.chance(0.2) ? rng.pick(['DRAFT', 'COPY', 'DUPLICATE']) : null, carry: complex && rng.chance(0.6), bank: rng.chance(0.5), signature: rng.chance(0.6) },
     fields: [], rows: [], totals: null, notes: [],
   };
   const money = v => fmtMoney(v, doc.moneyStyle);

@@ -28,7 +28,8 @@ export function stitch(windows, pageCount) {
   return { segments, uncovered: Array.from({ length: pageCount }, (_, i) => i + 1).filter(p => !covered.has(p)) };
 }
 
-export async function segmentFile(m, dir, pageCount, windowSize) {
+/** lenient: drop reply entries outside the window and repeated pages instead of rejecting the whole window (the app rejects). */
+export async function segmentFile(m, dir, pageCount, windowSize, { lenient = false } = {}) {
   const system = segmentPrompt(); const windows = []; const usage = { input: 0, output: 0, reasoning: 0 }; let ms = 0; let truncated = 0;
   for (let start = 1; start <= pageCount; start += windowSize - 1) {
     const pages = Array.from({ length: Math.min(windowSize, pageCount - start + 1) }, (_, i) => start + i);
@@ -41,6 +42,7 @@ export async function segmentFile(m, dir, pageCount, windowSize) {
         const r = await call(m, { system, text: labels.join('\n') + (attempt ? '\nInvalid reply. Return valid segmentation JSON with unique pages inside this window and confidence 0..1.' : ''), images, maxTokens: 6000 });
         ms += Date.now() - t0; for (const k of Object.keys(usage)) usage[k] += r.usage[k]; if (r.finish === 'length') truncated++;
         const p = parseOutput(r.text);
+        if (lenient && Array.isArray(p.value?.pages)) { const seen = new Set(); p.value.pages = p.value.pages.filter(d => pages.includes(d.page) && !seen.has(d.page) && seen.add(d.page)); }
         if (p.value && validDecisions(p.value, pages)) { w.decisions = p.value.pages; delete w.error; break; }
         w.error = p.error ?? 'invalid segmentation reply';
       } catch (e) { ms += Date.now() - t0; w.error = `request failed: ${e.message}`; }

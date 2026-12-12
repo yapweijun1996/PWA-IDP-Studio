@@ -49,6 +49,13 @@ same stitching rules (`stitchSegments`). Cover, blank and terms pages are exclud
 - **doc P / R**: a predicted document is right only when its page range equals a true range. **files fully correct**: every range right.
 - **--e2e**: also extracts each predicted segment, aligns it with the true documents (page overlap >= 0.5), and reports missed, extra and
   noise-only segments plus end-to-end field accuracy (a missed document counts as all fields wrong).
-Caveat: boundaries are easy on this data (clear titles and numbers, a text layer, "Page n of m" footers). A model that scores 100% here can still
-fail on real scans without footers; a harder mode (no footers, no repeated continuation headers) is not built yet. Page-level segmentation cannot split
-several documents printed on one page; the app does not support that either.
+`--lenient` drops entries outside the window and repeated pages instead of rejecting the whole window (the app rejects).
+
+### Hard mode
+`npm run synth -- --preset=hard --count=12 --seed=21 --out=test/synth-hard` builds the same documents as `bundles` with the same seed (so the two sets
+pair up), but with no "Page n of m" footer, no repeated issuer/title/number on continuation pages, and no PDF text layer (every page label reads
+"a scanned image with no text"). Only the first page of a document shows its number and date.
+Measured on 12 files / 212 documents (window 10, one attempt, 2026-12-12): easy set vs hard set, document recall: gpt-6-luna 100% vs 99.1%,
+claude-haiku-5-5 97.6% vs 73.1%. On the hard set Haiku also returns entries outside the window in later windows (10 of 36 windows rejected by the
+app's validation); with `--lenient` no window fails, yet recall stays 66.5% (60 merges), so the merges are real, not a parsing artefact.
+Page-level segmentation cannot split several documents printed on one page; the app does not support that either.

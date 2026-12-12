@@ -67,7 +67,7 @@ export function plan(preset, count, seed) {
   const mix = preset === 'mix'; const shares = mix ? { baseline: 0.25, degraded: 0.25, complex: 0.5 } : { [preset]: 1 };
   const cases = [];
   for (const [name, share] of Object.entries(shares)) {
-    const n = Math.max(1, Math.round(count * share)); const planner = { baseline: planBaseline, degraded: planDegraded, complex: planComplex, bundles: planBundles }[name];
+    const n = Math.max(1, Math.round(count * share)); const planner = { baseline: planBaseline, degraded: planDegraded, complex: planComplex, bundles: planBundles, hard: (i, rng) => ({ ...planBundles(i, rng), hard: true }) }[name];
     if (!planner) throw new Error(`Unknown preset ${name}`);
     for (let i = 0; i < n; i++) { const index = cases.length; const rng = makeRng(seed * 100003 + index * 7919); cases.push({ id: `${name}-${String(i + 1).padStart(3, '0')}`, seed: seed * 100003 + index * 7919, ...planner(i, rng) }); }
   }
@@ -88,9 +88,9 @@ function fxFor(quality, rng) {
 }
 function buildCase(c) {
   const rng = makeRng(c.seed); const docs = []; const pages = []; const noise = [...(c.noise ?? [])];
-  const addNoise = before => { for (const n of noise.filter(x => x.before === before)) pages.push(noisePage(n.kind, rng, 'a')); };
+  const addNoise = before => { for (const n of noise.filter(x => x.before === before)) pages.push(noisePage(n.kind, rng, 'a', c.hard)); };
   c.docs.forEach((spec, idx) => {
-    const o = { ...spec.o };
+    const o = { ...spec.o, ...(c.hard ? { hard: true } : {}) };
     if (o.refDoc != null) { o.poRef = docs[o.refDoc].number; const src = docs[o.linesFrom]; o.name = src.party.name; o.other = src.other.name; o.currency = src.currency; o.locale = src.locale; o.dateIso = src.dateIso;
       o.lines = src.rows.map(r => ({ ...r })); if (o.short) o.lines = o.lines.map(l => rng.chance(0.4) && Number.isInteger(Number(l.qty)) && Number(l.qty) > 1 ? { ...l, qty: String(Math.max(1, Math.floor(Number(l.qty) / 2))) } : l); o.complex = src.complex; }
     const d = buildDoc(spec.type, rng, o); docs.push(d); addNoise(idx);
@@ -124,7 +124,7 @@ function expectedFor(c, built, M, file) {
       meta: { other_party: d.other.name, locale: d.locale, currency: d.currency, currency_mode: d.currencyMode, date_style: d.dateStyle, money_style: d.moneyStyle, watermark: d.flags.watermark, carry_forward: d.flags.carry && d.cfg.kind === 'money' } };
   });
   const noise_pages = M.pages.map((p, i) => ({ ...p, n: i + 1 })).filter(p => p.doc === -1).map(p => p.n);
-  return { schema: 'synth-expected@1', id: c.id, seed: c.seed, quality: c.quality, tags: [...c.tags, ...(M.pages.length > 1 ? ['multipage'] : ['single_page'])], file, page_count: M.pages.length, noise_pages, ...(c.three ? { group: { kind: 'three_way', po_no: built.docs[0].number } } : {}), documents };
+  return { schema: 'synth-expected@1', id: c.id, seed: c.seed, quality: c.quality, tags: [...c.tags, ...(c.hard ? ['hard'] : []), ...(M.pages.length > 1 ? ['multipage'] : ['single_page'])], file, page_count: M.pages.length, noise_pages, ...(c.three ? { group: { kind: 'three_way', po_no: built.docs[0].number } } : {}), documents };
 }
 function imagePdf(jpegs, w, h) {
   const parts = []; let offset = 0; const offsets = [];
@@ -166,7 +166,7 @@ async function run() {
         await writeFile(join(dir, file), bytes); await mkdir(join(dir, 'pages'), { recursive: true }); await mkdir(join(dir, 'thumbs'), { recursive: true });
         for (const [i, img] of pageImages.entries()) { const n = String(i + 1).padStart(3, '0'); await writeFile(join(dir, 'pages', `${n}.jpg`), img); await writeFile(join(dir, 'thumbs', `${n}.jpg`), thumbs[i]);
           // Only a vector (clean) PDF has a text layer; scans and photos are image-only, like real ones.
-          if (c.quality === 'clean') await writeFile(join(dir, 'pages', `${n}.txt`), M.pages[i].text); } await writeFile(join(dir, 'expected.json'), `${JSON.stringify(expected, null, 2)}\n`);
+          if (c.quality === 'clean' && !c.hard) await writeFile(join(dir, 'pages', `${n}.txt`), M.pages[i].text); } await writeFile(join(dir, 'expected.json'), `${JSON.stringify(expected, null, 2)}\n`);
         if (args.debug) { await b.eval(`document.querySelectorAll('[data-f],[data-c]').forEach(e => e.style.outline = '1.5px solid #e11')`);
           await writeFile(join(dir, 'debug.png'), Buffer.from((await b.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: M.pages[0].top, width: PAGE.width, height: PAGE.height, scale: 1 } })).data, 'base64')); }
         manifest.push({ id: c.id, file: `${c.id}/${file}`, expected: `${c.id}/expected.json`, quality: c.quality, pages: M.pages.length, documents: expected.documents.map(d => d.document_type), tags: expected.tags });

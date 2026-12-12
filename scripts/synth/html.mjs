@@ -113,7 +113,7 @@ export function renderDoc(doc, rng, docIdx, style, fx = {}) {
   pages.forEach((pg, pi) => {
     const first = pi === 0; const last = pi === n - 1; let body = '';
     if (first) body += header + boxes + (cfg.kind === 'bl' ? bl() : '');
-    else body += `<div class="hd"><div class="l"><span class="co">${e(issuer.name)}</span></div><div class="r" style="text-align:right">${e(title(locale, doc.type, rng))} ${cfg.no ? e(doc.number) : ''}</div></div><hr>`;
+    else if (!doc.flags.hard) body += `<div class="hd"><div class="l"><span class="co">${e(issuer.name)}</span></div><div class="r" style="text-align:right">${e(title(locale, doc.type, rng))} ${cfg.no ? e(doc.number) : ''}</div></div><hr>`;
     if (doc.rows.length && pg.rows.length) {
       body += `<table class="items"><thead><tr>${cols.map(th).join('')}</tr></thead><tbody>`;
       if (!first && doc.flags.carry && cfg.kind === 'money') body += `<tr class="carry"><td colspan="${cols.length}">Brought forward: ${doc.money(carried)}</td></tr>`;
@@ -126,13 +126,13 @@ export function renderDoc(doc, rng, docIdx, style, fx = {}) {
     const stamp = fx.stamp && pi === (fx.stamp.page ?? 0) % n ? `<div class="stamp" style="left:${fx.stamp.left}px;top:${fx.stamp.top}px;transform:rotate(${fx.stamp.rot}deg)">${e(fx.stamp.text)}</div>` : '';
     const wm = doc.flags.watermark ? `<div class="wm">${doc.flags.watermark}</div>` : '';
     const printed = doc.complex ? ` · Printed ${doc.date('2026-12-12')} 10:32 by ADMIN` : '';
-    out.push(`<div class="page st-${style}" data-doc="${docIdx}"><div class="sheet" style="${fx.sheet ?? ''}">${body}</div>${wm}${stamp}<div class="foot"><span>${first ? '' : cfg.no ? e(doc.number) : ''}${printed}</span><span>${e(t('page'))} ${pi + 1} ${e(t('of'))} ${n}</span></div></div>`);
+    out.push(`<div class="page st-${style}" data-doc="${docIdx}"><div class="sheet" style="${fx.sheet ?? ''}">${body}</div>${wm}${stamp}${doc.flags.hard ? '' : `<div class="foot"><span>${first ? '' : cfg.no ? e(doc.number) : ''}${printed}</span><span>${e(t('page'))} ${pi + 1} ${e(t('of'))} ${n}</span></div>`}</div>`);
   });
   return { pages: out, cols: printedColumns(cols) };
 }
 
-export function noisePage(kind, rng, style) {
+export function noisePage(kind, rng, style, hard = false) {
   const lorem = ['All goods remain the property of the seller until paid in full.', 'Claims for shortage or damage must be made within seven (7) days of receipt.', 'Interest of 1.5% per month is chargeable on overdue accounts.', 'Returns are accepted only with prior written approval and a return authorisation number.'];
   const body = kind === 'blank' ? '' : kind === 'cover' ? `<h2>FAX TRANSMISSION</h2><p>To: Accounts Payable</p><p>From: ${e(rng.pick(['Sales Desk', 'Warehouse']))}</p><p>Pages: ${rng.int(2, 9)} (including cover)</p><p>Confidential — if received in error please notify the sender.</p>` : kind === 'ad' ? `<h2>Annual sale — up to 30% off</h2><p>Visit our showroom. Call 6${rng.int(1000000, 9999999)}.</p>` : `<h2>Terms &amp; Conditions of Sale</h2>${Array.from({ length: 14 }, (_, i) => `<p>${i + 1}. ${e(rng.pick(lorem))}</p>`).join('')}`;
-  return `<div class="page noise st-${style}" data-doc="-1"><div class="sheet">${body}</div>${kind === 'blank' ? '<div class="foot"><span></span><span>- 2 -</span></div>' : ''}</div>`;
+  return `<div class="page noise st-${style}" data-doc="-1"><div class="sheet">${body}</div>${kind === 'blank' && !hard ? '<div class="foot"><span></span><span>- 2 -</span></div>' : ''}</div>`;
 }
