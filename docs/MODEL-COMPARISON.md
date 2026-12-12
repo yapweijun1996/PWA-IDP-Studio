@@ -9,10 +9,11 @@ Measured 2026-12-12 on the synthetic ERP test set (`idp-synth` v1). Synthetic pr
 | Line rows fully right | 91.1% | **95.8%** | 91.0% |
 | Field boxes on the right spot | **91.9%** | 67.2% | 82.5% |
 | Role mix-ups (supplier vs customer) | 0 | 0 | 3 |
-| Valid JSON replies | 96.4% | n/a | 90.5% (4000-token cap era) |
+| Valid JSON replies | 96.4% | 96.4% | 90.5% (cut by the old 4000-token cap) |
 | Median seconds per document | 7.9 | 9.6 | 30.8 |
 | Cost for the 84 documents | $0.134 | $0.187 | no token price |
 | Cost per 1,000 documents | about $1.6 | about $2.2 | server cost only |
+| End to end on bundles (split, then extract), field accuracy / cost | 98.6% / $0.30 | 96.8% / $0.43 (easy), 70.1% / $0.32 (hard) | not run |
 | Splitting a bundle into documents, files with footers (12 files) | 100% | 97.6% | 100% |
 | Splitting, hard files without footers or headers | 99.1% | **73.1%** (55 wrongly merged) | 98.1% |
 
