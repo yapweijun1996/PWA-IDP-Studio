@@ -14,6 +14,12 @@ describe('meteredStream', () => {
     await Promise.resolve();
     expect(usage).toEqual({ input: 200, output: 40, requests: 2 });
   });
+  it('counts cached input tokens as input, so a provider that reports them apart is not priced at zero', async () => {
+    const usage = newUsage();
+    const cached = { ...reply(10, 5), usage: { ...reply(10, 5).usage, cacheRead: 900, cacheWrite: 90 } };
+    await (await meteredStream(usage, base(cached))({} as never, {} as never, {})).result();
+    expect(usage).toEqual({ input: 1000, output: 5, requests: 1 });
+  });
   it('counts a request that ended in an error with no usage as one request and zero tokens', async () => {
     const usage = newUsage();
     const errored = { ...reply(0, 0), stopReason: 'error' as const, usage: undefined as never };
