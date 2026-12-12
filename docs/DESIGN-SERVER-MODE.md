@@ -22,6 +22,7 @@ Dependency direction: `server/` imports `src/lib` and `src/contract`; nothing in
 ## What the engine needs from its environment (evidence, to be re-checked in the spike)
 - Page rendering and text layer come through the `PageSource` interface (`src/lib/agent/pageSource.ts`: `render`, `textItems`, `release`, `dispose`). The engine already accepts an injected `pageSource` (the unit tests do this). The server provides a Node implementation (pdfjs-dist in Node plus a canvas backend, or a PDF rasteriser); this is the one real piece of new code.
 - `windowed.ts` and `extract.ts` import `db.ts` (IndexedDB) and `agentConfig.ts` reads `localStorage`. With `pageSource`, `blob` and `agentConfig` supplied by the caller those paths are not taken, but the imports still load; the spike must show they load under Node (a thin shim, or moving the two lookups behind an option).
+- `agent/tools.ts` (the barcode/QR tool) uses `createImageBitmap` and `document.createElement('canvas')` (line 29-31). The server either supplies an injected decoder (`ExtractOptions.decoder` exists for browser-free tests) or turns that tool off through `agentConfig.tools`; decide in the spike.
 - Providers go through `@mariozechner/pi-ai`, which already runs in Node (the eval scripts use it). No CORS problem on the server side, which also lets the server call endpoints a browser cannot (the Qwen tunnel today answers no CORS preflight).
 
 ## API (v1)
