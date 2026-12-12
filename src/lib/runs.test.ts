@@ -28,7 +28,7 @@ it('upgrades an existing v3 database without losing originals', async () => {
   });
   await putRun(trace(1));
   expect((await listRuns())[0].id).toBe('1');
-  await new Promise<void>((resolve, reject) => { const r = indexedDB.open('idp-studio', 5); r.onerror = () => reject(r.error); r.onsuccess = () => { const db = r.result; const t = db.transaction('files'); const q = t.objectStore('files').get('keep'); t.oncomplete = () => { expect(q.result).toBe('original'); db.close(); resolve(); }; }; });
+  await new Promise<void>((resolve, reject) => { const r = indexedDB.open('idp-studio', 6); r.onerror = () => reject(r.error); r.onsuccess = () => { const db = r.result; const t = db.transaction('files'); const q = t.objectStore('files').get('keep'); t.oncomplete = () => { expect(q.result).toBe('original'); db.close(); resolve(); }; }; });
 });
 it('removes matching traces through UI batch deletion without deleting other runs', async () => {
   const input = invoiceInput(); input.batchId = 'even';

@@ -3,6 +3,7 @@ import type { Batch } from '../contract/types';
 import type { SegmentPlan, SegmentResult } from './windowed';
 import type { AgentStep } from './agent/contract';
 import type { EvalRun } from './eval/run';
+import type { PrivateSet } from './eval/privateSets';
 
 export interface RunTrace {
   id: string; batchId: string; filename: string; provider: string; model: string; mode: string;
@@ -23,13 +24,14 @@ const WINDOWED = 'windowed';
 /** The one place the schema lives; the UI's multi-store transactions (src/ui/storage.ts) open the database through it too. */
 export function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 5);
+    const req = indexedDB.open(DB_NAME, 6);
     req.onupgradeneeded = () => {
       if (!req.result.objectStoreNames.contains(DOCS)) req.result.createObjectStore(DOCS, { keyPath: 'id' });
       if (!req.result.objectStoreNames.contains(FILES)) req.result.createObjectStore(FILES);
       if (!req.result.objectStoreNames.contains(BATCHES)) req.result.createObjectStore(BATCHES, { keyPath: 'batch.batch.batch_id' });
       if (!req.result.objectStoreNames.contains(WINDOWED)) req.result.createObjectStore(WINDOWED);
       if (!req.result.objectStoreNames.contains('runs')) req.result.createObjectStore('runs', { keyPath: 'id' });
+      if (!req.result.objectStoreNames.contains('evalSets')) req.result.createObjectStore('evalSets', { keyPath: 'id' });
       if (!req.result.objectStoreNames.contains('evalRuns')) req.result.createObjectStore('evalRuns', { keyPath: 'id' });
     };
     req.onsuccess = () => resolve(req.result);
@@ -151,3 +153,9 @@ export async function getEvalRun(id: string): Promise<EvalRun | undefined> {
 export async function deleteEvalRun(id: string): Promise<void> {
   await tx(['evalRuns'], 'readwrite', t => t.objectStore('evalRuns').delete(id));
 }
+
+/** Private test sets: the user's own approved documents with their answers. Unlike runs these hold the document files. */
+export const putPrivateSet = (set: PrivateSet) => tx(['evalSets'], 'readwrite', t => t.objectStore('evalSets').put(set)).then(() => undefined);
+export const listPrivateSets = async (): Promise<PrivateSet[]> => (await tx<PrivateSet[]>(['evalSets'], 'readonly', t => t.objectStore('evalSets').getAll())).sort((a, b) => b.created_at - a.created_at);
+export const getPrivateSet = (id: string) => tx<PrivateSet | undefined>(['evalSets'], 'readonly', t => t.objectStore('evalSets').get(id));
+export const deletePrivateSet = (id: string) => tx(['evalSets'], 'readwrite', t => t.objectStore('evalSets').delete(id)).then(() => undefined);

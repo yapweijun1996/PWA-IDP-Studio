@@ -4,7 +4,7 @@ import type { TruthDoc } from './align';
 
 export interface CaseInfo { id: string; source: string; source_sha256: string; expected: string; expected_sha256: string; quality: string; pages: number; documents: string[]; tags: string[]; noise_pages: number[] }
 export interface SuiteInfo { id: string; seed: number; preset: string; cases: CaseInfo[] }
-export interface TestSetManifest { schema: number; id: string; version: number; created_at: string; scorer_version: string; set_hash: string; suites: SuiteInfo[] }
+export interface TestSetManifest { /** a set the user built from their own approved documents; stored in this browser, not shipped with the app */ private?: boolean; schema: number; id: string; version: number; created_at: string; scorer_version: string; set_hash: string; suites: SuiteInfo[] }
 export interface ExpectedFile { id: string; page_count: number; noise_pages: number[]; documents: TruthDoc[] }
 export interface RegistryEntry { id: string; version: number; set_hash: string; scorer_version: string; cases: number }
 

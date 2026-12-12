@@ -644,6 +644,26 @@ export const scenarios = [
     await reload(b); await route(b,'#/evaluation','Evaluation'); await text(b,'openai · ');
     await click(b,'Delete'); await text(b,'No runs yet.');
   } },
+  { name: 'evaluation-own-documents', async run({b,mocks}) {
+    await settings(b); await radio(b,'AI provider','openai'); await field(b,'OpenAI (BYOK) API key',TEST_KEY); await click(b,'Save extraction settings');
+    await home(b); await drop(b,'mine.png'); await text(b,'INV-E2E-001');
+    await route(b,'#/evaluation','Evaluation'); await text(b,'My documents');
+    // Not approved yet: the document is listed but cannot be picked, and the page says why.
+    await text(b,'not approved');
+    assert.equal(await b.eval(`[...document.querySelectorAll('label')].find(l=>l.textContent.includes('mine.png')).querySelector('input').disabled`), true);
+    await b.eval(`location.hash='#/documents'`); await text(b,'mine.png'); await b.eval(`[...document.querySelectorAll('a,button,tr')].find(e=>e.textContent.includes('mine.png')).click()`);
+    await click(b,'Approve'); await text(b,'Approved');
+    await route(b,'#/evaluation','Evaluation');
+    await b.eval(`[...document.querySelectorAll('label')].find(l=>l.textContent.includes('mine.png')).querySelector('input').click()`);
+    await click(b,'Create test set (1)'); await text(b,'with 1 document');
+    await b.eval(`(()=>{const s=[...document.querySelectorAll('select')].find(x=>[...x.options].some(o=>o.textContent.includes('(mine)')));const o=[...s.options].find(o=>o.textContent.includes('(mine)'));Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,o.value);s.dispatchEvent(new Event('change',{bubbles:true}))})()`);
+    await b.wait(`[...document.querySelectorAll('button')].some(x=>/Start run \\(1 cases\\)/.test(x.textContent)&&!x.disabled)`,'start enabled for the private set');
+    await click(b,'Start run (1 cases)');
+    await b.wait(`[...document.querySelectorAll('td,span')].some(e=>e.textContent==='complete')`,'private run complete');
+    const runs=await b.eval(`(async()=>await new Promise((res,rej)=>{const r=indexedDB.open('idp-studio');r.onerror=()=>rej(r.error);r.onsuccess=()=>{const q=r.result.transaction('evalRuns').objectStore('evalRuns').getAll();q.onsuccess=()=>{r.result.close();res(q.result)}}}))()`);
+    assert.equal(runs.length,1); assert.ok(runs[0].testset.id.startsWith('mine_')); assert.equal(runs[0].results[0].status,'done'); assert.equal(runs[0].results[0].matched,1);
+    const t=runs[0].results[0].docs[0].score; assert.equal(t.fields.ok,t.fields.total,'the approved values score the same model output as perfect');
+  } },
   { name: 'network-failure-retry', async run({b,mocks}) {
     mocks.setVariant('network-error');
     await drop(b,'IMG_0454.png',undefined,{expectProcessed:false});

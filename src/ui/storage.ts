@@ -5,7 +5,7 @@ import type { DocumentRecord } from '../lib/types';
 // ES2022 target does not provide Promise.withResolvers; IndexedDB completes through events.
 function mutate(run: (tx: IDBTransaction) => void): Promise<void> {
   return openDb().then(db => new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(['batches', 'files', 'documents', 'windowed', 'runs', 'evalRuns'], 'readwrite');
+    const tx = db.transaction(['batches', 'files', 'documents', 'windowed', 'runs', 'evalRuns', 'evalSets'], 'readwrite');
     tx.oncomplete = () => { db.close(); resolve(); };
     tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
     try { run(tx); } catch (error) { tx.abort(); reject(error); }
@@ -40,7 +40,7 @@ export function deleteLocalBatch(batch: Batch): Promise<void> {
   });
 }
 export async function clearLocalData(): Promise<void> {
-  await mutate(tx => { for (const name of ['batches', 'files', 'documents', 'windowed', 'runs', 'evalRuns']) tx.objectStore(name).clear(); });
+  await mutate(tx => { for (const name of ['batches', 'files', 'documents', 'windowed', 'runs', 'evalRuns', 'evalSets']) tx.objectStore(name).clear(); });
   clearProfiles();
   for (const key of ['idp-studio.agent-config.v1', 'idp-studio.settings.v1', 'idp-studio.tables', 'idp-studio.theme', 'idp-studio.sidebar']) localStorage.removeItem(key);
 }

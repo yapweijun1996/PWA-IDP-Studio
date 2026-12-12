@@ -69,3 +69,9 @@ Each step is verifiable on its own and ends in a local commit.
 - **App versus engine drift**: results depend on the app version (prompts, tools). Each run records the app version.
 - **Excel correctness** can only be proven by opening real files; planned as a step-7 gate.
 - **Score definitions** (what counts as correct, box tolerance, perspective-equivalent types) are part of the set's version, since they change the numbers. The scorer carries its own version string stored with every run.
+
+## Step 8 as built: My documents
+- Answers are not typed in a new form. A document the user approved in Review is the truth: its approved values become the expected answers (`src/lib/eval/fromBatch.ts`). Only fully approved batches qualify, so the model never grades itself. Statements split into entries are not supported yet.
+- A private set (`src/lib/eval/privateSets.ts`, IndexedDB store `evalSets`, DB v6) holds the files and answers, has version 1 and a content hash, and cannot be edited: to change it, create another. It runs through the same runner and compare view; its manifest has `private: true`.
+- No box answers exist for own documents, so the box hit rate is not scored for them.
+
