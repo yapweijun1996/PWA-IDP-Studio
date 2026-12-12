@@ -99,7 +99,7 @@ function expectedFor(c, built, M, file) {
       return row;
     });
     return { index: idx, document_type: d.type, page_range: [Math.min(...pagesOf), Math.max(...pagesOf)], fields, line_items, ...(d.totals ? { totals: { subtotal: decimal(d.totals.sub), tax: decimal(d.totals.tax), total: decimal(d.totals.total), tax_rate: d.totals.rate } } : {}),
-      meta: { locale: d.locale, currency: d.currency, currency_mode: d.currencyMode, date_style: d.dateStyle, money_style: d.moneyStyle, watermark: d.flags.watermark, carry_forward: d.flags.carry && d.cfg.kind === 'money' } };
+      meta: { other_party: d.other.name, locale: d.locale, currency: d.currency, currency_mode: d.currencyMode, date_style: d.dateStyle, money_style: d.moneyStyle, watermark: d.flags.watermark, carry_forward: d.flags.carry && d.cfg.kind === 'money' } };
   });
   const noise_pages = M.pages.map((p, i) => ({ ...p, n: i + 1 })).filter(p => p.doc === -1).map(p => p.n);
   return { schema: 'synth-expected@1', id: c.id, seed: c.seed, quality: c.quality, tags: [...c.tags, ...(M.pages.length > 1 ? ['multipage'] : ['single_page'])], file, page_count: M.pages.length, noise_pages, ...(c.three ? { group: { kind: 'three_way', po_no: built.docs[0].number } } : {}), documents };
@@ -133,16 +133,15 @@ async function run() {
         await b.eval('document.fonts.ready.then(() => true)');
         const M = await b.eval(MEASURE);
         if (M.problems.length) throw new Error(M.problems.slice(0, 3).join('; '));
+        const shot = (i, format, clip = {}) => b.send('Page.captureScreenshot', { format, quality: 82, captureBeyondViewport: true, clip: { x: 0, y: M.pages[i].top, width: PAGE.width, height: PAGE.height, scale: SCALE, ...clip } }).then(r => Buffer.from(r.data, 'base64'));
+        // The page images are what a model is shown (the app rasterizes PDFs the same way); they sit beside the source file.
+        const pageImages = []; for (let i = 0; i < M.pages.length; i++) pageImages.push(await shot(i, 'jpeg'));
         let file; let bytes;
         if (c.quality === 'clean') { file = 'source.pdf'; bytes = Buffer.from((await b.send('Page.printToPDF', { printBackground: true, preferCSSPageSize: true })).data, 'base64'); }
-        else {
-          const shots = []; const count = c.quality === 'photo' ? 1 : M.pages.length;
-          for (let i = 0; i < count; i++) shots.push(Buffer.from((await b.send('Page.captureScreenshot', { format: c.quality === 'photo' ? 'png' : 'jpeg', quality: 78, captureBeyondViewport: true, clip: { x: 0, y: M.pages[i].top, width: PAGE.width, height: PAGE.height, scale: SCALE } })).data, 'base64'));
-          if (c.quality === 'photo') { file = 'source.png'; bytes = shots[0]; if (M.pages.length > 1) throw new Error('photo cases must be single page'); }
-          else { file = 'source.pdf'; bytes = imagePdf(shots, Math.round(PAGE.width * SCALE), Math.round(PAGE.height * SCALE)); }
-        }
+        else if (c.quality === 'photo') { if (M.pages.length > 1) throw new Error('photo cases must be single page'); file = 'source.png'; bytes = await shot(0, 'png'); }
+        else { file = 'source.pdf'; bytes = imagePdf(pageImages, Math.round(PAGE.width * SCALE), Math.round(PAGE.height * SCALE)); }
         const expected = expectedFor(c, built, M, file); const dir = join(out, c.id); await rm(dir, { recursive: true, force: true }); await mkdir(dir, { recursive: true });
-        await writeFile(join(dir, file), bytes); await writeFile(join(dir, 'expected.json'), `${JSON.stringify(expected, null, 2)}\n`);
+        await writeFile(join(dir, file), bytes); await mkdir(join(dir, 'pages'), { recursive: true }); for (const [i, img] of pageImages.entries()) await writeFile(join(dir, 'pages', `${String(i + 1).padStart(3, '0')}.jpg`), img); await writeFile(join(dir, 'expected.json'), `${JSON.stringify(expected, null, 2)}\n`);
         if (args.debug) { await b.eval(`document.querySelectorAll('[data-f],[data-c]').forEach(e => e.style.outline = '1.5px solid #e11')`);
           await writeFile(join(dir, 'debug.png'), Buffer.from((await b.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: M.pages[0].top, width: PAGE.width, height: PAGE.height, scale: 1 } })).data, 'base64')); }
         manifest.push({ id: c.id, file: `${c.id}/${file}`, expected: `${c.id}/expected.json`, quality: c.quality, pages: M.pages.length, documents: expected.documents.map(d => d.document_type), tags: expected.tags });
