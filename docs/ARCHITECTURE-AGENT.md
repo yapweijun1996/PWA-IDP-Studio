@@ -43,7 +43,7 @@ Demo payloads allow only `model`, `input`, `stream`, `instructions`, `tools`, `t
 | Provider | Request images | Segmentation window | Extraction chunk | Additional tool images | Single-pass pages |
 | --- | --- | --- | --- | --- | --- |
 | Demo | 4 | 4 | 2 | 2 | 2 |
-| OpenAI / OpenRouter / Gemini BYOK | No app-level cap | 10 | 10 | 12 | 10 |
+| OpenAI / Anthropic / OpenRouter / Gemini BYOK | No app-level cap | 10 | 10 | 12 | 10 |
 
 Segmentation overlaps one page, adding three new pages per demo call. The demo gateway counts initial and replayed tool-result images in the entire request input and rejects more than four with `DEMO_IMAGE_COUNT_EXCEEDED`. BYOK request limits remain provider/model-specific; Infinity is not a provider guarantee. `BOUNDARY_MIN_CONFIDENCE` remains 0.7. Demo processing of 100 pages costs approximately 34 segmentation calls plus per-document extraction calls (one per two-page chunk), before repairs and tool turns.
 

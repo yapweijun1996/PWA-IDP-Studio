@@ -74,4 +74,4 @@ export interface DocumentRecord {
   error?: string;
 }
 
-export type ProviderId = 'demo' | 'openai' | 'openrouter' | 'gemini';
+export type ProviderId = 'demo' | 'openai' | 'anthropic' | 'openrouter' | 'gemini';

@@ -25,7 +25,7 @@ The windowed library takes image budgets from `imageLimits(provider)` in `lib/pr
 | Provider | Request cap | Window | Extraction chunk | Tool images | Single pass |
 | --- | --- | --- | --- | --- | --- |
 | Demo | 4 | 4 | 2 | 2 | 2 |
-| OpenAI / OpenRouter / Gemini | No app-level cap | 10 | 10 | 12 | 10 |
+| OpenAI / Anthropic / OpenRouter / Gemini | No app-level cap | 10 | 10 | 12 | 10 |
 
 Demo's request cap includes replayed tool-result images; actual BYOK provider/model limits still apply. Demo 100-page processing requires approximately 34 segmentation calls plus per-document extraction calls, with extra calls for repairs/tools.
 

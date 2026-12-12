@@ -302,7 +302,7 @@ it('re-segments when the stored window differs', async () => {
   expect(retry.stats().calls).toBe(5);
 });
 
-it.each(['openai', 'openrouter', 'gemini'] as const)('segments %s with ten-page windows', async provider => {
+it.each(['openai', 'anthropic', 'openrouter', 'gemini'] as const)('segments %s with ten-page windows', async provider => {
   const s = setup(11, [decisions(range(1, 10)), decisions([10, 11])]);
   s.opts.settings.provider = provider;
   s.opts.settings.keys = { [provider]: 'test' };

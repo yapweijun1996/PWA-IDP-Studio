@@ -16,6 +16,7 @@ export interface ProviderInfo {
 export const PROVIDERS: ProviderInfo[] = [
   { id: 'demo', label: 'Demo endpoint', recipient: 'gpt.yapweijun1996.com (demo gateway, shared quota)', needsKey: false },
   { id: 'openai', label: 'OpenAI (BYOK)', recipient: 'api.openai.com', needsKey: true },
+  { id: 'anthropic', label: 'Anthropic (BYOK)', recipient: 'api.anthropic.com', needsKey: true },
   { id: 'openrouter', label: 'OpenRouter (BYOK)', recipient: 'openrouter.ai', needsKey: true },
   { id: 'gemini', label: 'Gemini (BYOK)', recipient: 'generativelanguage.googleapis.com', needsKey: true },
 ];
@@ -26,6 +27,7 @@ export const providerInfo = (id: ProviderId) => PROVIDERS.find((p) => p.id === i
 const IMAGE_LIMITS = {
   demo: { requestImages: 4, window: 4, extractPages: 2, toolImages: 2, singlePassPages: 2 },
   openai: { requestImages: Infinity, window: 10, extractPages: 10, toolImages: 12, singlePassPages: 10 },
+  anthropic: { requestImages: Infinity, window: 10, extractPages: 10, toolImages: 12, singlePassPages: 10 },
   openrouter: { requestImages: Infinity, window: 10, extractPages: 10, toolImages: 12, singlePassPages: 10 },
   gemini: { requestImages: Infinity, window: 10, extractPages: 10, toolImages: 12, singlePassPages: 10 },
 } as const;
@@ -60,6 +62,8 @@ export function buildModel(s: Settings): Model<string> {
   switch (s.provider) {
     case 'openai':
       return { ...base, id, name: id, api: 'openai-responses', provider: 'openai', baseUrl: 'https://api.openai.com/v1' };
+    case 'anthropic':
+      return { ...base, id, name: id, api: 'anthropic-messages', provider: 'anthropic', baseUrl: 'https://api.anthropic.com' };
     case 'openrouter':
       return { ...base, id, name: id, api: 'openai-completions', provider: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1' };
     case 'gemini':
@@ -107,7 +111,7 @@ export async function diagnoseConnection(s: Settings, fetchFn: typeof fetch = fe
     catch (e) { steps.push({ label, ok: false, detail: `${describe(e)} (${Date.now() - started} ms)` }); return false; }
   };
   steps.push({ label: 'Browser', ok: navigator.onLine !== false, detail: `${navigator.onLine === false ? 'offline' : 'online'} · ${navigator.userAgent}` });
-  const recipientHost = { demo: DEMO_BASE, openai: 'https://api.openai.com', openrouter: 'https://openrouter.ai', gemini: 'https://generativelanguage.googleapis.com' }[s.provider];
+  const recipientHost = { demo: DEMO_BASE, openai: 'https://api.openai.com', anthropic: 'https://api.anthropic.com', openrouter: 'https://openrouter.ai', gemini: 'https://generativelanguage.googleapis.com' }[s.provider];
   if (!await run(`Reach ${new URL(recipientHost).host}`, async () => { await fetchFn(recipientHost, { mode: 'no-cors' }); return 'reachable'; })) return steps;
   if (s.provider !== 'demo') return steps;
   let token = '';

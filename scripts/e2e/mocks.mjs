@@ -60,7 +60,7 @@ export function toolResponseStream(name, args, id) {
 }
 export async function installMocks(b, { baseURL, live = false } = {}) {
   const origin = new URL(baseURL).origin;
-  const providers = new Set(['api.openai.com', 'openrouter.ai', 'generativelanguage.googleapis.com', 'gpt.yapweijun1996.com']);
+  const providers = new Set(['api.openai.com', 'api.anthropic.com', 'openrouter.ai', 'generativelanguage.googleapis.com', 'gpt.yapweijun1996.com']);
   let variant = 'valid'; let replies = 0;
   const requests = []; const violations = []; const pending = new Set();
   const extractionPages = [];

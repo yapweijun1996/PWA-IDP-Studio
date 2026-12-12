@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { imageLimits, sanitizePayload } from './providers';
+import { buildModel, imageLimits, providerInfo, sanitizePayload } from './providers';
 
 const forbidden = ['max_output_tokens', 'max_tokens', 'previous_response_id', 'temperature', 'top_p', 'prompt_cache_key', 'include', 'reasoning', 'service_tier', 'metadata'];
 
@@ -16,7 +16,7 @@ describe('sanitizePayload', () => {
     for (const key of forbidden) expect(payload[key as keyof typeof payload]).toBe(8192);
   });
 
-  it.each(['openai', 'openrouter', 'gemini'] as const)('returns %s payloads unchanged', provider => {
+  it.each(['openai', 'anthropic', 'openrouter', 'gemini'] as const)('returns %s payloads unchanged', provider => {
     const payload = Object.freeze({ model: 'byok', tools: [{ name: 'submit_result' }], tool_choice: 'auto', parallel_tool_calls: false, max_output_tokens: 8192, store: true });
     expect(sanitizePayload(provider, payload)).toBe(payload);
   });
@@ -44,7 +44,7 @@ describe('demo payload reasoning items', () => {
   });
 });
 
-it.each(['demo', 'openai', 'openrouter', 'gemini'] as const)('defines image batching for %s', provider => {
+it.each(['demo', 'openai', 'anthropic', 'openrouter', 'gemini'] as const)('defines image batching for %s', provider => {
   const limits = imageLimits(provider);
   expect(limits).toEqual(provider === 'demo'
     ? { requestImages: 4, window: 4, extractPages: 2, toolImages: 2, singlePassPages: 2 }
@@ -63,4 +63,10 @@ describe('demo token renewal', () => {
     expect(seen.size).toBe(sessions);
     vi.unstubAllGlobals();
   });
+});
+
+it('builds the Anthropic provider on the native Messages API', () => {
+  const model = buildModel({ provider: 'anthropic', keys: { anthropic: 'test' }, models: {}, maxPages: 100 });
+  expect(model).toMatchObject({ id: 'claude-haiku-5-5', api: 'anthropic-messages', provider: 'anthropic', baseUrl: 'https://api.anthropic.com' });
+  expect(providerInfo('anthropic')).toMatchObject({ recipient: 'api.anthropic.com', needsKey: true });
 });

@@ -10,6 +10,7 @@ export interface Settings {
 export const DEFAULT_MODELS: Record<ProviderId, string> = {
   demo: 'demo-auto',
   openai: 'gpt-5.4-mini',
+  anthropic: 'claude-haiku-5-5',
   openrouter: 'google/gemini-2.5-flash',
   gemini: 'gemini-2.5-flash',
 };
