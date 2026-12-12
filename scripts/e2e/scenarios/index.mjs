@@ -640,7 +640,7 @@ export const scenarios = [
     assert.equal(run.model.provider,'openai'); assert.ok(run.results.every(r=>r.usage.requests>=1&&r.usage.input>0),'tokens are recorded for every case');
     assert.ok(mocks.requests.some(r=>r.method==='POST'&&new URL(r.url).hostname==='api.openai.com'));
     assert.ok(!JSON.stringify(run).includes(TEST_KEY),'the key never reaches the stored run');
-    await text(b,'Scores by tag'); await text(b,'Documents found');
+    await text(b,'Scores by tag'); await text(b,'Documents found'); await text(b,'Export Excel'); await text(b,'Export HTML'); await text(b,'Export CSV');
     await reload(b); await route(b,'#/evaluation','Evaluation'); await text(b,'openai · ');
     await click(b,'Delete'); await text(b,'No runs yet.');
   } },

@@ -8,11 +8,20 @@ import { allCases, loadCase, loadManifest, loadRegistry, type RegistryEntry, typ
 import { executeRun, newRun } from '../../lib/eval/runner';
 import { readCase } from '../../lib/eval/readCase';
 import { groupBy, isFinished, remaining, summarize, type EvalRun } from '../../lib/eval/run';
+import { toCsv, toHtml } from '../../lib/eval/report';
+import { toXlsx } from '../../lib/eval/xlsx';
 import { compareRuns } from '../../lib/eval/compare';
 import { APP_VERSION } from '../version';
 
 const pct = (n: number) => `${(n * 100).toFixed(1)}%`;
 const label = (r: EvalRun) => `${r.model.provider} · ${r.model.model}`;
+/** Offers the text or bytes as a download; the object URL is released right after the click. */
+function download(name: string, data: BlobPart, type: string) {
+  const url = URL.createObjectURL(new Blob([data], { type }));
+  const a = document.createElement('a'); a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+const fileBase = (r: EvalRun) => `evaluation-${r.testset.id}-v${r.testset.version}-${r.model.model.replace(/[^\w.-]+/g, '_')}-${new Date(r.started_at).toISOString().slice(0, 10)}`;
 const when = (t: number) => new Date(t).toLocaleString();
 
 /** Runs the built-in test set through the app's own extraction with the model chosen in Settings, and shows the scores. */
@@ -102,6 +111,7 @@ export function EvaluationPage({ settings }: { settings: Settings }) {
         ]} />
     </Card>
     {shown && totals ? <Card><h2>{label(shown)} · {shown.testset.id} v{shown.testset.version}</h2>
+      <div className="ds-row"><Button onClick={() => download(`${fileBase(shown)}.xlsx`, toXlsx(shown), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}>Export Excel</Button><Button onClick={() => download(`${fileBase(shown)}.html`, toHtml(shown), 'text/html')}>Export HTML</Button><Button onClick={() => download(`${fileBase(shown)}.csv`, toCsv(shown), 'text/csv')}>Export CSV</Button></div>
       {shown.status === 'running' && !busy && <Notice tone="warning">This run was interrupted. Resume it to finish the remaining cases.</Notice>}
       <div className="ds-grid ds-stat-grid">
         <StatCard icon="check" label="Field accuracy" value={pct(totals.field_accuracy)} caption={`${totals.fields_ok}/${totals.fields_total} required fields`} />
