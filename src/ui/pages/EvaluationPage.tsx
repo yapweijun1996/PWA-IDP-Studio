@@ -8,6 +8,7 @@ import { allCases, loadCase, loadManifest, loadRegistry, type RegistryEntry, typ
 import { executeRun, newRun } from '../../lib/eval/runner';
 import { readCase } from '../../lib/eval/readCase';
 import { groupBy, isFinished, remaining, summarize, type EvalRun } from '../../lib/eval/run';
+import { compareRuns } from '../../lib/eval/compare';
 import { APP_VERSION } from '../version';
 
 const pct = (n: number) => `${(n * 100).toFixed(1)}%`;
@@ -23,6 +24,7 @@ export function EvaluationPage({ settings }: { settings: Settings }) {
   const [limit, setLimit] = useState('');
   const [runs, setRuns] = useState<EvalRun[]>([]);
   const [selected, setSelected] = useState('');
+  const [against, setAgainst] = useState('');
   const [active, setActive] = useState<{ id: string; current: string } | null>(null);
   const [error, setError] = useState('');
   const abort = useRef<AbortController | null>(null);
@@ -71,6 +73,8 @@ export function EvaluationPage({ settings }: { settings: Settings }) {
   }
   const shown = runs.find(r => r.id === selected);
   const totals = shown ? summarize(shown.results) : null;
+  const other = runs.find(r => r.id === against);
+  const comparison = shown && other && shown.id !== other.id ? compareRuns(other, shown) : null;
   const byTag = shown ? Object.entries(groupBy(shown.results, r => r.tags)).sort(([a], [b]) => a.localeCompare(b)) : [];
 
   return <section className="ds-sheet">
@@ -121,5 +125,32 @@ export function EvaluationPage({ settings }: { settings: Settings }) {
         { key: 'ms', label: 'Time', render: r => `${(r.ms / 1000).toFixed(1)} s`, sortValue: r => r.ms },
       ]} />
     </Card> : runs.length === 0 && <EmptyState title="No evaluation yet" description="Start a run to see scores here." />}
+    {shown && <Card><h2>Compare</h2>
+      <Field label="Compare this run with"><Select value={against} onChange={e => setAgainst(e.target.value)}><option value="">Choose a run…</option>{runs.filter(r => r.id !== shown.id).map(r => <option key={r.id} value={r.id}>{label(r)} · {r.testset.id} v{r.testset.version} · {when(r.started_at)}</option>)}</Select></Field>
+      {comparison && !comparison.ok && <Notice tone="warning">{comparison.reason}</Notice>}
+      {comparison?.ok && <>
+        <p className="ds-muted">Compared on the {comparison.common} cases both runs finished{comparison.onlyA + comparison.onlyB ? ` (${comparison.onlyA} only in ${label(other!)}, ${comparison.onlyB} only in ${label(shown)})` : ''}.</p>
+        <DataTable caption="Run comparison" rows={[
+          { m: 'Field accuracy', a: pct(comparison.a.field_accuracy), b: pct(comparison.b.field_accuracy) },
+          { m: 'Row exactness', a: pct(comparison.a.row_exactness), b: pct(comparison.b.row_exactness) },
+          { m: 'Box hit rate', a: pct(comparison.a.box_hit_rate), b: pct(comparison.b.box_hit_rate) },
+          { m: 'Documents found', a: `${comparison.a.matched}/${comparison.a.docs}`, b: `${comparison.b.matched}/${comparison.b.docs}` },
+          { m: 'Extra documents', a: String(comparison.a.extra), b: String(comparison.b.extra) },
+          { m: 'Tokens (in + out)', a: String(comparison.a.usage.input + comparison.a.usage.output), b: String(comparison.b.usage.input + comparison.b.usage.output) },
+          { m: 'Seconds', a: String(Math.round(comparison.a.ms / 1000)), b: String(Math.round(comparison.b.ms / 1000)) },
+        ]} rowKey={r => r.m} columns={[
+          { key: 'm', label: 'Measure', render: r => r.m },
+          { key: 'a', label: label(other!), render: r => r.a },
+          { key: 'b', label: label(shown), render: r => r.b },
+        ]} />
+        <DataTable caption="Cases that differ" rows={comparison.cases.filter(c => c.change !== 'same')} rowKey={c => c.key} emptyMessage="No case differs."
+          columns={[
+            { key: 'k', label: 'Case', render: c => c.key },
+            { key: 'a', label: label(other!), render: c => `${c.a.fields_ok}/${c.a.fields_total} fields, ${c.a.rows_exact} rows` },
+            { key: 'b', label: label(shown), render: c => `${c.b.fields_ok}/${c.b.fields_total} fields, ${c.b.rows_exact} rows` },
+            { key: 'c', label: 'Change', render: c => c.change === 'better' ? 'Better' : 'Worse' },
+          ]} />
+      </>}
+    </Card>}
   </section>;
 }
