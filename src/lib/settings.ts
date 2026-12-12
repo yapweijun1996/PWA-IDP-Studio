@@ -11,11 +11,11 @@ export interface Settings {
 
 export const DEFAULT_MODELS: Record<ProviderId, string> = {
   demo: 'demo-auto',
-  openai: 'gpt-5.4-mini',
+  openai: 'gpt-6-luna',
   anthropic: 'claude-haiku-5-5',
   openrouter: 'google/gemini-2.5-flash',
   gemini: 'gemini-2.5-flash',
-  custom: '',
+  custom: 'unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M', // the self-hosted model the app is tested with; change it for any other OpenAI-compatible server
 };
 
 const KEY = 'idp-studio.settings.v1';

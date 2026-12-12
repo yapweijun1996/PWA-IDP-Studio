@@ -89,6 +89,7 @@ describe('custom OpenAI-compatible endpoint', () => {
     expect(() => customEndpoint(custom({ baseUrls: {} }))).toThrow(/base URL/);
     expect(() => customEndpoint(custom({ baseUrls: { custom: 'not a url' } }))).toThrow(/not a valid URL/);
     expect(() => customEndpoint(custom({ baseUrls: { custom: 'ftp://host/v1' } }))).toThrow(/https:\/\/ or http:\/\//);
-    expect(() => customEndpoint(custom({ models: {} }))).toThrow(/model name/);
+    expect(customEndpoint(custom({ models: {} })).model).toBe('unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M'); // the default model
+    expect(customEndpoint(custom({ models: { custom: ' other-model ' } })).model).toBe('other-model');
   });
 });
