@@ -31,8 +31,8 @@ const cell = (v: Cell) => v === null ? '' : typeof v === 'number' ? String(v) : 
 const csvField = (v: string) => /[",\r\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v;
 
 /** The Cases table as CSV (UTF-8 with a byte-order mark so Excel reads accents correctly), one row per test case. */
-export function toCsv(run: EvalRun): string {
-  const cases = reportTables(run)[2];
+export const toCsv = (run: EvalRun) => tableToCsv(reportTables(run)[2]);
+export function tableToCsv(cases: Table): string {
   return '﻿' + [cases.header, ...cases.rows.map(r => r.map(cell))].map(row => row.map(c => csvField(String(c))).join(',')).join('\r\n') + '\r\n';
 }
 
@@ -42,9 +42,9 @@ const show = (t: Table, v: Cell, col: number, row: number) => v === null ? '' : 
 const el = (tag: string, inner: string, attrs = '') => `<${tag}${attrs}>${inner}</${tag}>`;
 
 /** A single self-contained HTML file: no scripts, no external assets, everything escaped. System colours follow the reader's light or dark setting. */
-export function toHtml(run: EvalRun): string {
-  const title = `Evaluation: ${run.model.provider} ${run.model.model} on ${run.testset.id} v${run.testset.version}`;
-  const body = reportTables(run).map(t => `${el('h2', esc(t.name))}\n${el('table', el('thead', el('tr', t.header.map(h => el('th', esc(h))).join(''))) + '\n' + el('tbody', t.rows.map((r, i) => el('tr', r.map((v, c) => el('td', esc(show(t, v, c, i)), typeof v === 'number' ? ' class="n"' : '')).join(''))).join('\n')))}`).join('\n');
+export const toHtml = (run: EvalRun) => tablesToHtml(`Evaluation: ${run.model.provider} ${run.model.model} on ${run.testset.id} v${run.testset.version}`, reportTables(run));
+export function tablesToHtml(title: string, tables: Table[]): string {
+  const body = tables.map(t => `${el('h2', esc(t.name))}\n${el('table', el('thead', el('tr', t.header.map(h => el('th', esc(h))).join(''))) + '\n' + el('tbody', t.rows.map((r, i) => el('tr', r.map((v, c) => el('td', esc(show(t, v, c, i)), typeof v === 'number' ? ' class="n"' : '')).join(''))).join('\n')))}`).join('\n');
   const css = 'body{font:14px/1.45 system-ui,sans-serif;margin:24px;color:CanvasText;background:Canvas;color-scheme:light dark}h1{font-size:20px}h2{font-size:16px;margin-top:28px}table{border-collapse:collapse;margin-top:8px}th,td{border:1px solid GrayText;padding:4px 10px;text-align:left}th{font-weight:700}td.n{text-align:right;font-variant-numeric:tabular-nums}';
   return `<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>\n<style>${css}</style></head><body>\n${el('h1', esc(title))}\n<p>Scores are only comparable between runs of the same test set version and hash.</p>\n${body}\n</body></html>\n`;
 }

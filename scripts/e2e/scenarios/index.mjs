@@ -644,6 +644,23 @@ export const scenarios = [
     await reload(b); await route(b,'#/evaluation','Evaluation'); await text(b,'openai · ');
     await click(b,'Delete'); await text(b,'No runs yet.');
   } },
+  { name: 'evaluation-leaderboard', async run({b}) {
+    await settings(b); await radio(b,'AI provider','openai'); await field(b,'OpenAI (BYOK) API key',TEST_KEY); await click(b,'Save extraction settings');
+    await route(b,'#/evaluation','Evaluation');
+    await b.wait(`[...document.querySelectorAll('button')].some(x=>/Start run \\(\\d+ cases\\)/.test(x.textContent)&&!x.disabled)`,'start button ready');
+    await field(b,'Only the first N cases','1');
+    // The model is chosen on this page, not in Settings; a provider without a saved key cannot be started.
+    await b.eval(`(()=>{const s=[...document.querySelectorAll('select')].find(x=>[...x.options].some(o=>o.value==='anthropic'));Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,'anthropic');s.dispatchEvent(new Event('change',{bubbles:true}))})()`);
+    await text(b,'No anthropic key is saved');
+    assert.equal(await b.eval(`[...document.querySelectorAll('button')].find(x=>/Start run/.test(x.textContent)).disabled`),true);
+    await b.eval(`(()=>{const s=[...document.querySelectorAll('select')].find(x=>[...x.options].some(o=>o.value==='anthropic'));Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,'openai');s.dispatchEvent(new Event('change',{bubbles:true}))})()`);
+    await field(b,'Model','gpt-6-luna'); await click(b,'Start run (1 cases)');
+    await b.wait(`document.body.innerText.includes('complete')`,'first run complete');
+    await field(b,'Model','gpt-other'); await click(b,'Start run (1 cases)');
+    await b.wait(`(document.body.innerText.match(/complete/g)||[]).length>=2`,'second run complete');
+    await text(b,'Model comparison'); await text(b,'openai · gpt-6-luna'); await text(b,'openai · gpt-other'); await text(b,'★');
+    await text(b,'$0.00'); // gpt-6-luna has a built-in price recorded with the run (mock tokens are tiny), so a dollar cost is shown; gpt-other has none and shows a dash
+  } },
   { name: 'evaluation-own-documents', async run({b,mocks}) {
     await settings(b); await radio(b,'AI provider','openai'); await field(b,'OpenAI (BYOK) API key',TEST_KEY); await click(b,'Save extraction settings');
     await home(b); await drop(b,'mine.png'); await text(b,'INV-E2E-001');

@@ -55,7 +55,7 @@ export async function executeRun(run: EvalRun, set: TestSetManifest, deps: Runne
   return run;
 }
 
-export function newRun(set: TestSetManifest, plan: { suite: string; case_id: string }[], model: EvalRun['model'], appVersion: string, id: string, now = Date.now()): EvalRun {
-  return { id, testset: { id: set.id, version: set.version, set_hash: set.set_hash }, scorer_version: set.scorer_version, app_version: appVersion, model, planned: plan, results: [], status: 'running', started_at: now, updated_at: now };
+export function newRun(set: TestSetManifest, plan: { suite: string; case_id: string }[], model: EvalRun['model'], appVersion: string, id: string, now = Date.now(), price?: EvalRun['price']): EvalRun {
+  return { ...(price ? { price } : {}), id, testset: { id: set.id, version: set.version, set_hash: set.set_hash }, scorer_version: set.scorer_version, app_version: appVersion, model, planned: plan, results: [], status: 'running', started_at: now, updated_at: now };
 }
 export type { TruthDoc };

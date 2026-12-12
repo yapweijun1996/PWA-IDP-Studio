@@ -18,8 +18,10 @@ function sheet(t: Table): string {
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows}</sheetData></worksheet>`;
 }
 
-export function toXlsx(run: EvalRun): Uint8Array<ArrayBuffer> {
-  const tables = reportTables(run); const enc = new TextEncoder();
+export const toXlsx = (run: EvalRun) => tablesToXlsx(reportTables(run));
+/** Any set of report tables as a workbook, one sheet per table. */
+export function tablesToXlsx(tables: Table[]): Uint8Array<ArrayBuffer> {
+  const enc = new TextEncoder();
   const part = (name: string, text: string) => ({ name, data: enc.encode(text) });
   const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
   return zip([

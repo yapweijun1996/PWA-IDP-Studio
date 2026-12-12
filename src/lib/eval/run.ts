@@ -2,6 +2,7 @@
 import type { DocScore } from './score';
 import type { AlignResult } from './align';
 
+export interface Price { input: number; output: number }
 export interface EvalUsage { input: number; output: number; requests: number }
 export interface EvalDocResult { truth_index: number; document_type: string; required_fields: number; matched: boolean; score: DocScore | null }
 export interface EvalCaseResult {
@@ -27,6 +28,8 @@ export interface EvalRun {
   /** every case this run intends to do, in order; resuming continues with the ones that have no result yet */
   planned: { suite: string; case_id: string }[];
   results: EvalCaseResult[];
+  /** USD per million tokens at the time of the run; absent when no price is known (self-hosted models). Cost is derived from this and the token usage. */
+  price?: Price;
   status: EvalRunStatus;
   started_at: number;
   updated_at: number;
