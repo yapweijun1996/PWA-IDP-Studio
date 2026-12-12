@@ -17,6 +17,7 @@ export function navItems(active: string, count: number): SidebarItem[] {
     { href: '#/json-explorer', label: 'JSON Explorer', icon: 'code-file', active: active === 'explorer' },
     { href: '#/ai-agents', label: 'AI Agents', icon: 'robot', active: active === 'agents' },
     { href: '#/validation', label: 'Validation', icon: 'approval', active: active === 'validation' },
+    { href: '#/evaluation', label: 'Evaluation', icon: 'audit-trail', active: active === 'evaluation' },
     { href: '#/settings', label: 'Settings', icon: 'settings', active: active === 'settings' },
   ];
 }

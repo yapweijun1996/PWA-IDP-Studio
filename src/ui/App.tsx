@@ -28,6 +28,7 @@ import { LabelStudio } from './pages/LabelStudio';
 import { Templates } from './pages/Templates';
 import { JsonExplorer } from './pages/JsonExplorer';
 import { AiAgents } from './pages/AiAgents';
+import { EvaluationPage } from './pages/EvaluationPage';
 import { ValidationPage } from './pages/ValidationPage';
 import { NotFound } from './pages/NotFound';
 
@@ -246,6 +247,7 @@ export function App() {
   else if (route.name === 'templates') body = <Templates docs={docs} settings={settings} loading={loading} refresh={refresh} />;
   else if (route.name === 'explorer') body = <JsonExplorer docs={docs} settings={settings} loading={loading} refresh={refresh} />;
   else if (route.name === 'agents') body = <AiAgents docs={docs} settings={settings} loading={loading} refresh={refresh} />;
+  else if (route.name === 'evaluation') body = <EvaluationPage settings={settings} />;
   else if (route.name === 'validation') body = <ValidationPage docs={docs} settings={settings} loading={loading} refresh={refresh} />;
   else if (route.name === 'documents') body = <Documents docs={docs} search={search} loading={loading} onDeleted={refresh} />;
   else if (route.name === 'review') body = <ReviewQueue docs={docs} loading={loading} />;

@@ -27,7 +27,7 @@ async function shell(b, live = false) {
       reason:ids.length && descriptions.every(Boolean) ? descriptions.map(d=>d.textContent.trim()).join(' ') : null,
       badge:badge?.textContent, badgeVisible:!!badge && badge.checkVisibility()};
   })`);
-  assert.deepEqual(nav.map(n => n.label), ['Home','Documents','Review Queue','Label Studio','Templates','JSON Explorer','AI Agents','Validation','Settings']);
+  assert.deepEqual(nav.map(n => n.label), ['Home','Documents','Review Queue','Label Studio','Templates','JSON Explorer','AI Agents','Validation','Evaluation','Settings']);
   assert.deepEqual(nav.filter(n => n.disabled === 'true').map(n => n.label), []);
   assert.equal(await b.eval('!!document.querySelector("aside:not(.ds-collapsed) button[aria-expanded=true]")'), true, 'Expanded sidebar');
   for (const n of nav.filter(n => n.disabled === 'true')) {
@@ -36,7 +36,7 @@ async function shell(b, live = false) {
     assert.equal(n.badgeVisible, true, `${n.label} badge visible when expanded`);
     assert.equal(n.href, null);
   }
-  assert.deepEqual(nav.filter(n => n.href).map(n => n.href), ['#/','#/documents','#/review','#/label-studio','#/templates','#/json-explorer','#/ai-agents','#/validation','#/settings']);
+  assert.deepEqual(nav.filter(n => n.href).map(n => n.href), ['#/','#/documents','#/review','#/label-studio','#/templates','#/json-explorer','#/ai-agents','#/validation','#/evaluation','#/settings']);
   const footer = await b.eval('document.querySelector("aside footer")?.textContent');
   assert.match(footer || '', /Version \S+ · Build \S+/);
   if (!live) assert.ok(footer.endsWith('Build e2e-1'), 'Expected deterministic build ID');
@@ -627,6 +627,22 @@ export const scenarios = [
     await settings(b); await radio(b,'AI provider','openrouter'); await field(b,'OpenRouter (BYOK) API key','sk-e2e-openrouter-not-real'); await click(b,'Save extraction settings'); mocks.setVariant('rate-limit'); await home(b); await drop(b,'rate-limited.png'); await text(b,'E2E rate limit');
     assert.ok(mocks.requests.some(r=>r.method==='POST'&&new URL(r.url).hostname==='openrouter.ai'));
     assert.equal((await batches(b)).find(v=>v.source_files[0].filename==='rate-limited.png').batch.status,'failed');
+  } },
+  { name: 'evaluation', async run({b,mocks}) {
+    await settings(b); await radio(b,'AI provider','openai'); await field(b,'OpenAI (BYOK) API key',TEST_KEY); await click(b,'Save extraction settings');
+    await route(b,'#/evaluation','Evaluation');
+    await b.wait(`[...document.querySelectorAll('button')].some(x=>/Start run \\(\\d+ cases\\)/.test(x.textContent)&&!x.disabled)`,'start button ready');
+    await field(b,'Only the first N cases','2'); await click(b,'Start run (2 cases)');
+    await b.wait(`document.body.innerText.includes('Field accuracy')&&document.body.innerText.includes('complete')`,'run complete');
+    const runs=await b.eval(`(async()=>await new Promise((res,rej)=>{const r=indexedDB.open('idp-studio');r.onerror=()=>rej(r.error);r.onsuccess=()=>{const q=r.result.transaction('evalRuns').objectStore('evalRuns').getAll();q.onsuccess=()=>{r.result.close();res(q.result)}}}))()`);
+    assert.equal(runs.length,1); const run=runs[0];
+    assert.equal(run.status,'complete'); assert.equal(run.results.length,2); assert.deepEqual(run.testset.id,'idp-synth'); assert.equal(run.testset.version,1);
+    assert.equal(run.model.provider,'openai'); assert.ok(run.results.every(r=>r.usage.requests>=1&&r.usage.input>0),'tokens are recorded for every case');
+    assert.ok(mocks.requests.some(r=>r.method==='POST'&&new URL(r.url).hostname==='api.openai.com'));
+    assert.ok(!JSON.stringify(run).includes(TEST_KEY),'the key never reaches the stored run');
+    await text(b,'Scores by tag'); await text(b,'Documents found');
+    await reload(b); await route(b,'#/evaluation','Evaluation'); await text(b,'openai · ');
+    await click(b,'Delete'); await text(b,'No runs yet.');
   } },
   { name: 'network-failure-retry', async run({b,mocks}) {
     mocks.setVariant('network-error');

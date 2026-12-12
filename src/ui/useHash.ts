@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 
-export type Route = { name: 'home' | 'documents' | 'review' | 'settings' | 'design' | 'notfound' | 'labels' | 'templates' | 'explorer' | 'agents' | 'validation' } | { name: 'doc'; id: string; transactionId?: string };
+export type Route = { name: 'home' | 'documents' | 'review' | 'settings' | 'design' | 'notfound' | 'labels' | 'templates' | 'explorer' | 'agents' | 'validation' | 'evaluation' } | { name: 'doc'; id: string; transactionId?: string };
 
 /** Studio pages: hash segment -> route name. */
-export const STUDIO_ROUTES: Record<string, 'labels' | 'templates' | 'explorer' | 'agents' | 'validation'> = { 'label-studio': 'labels', templates: 'templates', 'json-explorer': 'explorer', 'ai-agents': 'agents', validation: 'validation' };
+export const STUDIO_ROUTES: Record<string, 'labels' | 'templates' | 'explorer' | 'agents' | 'validation' | 'evaluation'> = { 'label-studio': 'labels', templates: 'templates', 'json-explorer': 'explorer', 'ai-agents': 'agents', validation: 'validation', evaluation: 'evaluation' };
 
 export function parse(hash: string): Route {
   if (hash === '' || hash === '#' || hash === '#/') return { name: 'home' };
