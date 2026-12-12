@@ -9,6 +9,7 @@ import { buildApp, startServer } from './e2e/server.mjs';
 import { installMocks, redact } from './e2e/mocks.mjs';
 import { failureArtifacts, report } from './e2e/report.mjs';
 import { scenarios, liveScenarios } from './e2e/scenarios/index.mjs';
+import { runReal } from './e2e/real.mjs';
 
 class Skip extends Error {}
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -21,17 +22,19 @@ const directory=resolve('artifacts/e2e',run);
 const results=[];
 try {
   if(typeof WebSocket!=='function') throw new Error('Node 23+ with global WebSocket and fetch is required');
-  let only; let liveURL;
+  let only; let liveURL; let real=false;
   for(const arg of process.argv.slice(2)) {
     if(arg.startsWith('--only=')) only=arg.slice(7);
     else if(arg.startsWith('--base-url=')) liveURL=arg.slice(11);
+    else if(arg==='--real') real=true;
     else throw new Error(`Unknown option: ${arg}`);
   }
-  let selected=liveURL?liveScenarios:scenarios;
+  if(real) results.push(...await runReal(directory));
+  let selected=real?[]:liveURL?liveScenarios:scenarios;
   if(only) { selected=selected.filter(s=>s.name===only); if(!selected.length)throw new Error(`Unknown scenario ${only}; choose ${ (liveURL?liveScenarios:scenarios).map(s=>s.name).join(', ') }`); }
   let url;
   if(liveURL) { const target=new URL(liveURL); if(!['http:','https:'].includes(target.protocol))throw new Error('base-url must use HTTP(S)'); target.hash='';target.search='';if(!target.pathname.endsWith('/'))target.pathname+='/'; url=target.href; for(const s of scenarios)results.push({name:s.name,status:'SKIP',reason:'Live mode: local uploads, fixtures and storage mutations are prohibited'}); }
-  else { await buildApp('e2e-1'); server=await startServer('dist');url=server.url;buildB=await mkdtemp(join(tmpdir(),'idp-e2e-build-b-')); }
+  else if(!real) { await buildApp('e2e-1'); server=await startServer('dist');url=server.url;buildB=await mkdtemp(join(tmpdir(),'idp-e2e-build-b-')); }
   for(const scenario of selected) {
     let flaky=false;
     for(let attempt=0;attempt<2;attempt++) {
