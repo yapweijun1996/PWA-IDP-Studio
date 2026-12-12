@@ -11,7 +11,7 @@ export async function configuredModels(only) {
   const all = [
     env.OPENAI_API_KEY && { id: 'openai', kind: 'openai', model: env.OPENAI_MODEL || 'gpt-6-luna', key: env.OPENAI_API_KEY, effort: env.OPENAI_REASONING_EFFORT || null, price: PRICES.openai, concurrency: 4 },
     env.ANTHROPIC_API_KEY && { id: 'anthropic', kind: 'anthropic', model: env.ANTHROPIC_MODEL || 'claude-haiku-5-5', key: env.ANTHROPIC_API_KEY, price: PRICES.anthropic, concurrency: 4 },
-    env.QWEN_BASE_URL && { id: 'qwen', kind: 'chat', model: env.QWEN_MODEL || 'unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M', baseUrl: env.QWEN_BASE_URL.replace(/\/+$/, ''), key: env.QWEN_API_KEY || null, price: null, perHour: env.QWEN_COST_PER_HOUR ? Number(env.QWEN_COST_PER_HOUR) : null, concurrency: 1 },
+    env.QWEN_BASE_URL && { id: 'qwen', kind: 'chat', model: env.QWEN_MODEL || 'unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M', baseUrl: env.QWEN_BASE_URL.replace(/\/+$/, ''), maxTokens: Number(env.QWEN_MAX_TOKENS) || null, key: env.QWEN_API_KEY || null, price: null, perHour: env.QWEN_COST_PER_HOUR ? Number(env.QWEN_COST_PER_HOUR) : null, concurrency: 1 },
   ].filter(Boolean);
   const wanted = only ? only.split(',') : all.map(m => m.id);
   for (const id of wanted) if (!all.some(m => m.id === id)) throw new Error(`Model "${id}" is not configured (set its variables in .env)`);
@@ -34,6 +34,34 @@ async function post(url, headers, body, secrets) {
   throw new Error(secrets.reduce((m, s) => (s ? m.replaceAll(s, '[REDACTED]') : m), last.message));
 }
 
+/** Streaming chat completions. The Qwen tunnel (Cloudflare) cuts a non-streaming response after about 100 s (HTTP 524), so long outputs must stream. Returns the same shape as a non-streaming reply. */
+async function postChatStream(url, headers, body, secrets) {
+  let last;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    try {
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify({ ...body, stream: true, stream_options: { include_usage: true } }), signal: AbortSignal.timeout(20 * 60_000) });
+      if (!res.ok) { last = new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`); if (![408, 409, 429, 500, 502, 503, 504, 524, 529].includes(res.status)) break; }
+      else {
+        let content = ''; let finish = null; let usage = null; let buf = '';
+        for await (const chunk of res.body) {
+          buf += Buffer.from(chunk).toString('utf8'); let nl;
+          while ((nl = buf.indexOf('\n')) >= 0) {
+            const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1);
+            if (!line.startsWith('data:') || line.includes('[DONE]')) continue;
+            const j = JSON.parse(line.slice(5)); const c = j.choices?.[0];
+            if (c?.delta?.content) content += c.delta.content;
+            if (c?.finish_reason) finish = c.finish_reason;
+            if (j.usage) usage = j.usage;
+          }
+        }
+        return { choices: [{ message: { content }, finish_reason: finish }], usage: usage ?? {} };
+      }
+    } catch (e) { last = e; }
+    await new Promise(r => setTimeout(r, 5000 * (attempt + 1)));
+  }
+  throw new Error(secrets.reduce((m, x) => (x ? m.replaceAll(x, '[REDACTED]') : m), last.message));
+}
+
 export async function call(m, { system, text, images, maxTokens = 16000 }) {
   const secrets = [m.key];
   if (m.kind === 'openai') {
@@ -51,8 +79,8 @@ export async function call(m, { system, text, images, maxTokens = 16000 }) {
     }, secrets);
     return { text: (j.content ?? []).filter(c => c.type === 'text').map(c => c.text).join(''), usage: { input: j.usage?.input_tokens ?? 0, output: j.usage?.output_tokens ?? 0, reasoning: 0 }, finish: j.stop_reason === 'max_tokens' ? 'length' : 'stop' };
   }
-  const j = await post(`${m.baseUrl}/v1/chat/completions`, m.key ? { Authorization: `Bearer ${m.key}` } : {}, {
-    model: m.model, max_tokens: maxTokens, temperature: 0,
+  const j = await postChatStream(`${m.baseUrl}/v1/chat/completions`, m.key ? { Authorization: `Bearer ${m.key}` } : {}, {
+    model: m.model, max_tokens: m.maxTokens ?? maxTokens, temperature: 0,
     messages: [{ role: 'system', content: system }, { role: 'user', content: [{ type: 'text', text }, ...images.map(i => ({ type: 'image_url', image_url: { url: `data:image/jpeg;base64,${b64(i)}` } }))] }],
   }, [m.key, m.baseUrl]);
   const c = j.choices?.[0];

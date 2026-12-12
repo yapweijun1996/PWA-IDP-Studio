@@ -4,6 +4,8 @@ export interface Settings {
   provider: ProviderId;
   keys: Partial<Record<Exclude<ProviderId, 'demo'>, string>>;
   models: Partial<Record<ProviderId, string>>;
+  /** Endpoint base URL for providers the user hosts themselves (only `custom`), e.g. https://host/v1. */
+  baseUrls?: Partial<Record<ProviderId, string>>;
   maxPages: number;
 }
 
@@ -13,6 +15,7 @@ export const DEFAULT_MODELS: Record<ProviderId, string> = {
   anthropic: 'claude-haiku-5-5',
   openrouter: 'google/gemini-2.5-flash',
   gemini: 'gemini-2.5-flash',
+  custom: '',
 };
 
 const KEY = 'idp-studio.settings.v1';

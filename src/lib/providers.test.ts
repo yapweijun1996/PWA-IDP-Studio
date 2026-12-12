@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { buildModel, imageLimits, providerInfo, sanitizePayload } from './providers';
+import type { Settings } from './settings';
+import { apiKeyFor, buildModel, customEndpoint, imageLimits, providerInfo, recipientFor, sanitizePayload } from './providers';
 
 const forbidden = ['max_output_tokens', 'max_tokens', 'previous_response_id', 'temperature', 'top_p', 'prompt_cache_key', 'include', 'reasoning', 'service_tier', 'metadata'];
 
@@ -44,9 +45,9 @@ describe('demo payload reasoning items', () => {
   });
 });
 
-it.each(['demo', 'openai', 'anthropic', 'openrouter', 'gemini'] as const)('defines image batching for %s', provider => {
+it.each(['demo', 'openai', 'anthropic', 'openrouter', 'gemini', 'custom'] as const)('defines image batching for %s', provider => {
   const limits = imageLimits(provider);
-  expect(limits).toEqual(provider === 'demo'
+  expect(limits).toEqual(provider === 'demo' || provider === 'custom'
     ? { requestImages: 4, window: 4, extractPages: 2, toolImages: 2, singlePassPages: 2 }
     : { requestImages: Infinity, window: 10, extractPages: 10, toolImages: 12, singlePassPages: 10 });
   expect(limits.extractPages + limits.toolImages).toBeLessThanOrEqual(limits.requestImages);
@@ -69,4 +70,25 @@ it('builds the Anthropic provider on the native Messages API', () => {
   const model = buildModel({ provider: 'anthropic', keys: { anthropic: 'test' }, models: {}, maxPages: 100 });
   expect(model).toMatchObject({ id: 'claude-haiku-5-5', api: 'anthropic-messages', provider: 'anthropic', baseUrl: 'https://api.anthropic.com' });
   expect(providerInfo('anthropic')).toMatchObject({ recipient: 'api.anthropic.com', needsKey: true });
+});
+
+describe('custom OpenAI-compatible endpoint', () => {
+  const custom = (over: Partial<Settings> = {}): Settings => ({ provider: 'custom', keys: {}, models: { custom: 'unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M' }, baseUrls: { custom: 'https://host.example/v1/' }, maxPages: 100, ...over });
+  it('builds a chat-completions model from the typed base URL and model name', () => {
+    expect(buildModel(custom())).toMatchObject({ id: 'unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M', api: 'openai-completions', provider: 'custom', baseUrl: 'https://host.example/v1' });
+  });
+  it('names the host that receives the pages', () => {
+    expect(recipientFor(custom())).toBe('host.example');
+    expect(recipientFor({ ...custom(), provider: 'openai' })).toBe('api.openai.com');
+  });
+  it('needs no key, and sends a placeholder because the SDK rejects an empty one', async () => {
+    expect(await apiKeyFor(custom())).toBe('none');
+    expect(await apiKeyFor(custom({ keys: { custom: ' secret ' } }))).toBe('secret');
+  });
+  it('explains what is missing or wrong instead of failing later', () => {
+    expect(() => customEndpoint(custom({ baseUrls: {} }))).toThrow(/base URL/);
+    expect(() => customEndpoint(custom({ baseUrls: { custom: 'not a url' } }))).toThrow(/not a valid URL/);
+    expect(() => customEndpoint(custom({ baseUrls: { custom: 'ftp://host/v1' } }))).toThrow(/https:\/\/ or http:\/\//);
+    expect(() => customEndpoint(custom({ models: {} }))).toThrow(/model name/);
+  });
 });

@@ -132,7 +132,7 @@ describe('runExtraction harness', () => {
 });
 
 it.each([
-  ['demo', undefined, 2], ['openai', undefined, 12], ['anthropic', undefined, 12], ['openrouter', undefined, 12], ['gemini', undefined, 12], ['demo', 1, 1],
+  ['demo', undefined, 2], ['openai', undefined, 12], ['anthropic', undefined, 12], ['custom', undefined, 2], ['openrouter', undefined, 12], ['gemini', undefined, 12], ['demo', 1, 1],
 ] as const)('uses %s tool budget (override=%s)', async (provider, maxToolImages, expected) => {
   const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ token: 'dmo_budget', expires_at: '2099-01-01T00:00:00Z' }), { status: 201 }));
   const source: PageSource = { pageCount: 1, render: vi.fn(async () => pages[0]), textItems: async () => [], dispose: async () => {} };
@@ -141,7 +141,7 @@ it.each([
     [{ name: 'submit_result', arguments: { json: JSON.parse(valid) } }],
   ]);
   try {
-    await runExtraction({ ...base, batchId: 'tool-budget', settings: { ...settings, provider, keys: { openai: 'test', anthropic: 'test', openrouter: 'test', gemini: 'test' } }, maxToolImages, pageSource: source, streamFn: (model, context, options) => {
+    await runExtraction({ ...base, batchId: 'tool-budget', settings: { ...settings, provider, keys: { openai: 'test', anthropic: 'test', openrouter: 'test', gemini: 'test', custom: 'test' }, baseUrls: { custom: 'https://qwen.example/v1' }, models: { custom: 'qwen' } }, maxToolImages, pageSource: source, streamFn: (model, context, options) => {
       expect((JSON.stringify(context.messages).match(/"type":"image"/g) ?? []).length).toBeLessThanOrEqual(imageLimits(provider).requestImages);
       return replies(model, context, options);
     } });

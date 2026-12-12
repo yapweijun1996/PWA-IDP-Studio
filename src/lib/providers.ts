@@ -11,6 +11,8 @@ export interface ProviderInfo {
   /** who receives the document pages */
   recipient: string;
   needsKey: boolean;
+  /** a self-hosted OpenAI-compatible endpoint: the user supplies its base URL and model, and the key is optional */
+  custom?: boolean;
 }
 
 export const PROVIDERS: ProviderInfo[] = [
@@ -19,9 +21,29 @@ export const PROVIDERS: ProviderInfo[] = [
   { id: 'anthropic', label: 'Anthropic (BYOK)', recipient: 'api.anthropic.com', needsKey: true },
   { id: 'openrouter', label: 'OpenRouter (BYOK)', recipient: 'openrouter.ai', needsKey: true },
   { id: 'gemini', label: 'Gemini (BYOK)', recipient: 'generativelanguage.googleapis.com', needsKey: true },
+  { id: 'custom', label: 'Custom (OpenAI-compatible)', recipient: 'your own endpoint', needsKey: false, custom: true },
 ];
 
 export const providerInfo = (id: ProviderId) => PROVIDERS.find((p) => p.id === id)!;
+
+/** Who receives the pages: the host the user typed for a custom endpoint, otherwise the provider's fixed recipient. */
+export function recipientFor(s: Settings): string {
+  const url = s.baseUrls?.[s.provider]?.trim();
+  if (s.provider === 'custom' && url) { try { return new URL(url).host; } catch { /* shown as typed below */ } return url; }
+  return providerInfo(s.provider).recipient;
+}
+
+/** Base URL and model of a custom endpoint; throws a message the user can act on when either is missing or the URL is invalid. */
+export function customEndpoint(s: Settings): { baseUrl: string; model: string } {
+  const raw = s.baseUrls?.custom?.trim();
+  if (!raw) throw new Error('Enter the base URL of your custom endpoint in Settings first (for example https://host/v1).');
+  let url: URL;
+  try { url = new URL(raw); } catch { throw new Error(`The custom endpoint URL "${raw}" is not a valid URL.`); }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new Error('The custom endpoint URL must start with https:// or http://.');
+  const model = modelFor(s, 'custom');
+  if (!model) throw new Error('Enter the model name of your custom endpoint in Settings first.');
+  return { baseUrl: raw.replace(/\/+$/, ''), model };
+}
 
 /** App batching budgets; Infinity means no app-level BYOK request cap. */
 const IMAGE_LIMITS = {
@@ -30,6 +52,8 @@ const IMAGE_LIMITS = {
   anthropic: { requestImages: Infinity, window: 10, extractPages: 10, toolImages: 12, singlePassPages: 10 },
   openrouter: { requestImages: Infinity, window: 10, extractPages: 10, toolImages: 12, singlePassPages: 10 },
   gemini: { requestImages: Infinity, window: 10, extractPages: 10, toolImages: 12, singlePassPages: 10 },
+  // A self-hosted vision model usually has a small context (Qwen 3.8 27B: 32K): few images per request.
+  custom: { requestImages: 4, window: 4, extractPages: 2, toolImages: 2, singlePassPages: 2 },
 } as const;
 export const imageLimits = (provider: ProviderId) => IMAGE_LIMITS[provider];
 
@@ -60,6 +84,10 @@ const base = {
 export function buildModel(s: Settings): Model<string> {
   const id = modelFor(s, s.provider);
   switch (s.provider) {
+    case 'custom': {
+      const endpoint = customEndpoint(s);
+      return { ...base, id: endpoint.model, name: endpoint.model, api: 'openai-completions', provider: 'custom', baseUrl: endpoint.baseUrl };
+    }
     case 'openai':
       return { ...base, id, name: id, api: 'openai-responses', provider: 'openai', baseUrl: 'https://api.openai.com/v1' };
     case 'anthropic':
@@ -94,6 +122,7 @@ export async function demoApiKey(): Promise<string> {
 export async function apiKeyFor(s: Settings): Promise<string> {
   if (s.provider === 'demo') return demoApiKey();
   const key = s.keys[s.provider]?.trim();
+  if (s.provider === 'custom') return key || 'none'; // the SDK needs a non-empty key; a self-hosted server usually ignores it
   if (!key) throw new Error(`Add your ${providerInfo(s.provider).label} key in Settings first.`);
   return key;
 }
@@ -111,8 +140,11 @@ export async function diagnoseConnection(s: Settings, fetchFn: typeof fetch = fe
     catch (e) { steps.push({ label, ok: false, detail: `${describe(e)} (${Date.now() - started} ms)` }); return false; }
   };
   steps.push({ label: 'Browser', ok: navigator.onLine !== false, detail: `${navigator.onLine === false ? 'offline' : 'online'} · ${navigator.userAgent}` });
-  const recipientHost = { demo: DEMO_BASE, openai: 'https://api.openai.com', anthropic: 'https://api.anthropic.com', openrouter: 'https://openrouter.ai', gemini: 'https://generativelanguage.googleapis.com' }[s.provider];
-  if (!await run(`Reach ${new URL(recipientHost).host}`, async () => { await fetchFn(recipientHost, { mode: 'no-cors' }); return 'reachable'; })) return steps;
+  let recipientHost: string | undefined;
+  if (s.provider === 'custom') {
+    try { recipientHost = customEndpoint(s).baseUrl; } catch (e) { steps.push({ label: 'Custom endpoint settings', ok: false, detail: describe(e) }); return steps; }
+  } else recipientHost = { demo: DEMO_BASE, openai: 'https://api.openai.com', anthropic: 'https://api.anthropic.com', openrouter: 'https://openrouter.ai', gemini: 'https://generativelanguage.googleapis.com' }[s.provider as Exclude<ProviderId, 'custom'>];
+  if (!await run(`Reach ${new URL(recipientHost!).host}`, async () => { await fetchFn(recipientHost!, { mode: 'no-cors' }); return 'reachable'; })) return steps;
   if (s.provider !== 'demo') return steps;
   let token = '';
   if (!await run('Demo session', async () => { demoToken = null; token = await demoApiKey(); return 'token issued'; })) return steps;

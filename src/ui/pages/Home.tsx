@@ -5,7 +5,7 @@ import { Field, Segmented, Select } from '../../ds';
 import type { Batch } from '../../contract/types';
 import { batchSummary } from '../../contract/view';
 import type { Settings } from '../../lib/settings';
-import { providerInfo } from '../../lib/providers';
+import { recipientFor } from '../../lib/providers';
 import { Card, Dropzone, Notice, PageHeader, Progress, StatCard } from '../../ds';
 import { BatchTable } from '../BatchTable';
 import { UnprocessedUploadCard } from '../UnprocessedUploadCard';
@@ -24,7 +24,7 @@ export function Home({ docs, settings, busy, onFiles, steps = [], search = '', l
     <Segmented label="Extraction mode" describedBy={descriptionId} value={mode.kind} onChange={kind => { const next = kind === 'targeted' ? { kind: 'targeted' as const, profileId: profiles[0].id } : { kind: 'auto' as const }; setMode(next); saveMode(next); }} options={[{ value: 'auto', label: 'Auto (AI decides)' }, { value: 'targeted', label: 'Targeted fields' }]} />
     <p id={descriptionId} className="ds-muted">{modeDescription}</p>
     {profile && <Card><Field label="Extraction template"><Select value={profile.id} onChange={e => { const next = { kind: 'targeted' as const, profileId: e.target.value }; setMode(next); saveMode(next); }}>{profiles.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</Select></Field><p>{profile.fields.map(f => f.label).join(', ')}{profile.rowFields.length ? ` + ${profile.rowFields.length} row columns` : ''}</p><a href="#/templates">Edit templates</a></Card>}
-    <p className="ds-muted">Pages are sent to <strong>{providerInfo(settings.provider).recipient}</strong>. <a href="#/settings">Change provider</a></p>
+    <p className="ds-muted">Pages are sent to <strong>{recipientFor(settings)}</strong>. <a href="#/settings">Change provider</a></p>
     <Dropzone label="Add documents" multiple accept="application/pdf,image/png,image/jpeg,image/webp,.pdf,.png,.jpg,.jpeg,.webp" hint={`PDF, PNG, JPG or WebP, up to ${settings.maxPages} pages per file`} rejectionHint="TIFF is not supported." onFiles={files => onFiles(files, profile)} />
     {busy && <Progress label={busy} />}
     {busy && <ul role="status" aria-live="polite" aria-label="Agent activity">{steps.map((step, i) => <li key={i}>{step.summary}</li>)}</ul>}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PROVIDERS, diagnoseConnection, providerInfo, type DiagnosticStep } from '../../lib/providers';
+import { PROVIDERS, diagnoseConnection, providerInfo, recipientFor, type DiagnosticStep } from '../../lib/providers';
 import { clampMaxPages, DEFAULT_MODELS, loadSettings, saveSettings, type Settings } from '../../lib/settings';
 import type { ProviderId } from '../../lib/types';
 import { Button, Card, Dialog, Field, Input, PageHeader, Segmented, Select, Notice, useTheme, type Theme } from '../../ds';
@@ -27,8 +27,9 @@ export function SettingsPage({ settings, onChange, migration, batchCount = 0, on
       <Segmented label="Table density" value={preferences.density} onChange={value => setPreferences({ ...preferences, density: value as 'comfortable' | 'compact' })} options={[{ value: 'comfortable', label: 'Comfortable' }, { value: 'compact', label: 'Compact' }]} />
     </Card>
     <Card><h2>Extraction templates</h2><p>Create and manage Targeted extraction templates in Templates.</p><a href="#/templates">Manage templates</a></Card>
-    <Card><h2>AI provider</h2><Segmented label="AI provider" value={s.provider} onChange={value => set({ provider: value as ProviderId })} options={PROVIDERS.map(provider => ({ value: provider.id, label: provider.label }))} /><p className="ds-muted">Pages are sent to {info.recipient}.</p>
-      {info.needsKey && <Field label={`${info.label} API key`} hint={`Stored in this browser; sent only to ${info.recipient}.`}><Input type="password" autoComplete="off" value={s.keys[s.provider as Exclude<ProviderId, 'demo'>] ?? ''} onChange={e => set({ keys: { ...s.keys, [s.provider]: e.target.value } })} /></Field>}
+    <Card><h2>AI provider</h2><Segmented label="AI provider" value={s.provider} onChange={value => set({ provider: value as ProviderId })} options={PROVIDERS.map(provider => ({ value: provider.id, label: provider.label }))} /><p className="ds-muted">Pages are sent to {recipientFor(s)}.</p>
+      {info.custom && <Field label="Endpoint base URL" hint="OpenAI-compatible chat completions, ending in /v1. The endpoint must allow browser (CORS) requests and image input."><Input value={s.baseUrls?.custom ?? ''} placeholder="https://your-host/v1" onChange={e => set({ baseUrls: { ...s.baseUrls, custom: e.target.value } })} /></Field>}
+      {(info.needsKey || info.custom) && <Field label={`${info.label} API key${info.custom ? ' (optional)' : ''}`} hint={`Stored in this browser; sent only to ${recipientFor(s)}.`}><Input type="password" autoComplete="off" value={s.keys[s.provider as Exclude<ProviderId, 'demo'>] ?? ''} onChange={e => set({ keys: { ...s.keys, [s.provider]: e.target.value } })} /></Field>}
       <Field label="Model"><Input value={s.models[s.provider] ?? ''} placeholder={DEFAULT_MODELS[s.provider]} onChange={e => set({ models: { ...s.models, [s.provider]: e.target.value } })} /></Field>
       <Button variant="primary" onClick={() => { saveSettings(s); onChange(s); setSaved(true); }}>Save extraction settings</Button>{saved && <Notice>Saved for this session. Browser persistence is used when available.</Notice>}
       <Button disabled={diagnostics === 'running'} onClick={async () => { setDiagnostics('running'); setDiagnostics(await diagnoseConnection(s)); }}>Test connection</Button>

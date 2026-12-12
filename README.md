@@ -8,7 +8,7 @@ JSON. Template configuration stays separate from document extraction, so nobody 
 [Product design](docs/PRODUCT-DESIGN.md) describes the four-step workflow, the Document Info / Row Data / Footer model, the difference between Add Field,
 Add Column and Add Row, and a gap analysis of what the code does today against that design.
 
-- AI harness: `@mariozechner/pi-agent-core` + `@mariozechner/pi-ai` (browser). Providers: demo endpoint, OpenAI / Anthropic / OpenRouter / Gemini (BYOK).
+- AI harness: `@mariozechner/pi-agent-core` + `@mariozechner/pi-ai` (browser). Providers: demo endpoint, OpenAI / Anthropic / OpenRouter / Gemini (BYOK) and a custom OpenAI-compatible endpoint.
 - Files, results and keys stay in this browser (IndexedDB / localStorage). Pages are sent only to the provider chosen in Settings.
 - BBoxes are drawn by the AI as read-only evidence; the canonical batch uses normalized `{x,y,width,height}` coordinates, origin top-left. Users correct values, never boxes.
 - The demo endpoint only serves the published origin (`https://yapweijun1996.github.io`), so test it on the deployed site; local tests use `src/lib/fakeStream.ts`.
