@@ -45,13 +45,17 @@ export function customEndpoint(s: Settings): { baseUrl: string; model: string } 
   return { baseUrl: raw.replace(/\/+$/, ''), model };
 }
 
-/** App batching budgets; Infinity means no app-level BYOK request cap. */
+/**
+ * App batching budgets; Infinity means no app-level BYOK request cap. `singlePassPages`: files up to this many pages are read as ONE document without
+ * segmentation. Hosted providers use 1: a short file can hold several documents (a PO, a delivery order and an invoice scanned together), and reading
+ * it as one document gave 0 of 6 such files right in the in-app evaluation (2026-12-12). Demo and custom endpoints keep 2 (small context, shared quota).
+ */
 const IMAGE_LIMITS = {
   demo: { requestImages: 4, window: 4, extractPages: 2, toolImages: 2, singlePassPages: 2 },
-  openai: { requestImages: Infinity, window: 10, extractPages: 10, toolImages: 12, singlePassPages: 10 },
-  anthropic: { requestImages: Infinity, window: 10, extractPages: 10, toolImages: 12, singlePassPages: 10 },
-  openrouter: { requestImages: Infinity, window: 10, extractPages: 10, toolImages: 12, singlePassPages: 10 },
-  gemini: { requestImages: Infinity, window: 10, extractPages: 10, toolImages: 12, singlePassPages: 10 },
+  openai: { requestImages: Infinity, window: 10, extractPages: 10, toolImages: 12, singlePassPages: 1 },
+  anthropic: { requestImages: Infinity, window: 10, extractPages: 10, toolImages: 12, singlePassPages: 1 },
+  openrouter: { requestImages: Infinity, window: 10, extractPages: 10, toolImages: 12, singlePassPages: 1 },
+  gemini: { requestImages: Infinity, window: 10, extractPages: 10, toolImages: 12, singlePassPages: 1 },
   // A self-hosted vision model usually has a small context (Qwen 3.8 27B: 32K): few images per request.
   custom: { requestImages: 4, window: 4, extractPages: 2, toolImages: 2, singlePassPages: 2 },
 } as const;

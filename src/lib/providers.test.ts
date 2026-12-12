@@ -49,7 +49,7 @@ it.each(['demo', 'openai', 'anthropic', 'openrouter', 'gemini', 'custom'] as con
   const limits = imageLimits(provider);
   expect(limits).toEqual(provider === 'demo' || provider === 'custom'
     ? { requestImages: 4, window: 4, extractPages: 2, toolImages: 2, singlePassPages: 2 }
-    : { requestImages: Infinity, window: 10, extractPages: 10, toolImages: 12, singlePassPages: 10 });
+    : { requestImages: Infinity, window: 10, extractPages: 10, toolImages: 12, singlePassPages: 1 });
   expect(limits.extractPages + limits.toolImages).toBeLessThanOrEqual(limits.requestImages);
 });
 
