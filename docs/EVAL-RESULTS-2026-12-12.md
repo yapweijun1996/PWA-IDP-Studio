@@ -4,6 +4,11 @@ Models: gpt-6-luna (OpenAI Responses API), claude-haiku-5-5 (Anthropic Messages 
 Method and metrics: [EVAL.md](EVAL.md). Data: [SYNTH.md](SYNTH.md). One attempt per request, so every number carries run-to-run noise (a repeat of the
 same hard-set segmentation moved gpt-6-luna from 1 merge to 0). Synthetic documents are cleaner than real ones: treat this as a ranking, not as production accuracy.
 
+## Qwen server limits (from the endpoint's owner, 2026-12-12)
+Thinking mode off (consistent with 0 reasoning tokens in every Qwen request), context 20480 tokens, **maximum output 4000 tokens** (the eval asks for 16000; the server cuts at
+4000), one request at a time, 20 requests per minute per IP, request body up to 8 MB, temporary tunnel valid until 2026-12-13 09:28 Malaysia time. gpt-6-luna ran at its
+default medium reasoning effort (47k reasoning tokens in section 1); claude-haiku-5-5 had no extended thinking. The three models therefore did not run under identical thinking conditions.
+
 ## 1. Extraction, one document at a time (48 cases, 84 documents)
 | | gpt-6-luna | claude-haiku-5-5 | Qwen 3.8 27B |
 |---|---|---|---|
@@ -16,8 +21,8 @@ same hard-set segmentation moved gpt-6-luna from 1 merge to 0). Synthetic docume
 | tokens in / out | 337k / 201k | 389k / 295k | 285k / 136k |
 | cost | $0.134 | $0.187 | no token price |
 | cost per 1000 correct fields | $0.284 | $0.394 | n/a |
-Notes: the 3 invalid replies of each hosted model (5 for Qwen on statements, 3 on long invoices) are 60-150 row statements cut at 16000 output tokens;
-single-call extraction cannot hold them, the app windows them, so long tables are not measured here. Most row misses on every model are one deliberate trap
+Notes: the 3 invalid replies of each hosted model are 60-150 row statements cut at 16000 output tokens; Qwen's 8 (5 statements, 3 long invoices) were cut by the server's
+4000-token output cap, so they say nothing about the model. Single-call extraction cannot hold long tables, the app windows them, so long tables are not measured here. Most row misses on every model are one deliberate trap
 item ("1O5" with a letter O read as "105"). Qwen mistook the buyer for the supplier 3 times.
 
 ## 2. Segmentation (12 files, 212 documents, windows of 10 pages like the app)
