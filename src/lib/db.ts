@@ -2,6 +2,7 @@ import type { DocumentRecord } from './types';
 import type { Batch } from '../contract/types';
 import type { SegmentPlan, SegmentResult } from './windowed';
 import type { AgentStep } from './agent/contract';
+import type { EvalRun } from './eval/run';
 
 export interface RunTrace {
   id: string; batchId: string; filename: string; provider: string; model: string; mode: string;
@@ -19,15 +20,17 @@ const FILES = 'files';
 const BATCHES = 'batches';
 const WINDOWED = 'windowed';
 
-function open(): Promise<IDBDatabase> {
+/** The one place the schema lives; the UI's multi-store transactions (src/ui/storage.ts) open the database through it too. */
+export function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 4);
+    const req = indexedDB.open(DB_NAME, 5);
     req.onupgradeneeded = () => {
       if (!req.result.objectStoreNames.contains(DOCS)) req.result.createObjectStore(DOCS, { keyPath: 'id' });
       if (!req.result.objectStoreNames.contains(FILES)) req.result.createObjectStore(FILES);
       if (!req.result.objectStoreNames.contains(BATCHES)) req.result.createObjectStore(BATCHES, { keyPath: 'batch.batch.batch_id' });
       if (!req.result.objectStoreNames.contains(WINDOWED)) req.result.createObjectStore(WINDOWED);
       if (!req.result.objectStoreNames.contains('runs')) req.result.createObjectStore('runs', { keyPath: 'id' });
+      if (!req.result.objectStoreNames.contains('evalRuns')) req.result.createObjectStore('evalRuns', { keyPath: 'id' });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -132,4 +135,19 @@ export async function putRun(run: RunTrace): Promise<void> {
     };
     return request;
   });
+}
+
+/** Evaluation runs hold scores and token counts only: no page images and no extracted document text. */
+export async function putEvalRun(run: EvalRun): Promise<void> {
+  await tx(['evalRuns'], 'readwrite', t => t.objectStore('evalRuns').put(run));
+}
+export async function listEvalRuns(): Promise<EvalRun[]> {
+  const rows = await tx<EvalRun[]>(['evalRuns'], 'readonly', t => t.objectStore('evalRuns').getAll());
+  return rows.sort((a, b) => b.started_at - a.started_at);
+}
+export async function getEvalRun(id: string): Promise<EvalRun | undefined> {
+  return tx<EvalRun | undefined>(['evalRuns'], 'readonly', t => t.objectStore('evalRuns').get(id));
+}
+export async function deleteEvalRun(id: string): Promise<void> {
+  await tx(['evalRuns'], 'readwrite', t => t.objectStore('evalRuns').delete(id));
 }

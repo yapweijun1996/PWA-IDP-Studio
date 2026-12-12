@@ -36,3 +36,16 @@ it('removes sidecars through UI deletion and storage clearing', async () => {
   expect(await getBatch(batch.batch.batch_id)).toBeUndefined();
   expect(await getWindowedState(batch.batch.batch_id)).toBeUndefined();
 });
+
+it('stores, lists newest first, reads and deletes evaluation runs, and clearing local data removes them', async () => {
+  const { putEvalRun, listEvalRuns, getEvalRun, deleteEvalRun } = await import('./db');
+  const run = (id: string, started_at: number) => ({ id, testset: { id: 'idp-synth', version: 1, set_hash: 'h' }, scorer_version: '1', app_version: 'dev', model: { provider: 'custom', model: 'q' }, planned: [], results: [], status: 'complete' as const, started_at, updated_at: started_at });
+  await putEvalRun(run('old', 1)); await putEvalRun(run('new', 2));
+  expect((await listEvalRuns()).map(r => r.id)).toEqual(['new', 'old']);
+  await putEvalRun({ ...run('old', 1), status: 'paused' });
+  expect((await getEvalRun('old'))?.status).toBe('paused');
+  await deleteEvalRun('old');
+  expect(await getEvalRun('old')).toBeUndefined();
+  await clearLocalData();
+  expect(await listEvalRuns()).toEqual([]);
+});
