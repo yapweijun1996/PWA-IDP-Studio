@@ -6,7 +6,7 @@
 import { mkdir, writeFile, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { launchBrowser } from '../e2e/cdp.mjs';
-import { makeRng, decimal } from './data.mjs';
+import { makeRng, decimal, COMPANIES, BUYERS } from './data.mjs';
 import { buildDoc, TYPES } from './doc.mjs';
 import { renderDoc, noisePage, CSS, PAGE } from './html.mjs';
 
@@ -41,11 +41,33 @@ function planComplex(i, rng) {
       return { tags: ['complex', 'bundle', 'noise_pages'], quality: rng.pick(['clean', 'scan']), docs: types.map(type => doc(type, { rows: type === 'statement' ? rng.int(10, 40) : rng.int(2, 24), complex: rng.chance(0.5) }, style())), noise: [{ before: 0, kind: 'cover' }, { before: rng.int(1, n - 1), kind: 'blank' }, { before: n, kind: 'terms' }] }; }
   }
 }
+const BUNDLES = ['large_mixed', 'same_type', 'same_header', 'scan_bundle'];
+const SMALL = ['purchase_invoice', 'sales_invoice', 'purchase_order', 'sales_order', 'credit_note', 'quotation', 'delivery_order', 'packing_list'];
+function planBundles(i, rng) {
+  const kind = BUNDLES[i % BUNDLES.length]; const style = () => rng.pick(['a', 'b', 'c']);
+  const size = n => [n >= 20 ? 'bundle_20plus' : 'bundle_under_20'];
+  if (kind === 'same_header') {
+    // One supplier, one layout, sequential numbers and dates: only the number and date tell the documents apart.
+    const type = rng.pick(['purchase_invoice', 'delivery_order', 'sales_invoice']); const n = rng.int(8, 20); const name = rng.pick(COMPANIES.en); const other = rng.pick(BUYERS);
+    const st = style(); const base = rng.int(1000, 90000); const year = rng.pick([2025, 2026]); const prefix = TYPES[type].prefix; const fixed = { dateStyle: rng.pick(['dmy', 'dmon', 'iso']), moneyStyle: rng.pick(['us', 'plain']), currencyMode: rng.pick(['code', 'symbol']), currency: 'SGD', locale: 'en', name, other };
+    return { tags: ['bundle', 'same_header', 'same_type_boundaries', ...size(n)], quality: 'clean', docs: Array.from({ length: n }, (_, k) => doc(type, { ...fixed, rows: rng.int(2, 26), number: `${prefix}-${year}-${String(base + k).padStart(6, '0')}`, dateIso: `${year}-${String(1 + Math.floor(k / 2) % 12).padStart(2, '0')}-${String(1 + (k * 3) % 28).padStart(2, '0')}` }, st)) };
+  }
+  if (kind === 'same_type') {
+    const type = rng.pick(['purchase_invoice', 'delivery_order', 'sales_invoice', 'purchase_order']); const n = rng.int(12, 26);
+    return { tags: ['bundle', 'same_type_boundaries', ...size(n)], quality: 'clean', docs: Array.from({ length: n }, () => doc(type, { rows: rng.int(2, 24), complex: rng.chance(0.3) }, style())), noise: [{ before: 0, kind: 'cover' }] };
+  }
+  if (kind === 'scan_bundle') {
+    const n = rng.int(8, 14);
+    return { tags: ['bundle', 'scan', ...size(n)], quality: 'scan', docs: Array.from({ length: n }, () => doc(rng.pick(SMALL), { rows: rng.int(2, 14), complex: rng.chance(0.4) }, style())), noise: [{ before: 0, kind: 'cover' }, { before: n, kind: 'terms' }] };
+  }
+  const n = rng.int(10, 40); const noise = [{ before: 0, kind: 'cover' }, { before: n, kind: 'terms' }, ...Array.from({ length: rng.int(1, 4) }, () => ({ before: rng.int(1, n - 1), kind: 'blank' }))];
+  return { tags: ['bundle', 'mixed_types', ...size(n)], quality: 'clean', docs: Array.from({ length: n }, () => { const type = rng.pick([...SMALL, 'bill_of_lading', 'statement']); return doc(type, { rows: type === 'statement' ? rng.int(8, 30) : rng.int(2, 14), complex: rng.chance(0.3) }, style()); }), noise };
+}
 export function plan(preset, count, seed) {
   const mix = preset === 'mix'; const shares = mix ? { baseline: 0.25, degraded: 0.25, complex: 0.5 } : { [preset]: 1 };
   const cases = [];
   for (const [name, share] of Object.entries(shares)) {
-    const n = Math.max(1, Math.round(count * share)); const planner = { baseline: planBaseline, degraded: planDegraded, complex: planComplex }[name];
+    const n = Math.max(1, Math.round(count * share)); const planner = { baseline: planBaseline, degraded: planDegraded, complex: planComplex, bundles: planBundles }[name];
     if (!planner) throw new Error(`Unknown preset ${name}`);
     for (let i = 0; i < n; i++) { const index = cases.length; const rng = makeRng(seed * 100003 + index * 7919); cases.push({ id: `${name}-${String(i + 1).padStart(3, '0')}`, seed: seed * 100003 + index * 7919, ...planner(i, rng) }); }
   }
@@ -84,7 +106,7 @@ const MEASURE = `(() => { const pages = [...document.querySelectorAll('.page')];
     pg.querySelectorAll('[data-f],[data-c]').forEach(el => { const r = el.getBoundingClientRect(); const td = el.closest('td');
       if (td && el.dataset.c !== 'description' && td.scrollWidth > td.clientWidth + 1) problems.push('page ' + (pi + 1) + ': cell text clipped (' + el.dataset.c + ')');
       items.push({ doc: Number(pg.dataset.doc), page: pi + 1, f: el.dataset.f ?? null, r: el.dataset.r != null ? Number(el.dataset.r) : null, c: el.dataset.c ?? null, box: [(r.top - pr.top) / pr.height, (r.left - pr.left) / pr.width, (r.bottom - pr.top) / pr.height, (r.right - pr.left) / pr.width] }); }); });
-  return { items, problems, pages: pages.map(p => ({ doc: Number(p.dataset.doc), top: p.getBoundingClientRect().top + scrollY })) }; })()`;
+  return { items, problems, pages: pages.map(p => ({ doc: Number(p.dataset.doc), top: p.getBoundingClientRect().top + scrollY, text: p.querySelector('.sheet').innerText.replace(/\\s+/g, ' ').trim() })) }; })()`;
 const wire = box => box.map(v => Math.max(0, Math.min(1000, Math.round(v * 1000))));
 function expectedFor(c, built, M, file) {
   const documents = built.docs.map((d, idx) => {
@@ -135,13 +157,16 @@ async function run() {
         if (M.problems.length) throw new Error(M.problems.slice(0, 3).join('; '));
         const shot = (i, format, clip = {}) => b.send('Page.captureScreenshot', { format, quality: 82, captureBeyondViewport: true, clip: { x: 0, y: M.pages[i].top, width: PAGE.width, height: PAGE.height, scale: SCALE, ...clip } }).then(r => Buffer.from(r.data, 'base64'));
         // The page images are what a model is shown (the app rasterizes PDFs the same way); they sit beside the source file.
-        const pageImages = []; for (let i = 0; i < M.pages.length; i++) pageImages.push(await shot(i, 'jpeg'));
+        const pageImages = []; const thumbs = []; for (let i = 0; i < M.pages.length; i++) { pageImages.push(await shot(i, 'jpeg')); thumbs.push(await shot(i, 'jpeg', { scale: 640 / PAGE.height })); }
         let file; let bytes;
         if (c.quality === 'clean') { file = 'source.pdf'; bytes = Buffer.from((await b.send('Page.printToPDF', { printBackground: true, preferCSSPageSize: true })).data, 'base64'); }
         else if (c.quality === 'photo') { if (M.pages.length > 1) throw new Error('photo cases must be single page'); file = 'source.png'; bytes = await shot(0, 'png'); }
         else { file = 'source.pdf'; bytes = imagePdf(pageImages, Math.round(PAGE.width * SCALE), Math.round(PAGE.height * SCALE)); }
         const expected = expectedFor(c, built, M, file); const dir = join(out, c.id); await rm(dir, { recursive: true, force: true }); await mkdir(dir, { recursive: true });
-        await writeFile(join(dir, file), bytes); await mkdir(join(dir, 'pages'), { recursive: true }); for (const [i, img] of pageImages.entries()) await writeFile(join(dir, 'pages', `${String(i + 1).padStart(3, '0')}.jpg`), img); await writeFile(join(dir, 'expected.json'), `${JSON.stringify(expected, null, 2)}\n`);
+        await writeFile(join(dir, file), bytes); await mkdir(join(dir, 'pages'), { recursive: true }); await mkdir(join(dir, 'thumbs'), { recursive: true });
+        for (const [i, img] of pageImages.entries()) { const n = String(i + 1).padStart(3, '0'); await writeFile(join(dir, 'pages', `${n}.jpg`), img); await writeFile(join(dir, 'thumbs', `${n}.jpg`), thumbs[i]);
+          // Only a vector (clean) PDF has a text layer; scans and photos are image-only, like real ones.
+          if (c.quality === 'clean') await writeFile(join(dir, 'pages', `${n}.txt`), M.pages[i].text); } await writeFile(join(dir, 'expected.json'), `${JSON.stringify(expected, null, 2)}\n`);
         if (args.debug) { await b.eval(`document.querySelectorAll('[data-f],[data-c]').forEach(e => e.style.outline = '1.5px solid #e11')`);
           await writeFile(join(dir, 'debug.png'), Buffer.from((await b.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: M.pages[0].top, width: PAGE.width, height: PAGE.height, scale: 1 } })).data, 'base64')); }
         manifest.push({ id: c.id, file: `${c.id}/${file}`, expected: `${c.id}/expected.json`, quality: c.quality, pages: M.pages.length, documents: expected.documents.map(d => d.document_type), tags: expected.tags });

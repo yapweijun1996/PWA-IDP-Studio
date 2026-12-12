@@ -18,3 +18,12 @@ export function systemPrompt() {
 }
 /** Same wording the app uses when it sends a document's pages (extract.ts). Page numbers are absolute within the file. */
 export const userText = pages => `Extract this document (${pages.length} pages). Images in order: ${pages.map(p => `Page ${p}`).join(', ')}. Use absolute page numbers.`;
+
+export function segmentPrompt() {
+  const DOCUMENT_TYPES = list('src/lib/types.ts', 'DOCUMENT_TYPES');
+  const body = read('src/lib/agent/segment.ts').match(/SEGMENT_PROMPT = `(.*?)`;/s)?.[1];
+  if (!body) throw new Error('Cannot find SEGMENT_PROMPT in src/lib/agent/segment.ts');
+  const text = Function('DOCUMENT_TYPES', `return \`${body}\`;`)(DOCUMENT_TYPES);
+  if (!text.startsWith('Segment documents.')) throw new Error('Extracted segmentation prompt looks wrong');
+  return text;
+}

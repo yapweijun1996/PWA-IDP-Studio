@@ -34,3 +34,21 @@ read from `src/lib/extract.ts`. This measures extraction, not page segmentation 
 ## Caveats
 One call per document (no windowing, repair or agent tools), so numbers are a model comparison, not a replica of the app pipeline.
 Synthetic documents are cleaner and more regular than real ones; confirm any decision on a sample of real documents.
+
+## Segmentation (one PDF, many transactions)
+```
+npm run synth -- --preset=bundles --count=12 --seed=21 --out=test/synth-bundles
+npm run eval:segment -- --data=test/synth-bundles --models=openai,anthropic,qwen [--e2e] [--window=10]
+```
+`bundles` makes large files: `mixed_types` (10-40 documents with cover/blank/terms pages), `same_type` (12-26 documents of one type, different
+numbers), `same_header` (one supplier, one layout, sequential numbers and dates: only the number tells documents apart), `scan_bundle` (image-only).
+The runner copies the app's segmentation: windows of 10 pages with 1 page overlap, 640 px thumbnails, the PDF text layer (first 300
+characters, only for vector PDFs) as the page label, the app's `SEGMENT_PROMPT`, the same reply validation with one retry, and the
+same stitching rules (`stitchSegments`). Cover, blank and terms pages are excluded from scoring.
+- **boundary**: recall counts missed boundaries (merges), precision counts extra ones (splits); page 1 and pages right after a noise page are skipped.
+- **doc P / R**: a predicted document is right only when its page range equals a true range. **files fully correct**: every range right.
+- **--e2e**: also extracts each predicted segment, aligns it with the true documents (page overlap >= 0.5), and reports missed, extra and
+  noise-only segments plus end-to-end field accuracy (a missed document counts as all fields wrong).
+Caveat: boundaries are easy on this data (clear titles and numbers, a text layer, "Page n of m" footers). A model that scores 100% here can still
+fail on real scans without footers; a harder mode (no footers, no repeated continuation headers) is not built yet. Page-level segmentation cannot split
+several documents printed on one page; the app does not support that either.
