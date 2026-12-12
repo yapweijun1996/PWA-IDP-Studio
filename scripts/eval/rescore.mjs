@@ -4,7 +4,7 @@ import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { configuredModels } from './models.mjs';
-import { scoreDoc, parseOutput } from './score.mjs';
+import { scoreDoc, parseOutput } from '../../src/lib/eval/score.ts';
 import { report } from './report.mjs';
 const args = Object.fromEntries(process.argv.slice(2).map(a => { const [k, v] = a.replace(/^--/, '').split('='); return [k, v ?? true]; }));
 const out = resolve(args.out); const data = resolve(args.data ?? 'test/synth'); const file = join(out, 'results.jsonl');

@@ -18,7 +18,7 @@ Status: proposal, 2026-12-12. Nothing in this document is built yet. It turns th
 ## What exists today (repository evidence)
 - Providers in the app: demo, openai, anthropic (added today), openrouter, gemini ([src/lib/providers.ts](../src/lib/providers.ts)). There is **no** provider with a custom base URL, so Qwen cannot be used from the app yet.
 - Extraction pipeline: `runExtraction` / `runWindowedExtraction` (tools, validation, windowing, segmentation). It does not report token usage.
-- Scoring lives in `scripts/eval/score.mjs` (Node only), the test-set generator in `scripts/synth/` (needs headless Chrome), the test set itself in `test/synth*` (git-ignored, about 43 MB of PDFs plus 1.7 MB of answers).
+- Scoring lives in `src/lib/eval/score.ts` (shared by the app and the command line since step 1), the test-set generator in `scripts/synth/` (needs headless Chrome), the test set itself in `test/synth*` (git-ignored, about 43 MB of PDFs plus 1.7 MB of answers).
 - IndexedDB (`src/lib/db.ts`) has stores for docs, files, batches, windowed, runs. No evaluation store. No Excel, CSV or HTML export; JSON only.
 - `public` assets are not precached for `.pdf` (service worker globs list js, css, html, svg, png, webmanifest, mjs, pfb, ttf), so a bundled test set would not bloat the install.
 

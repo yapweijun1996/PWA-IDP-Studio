@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { configuredModels, call } from './models.mjs';
 import { systemPrompt, userText } from './prompt.mjs';
-import { scoreDoc, parseOutput } from './score.mjs';
+import { scoreDoc, parseOutput } from '../../src/lib/eval/score.ts';
 import { report } from './report.mjs';
 const args = Object.fromEntries(process.argv.slice(2).map(a => { const [k, v] = a.replace(/^--/, '').split('='); return [k, v ?? true]; }));
 const data = resolve(args.data ?? 'test/synth'); const chunk = Number(args.chunk ?? 1); const minPages = Number(args['min-pages'] ?? 3);

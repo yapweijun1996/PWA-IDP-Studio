@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { call } from './models.mjs';
 import { segmentPrompt, systemPrompt, userText } from './prompt.mjs';
-import { scoreDoc, parseOutput } from './score.mjs';
+import { scoreDoc, parseOutput } from '../../src/lib/eval/score.ts';
 
 const TYPES = ['purchase_invoice', 'sales_order', 'purchase_order', 'bank_receipt', 'credit_note', 'payment_document', 'delivery_order', 'packing_list', 'bill_of_lading', 'quotation', 'sales_invoice', 'statement', 'unknown'];
 const pad = n => String(n).padStart(3, '0');
