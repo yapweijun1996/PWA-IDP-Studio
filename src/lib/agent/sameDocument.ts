@@ -12,7 +12,7 @@ export function normalizeDocumentNumber(value: unknown): string | undefined {
 }
 
 /** The header key that holds a document's *own* number, by type. Other numbers on it (the purchase order a delivery order refers to) say nothing about which document it is. */
-const OWN_NUMBER_KEY: Partial<Record<string, string>> = { purchase_order: 'po_no', purchase_invoice: 'invoice_no', sales_invoice: 'invoice_no', sales_order: 'order_no', delivery_order: 'do_no', bank_receipt: 'receipt_no', credit_note: 'credit_note_no', payment_document: 'payment_no' };
+const OWN_NUMBER_KEY: Partial<Record<string, string>> = { purchase_order: 'po_no', purchase_invoice: 'invoice_no', sales_invoice: 'invoice_no', sales_order: 'order_no', delivery_order: 'do_no', bank_receipt: 'receipt_no', credit_note: 'credit_note_no', payment_document: 'payment_no', packing_list: 'packing_list_no', bill_of_lading: 'bl_no', quotation: 'quotation_no' };
 
 /**
  * The number printed on a document. A template result names it `document_no`; otherwise it is the document's own number for its

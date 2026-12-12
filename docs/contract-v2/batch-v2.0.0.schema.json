@@ -347,6 +347,9 @@
             "credit_note",
             "bank_receipt",
             "payment_document",
+            "packing_list",
+            "bill_of_lading",
+            "quotation",
             "statement",
             "unknown"
           ]
@@ -460,6 +463,9 @@
             "credit_note",
             "bank_receipt",
             "payment_document",
+            "packing_list",
+            "bill_of_lading",
+            "quotation",
             "statement",
             "statement_entry",
             "unknown"

@@ -50,6 +50,9 @@ describe('business type requirements', () => {
     { type: 'delivery_order', fields: { customer_name: 'Customer', do_no: 'DO-1', delivery_date: '2026-10-26' } },
     { type: 'bank_receipt', fields: { payer_name: 'Payer', receipt_no: 'R-1', receipt_date: '2026-10-26', currency: 'SGD', amount: 10 } },
     { type: 'sales_invoice', fields: { customer_name: 'Customer', invoice_no: 'INV-1', invoice_date: '2026-10-26', currency: 'SGD', total_amount: '10' } },
+    { type: 'packing_list', fields: { shipper_name: 'Shipper', packing_list_no: 'PL-1', packing_date: '2026-10-26' } },
+    { type: 'bill_of_lading', fields: { shipper_name: 'Shipper', bl_no: 'BL-1', bl_date: '2026-10-26' } },
+    { type: 'quotation', fields: { supplier_name: 'Supplier', quotation_no: 'Q-1', quotation_date: '2026-10-26', currency: 'SGD', total_amount: '10' } },
   ] as const;
   for (const { type, fields } of examples) {
     it(`accepts a complete ${type} and requires every mandatory field`, () => {
