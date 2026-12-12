@@ -1,10 +1,11 @@
 // What an evaluation run records and how its totals are computed. Pure: no DOM, no storage, no network.
 import type { DocScore } from './score';
-import type { AlignResult } from './align';
+import type { AlignResult, PredictedDoc } from './align';
 
 export interface Price { input: number; output: number }
 export interface EvalUsage { input: number; output: number; requests: number }
-export interface EvalDocResult { truth_index: number; document_type: string; required_fields: number; matched: boolean; score: DocScore | null }
+/** What the model returned for a document that was not scored perfectly (or not found); kept so the cause of a miss can be read afterwards. Perfect documents carry none, to keep a run small. */
+export interface EvalDocResult { truth_index: number; document_type: string; required_fields: number; matched: boolean; score: DocScore | null; got?: PredictedDoc | null }
 export interface EvalCaseResult {
   suite: string;
   case_id: string;
@@ -16,6 +17,8 @@ export interface EvalCaseResult {
   error?: string;
   truth_docs: number; matched: number; missed: number; extra: number; noise_only: number; failed: number;
   docs: EvalDocResult[];
+  /** predicted documents that matched no true document */
+  extras?: PredictedDoc[];
 }
 export type EvalRunStatus = 'running' | 'paused' | 'complete' | 'cancelled';
 export interface EvalRun {
@@ -37,10 +40,15 @@ export interface EvalRun {
 
 export const emptyUsage = (): EvalUsage => ({ input: 0, output: 0, requests: 0 });
 
-export function caseResult(base: Pick<EvalCaseResult, 'suite' | 'case_id' | 'tags' | 'quality' | 'ms' | 'usage'>, types: string[], align: AlignResult): EvalCaseResult {
+const perfect = (s: DocScore | null) => !!s && s.doc_exact && s.fields.ok === s.fields.total && s.rows.exact === s.rows.expected;
+export function caseResult(base: Pick<EvalCaseResult, 'suite' | 'case_id' | 'tags' | 'quality' | 'ms' | 'usage'>, types: string[], align: AlignResult, predicted: PredictedDoc[] = []): EvalCaseResult {
+  const used = new Set(align.docs.map(d => d.predicted_index));
+  const extras = predicted.filter((_, i) => !used.has(i));
   return {
     ...base, status: 'done', truth_docs: align.truth_docs, matched: align.matched, missed: align.missed, extra: align.extra, noise_only: align.noise_only, failed: align.failed,
-    docs: align.docs.map(d => ({ truth_index: d.truth_index, document_type: types[d.truth_index], required_fields: d.required_fields, matched: d.predicted_index !== null, score: d.score })),
+    docs: align.docs.map(d => ({ truth_index: d.truth_index, document_type: types[d.truth_index], required_fields: d.required_fields, matched: d.predicted_index !== null, score: d.score,
+      ...(perfect(d.score) || !predicted.length ? {} : { got: d.predicted_index === null ? null : predicted[d.predicted_index] }) })),
+    ...(extras.length ? { extras } : {}),
   };
 }
 /** A case that could not be run at all (the request failed, the file could not be read). Its documents count as missed, every field wrong. */

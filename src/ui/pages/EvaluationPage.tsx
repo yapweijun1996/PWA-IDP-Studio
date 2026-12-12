@@ -162,7 +162,7 @@ export function EvaluationPage({ settings, docs }: { settings: Settings; docs: B
     </Card>
     {leaderboards(runs).filter(b => b.entries.length > 1).map(b => <Leaderboard key={b.key} board={b} sets={mine} />)}
     {shown && totals ? <Card><h2>{label(shown)} · {setName(shown, mine)}</h2>
-      <div className="ds-row"><Button onClick={() => download(`${fileBase(shown)}.xlsx`, toXlsx(shown), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}>Export Excel</Button><Button onClick={() => download(`${fileBase(shown)}.html`, toHtml(shown), 'text/html')}>Export HTML</Button><Button onClick={() => download(`${fileBase(shown)}.csv`, toCsv(shown), 'text/csv')}>Export CSV</Button></div>
+      <div className="ds-row"><Button onClick={() => download(`${fileBase(shown)}.xlsx`, toXlsx(shown), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}>Export Excel</Button><Button onClick={() => download(`${fileBase(shown)}.html`, toHtml(shown), 'text/html')}>Export HTML</Button><Button onClick={() => download(`${fileBase(shown)}.csv`, toCsv(shown), 'text/csv')}>Export CSV</Button><Button onClick={() => download(`${fileBase(shown)}.json`, JSON.stringify(shown, null, 1), 'application/json')}>Export run (JSON, with model output for misses)</Button></div>
       {shown.status === 'running' && !busy && <Notice tone="warning">This run was interrupted. Resume it to finish the remaining cases.</Notice>}
       <div className="ds-grid ds-stat-grid">
         <StatCard icon="check" label="Field accuracy" value={pct(totals.field_accuracy)} caption={`${totals.fields_ok}/${totals.fields_total} required fields`} />

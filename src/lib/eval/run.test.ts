@@ -14,6 +14,18 @@ const align = (docs: { s: DocScore | null; req: number }[], over: Partial<AlignR
   truth_docs: docs.length, matched: docs.filter(d => d.s).length, missed: docs.filter(d => !d.s).length, extra: 0, noise_only: 0, failed: 0, ...over,
 });
 
+describe('model output for misses', () => {
+  const out = (n: string) => ({ pages: [1], output: { document_type: 'x', fields: [], line_items: [], tag: n } as never });
+  it('keeps what the model returned only for documents that were not perfect, and for extra documents', () => {
+    const predicted = [out('perfect'), out('wrong'), out('extra')];
+    const r = caseResult(base('c1'), ['a', 'b', 'c'], align([{ s: score(7, 7, 2, 2), req: 7 }, { s: score(5, 7, 2, 2), req: 7 }, { s: null, req: 5 }], { extra: 1 }), predicted);
+    expect(r.docs[0].got).toBeUndefined();
+    expect(r.docs[1].got).toBe(predicted[1]);
+    expect(r.docs[2].got).toBeNull();
+    expect(r.extras).toEqual([predicted[2]]); // the predicted document no truth document matched
+  });
+});
+
 describe('summarize', () => {
   it('adds fields, rows, boxes, tokens and time across cases', () => {
     const a = caseResult(base('c1'), ['purchase_invoice'], align([{ s: score(7, 7, 4, 4), req: 7 }]));

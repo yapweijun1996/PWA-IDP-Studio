@@ -33,7 +33,7 @@ export async function executeRun(run: EvalRun, set: TestSetManifest, deps: Runne
       try {
         const predicted = await deps.read(file, usage, signal);
         signal.throwIfAborted();
-        result = caseResult({ ...base, ms: now() - started, usage }, truth.map(d => d.document_type), alignDocuments(truth, predicted, expected.noise_pages));
+        result = caseResult({ ...base, ms: now() - started, usage }, truth.map(d => d.document_type), alignDocuments(truth, predicted, expected.noise_pages), predicted);
       } catch (e) {
         if (signal.aborted) break; // paused: the case in flight is not recorded and runs again on resume
         result = failedCase({ ...base, ms: now() - started, usage }, truth.map(d => d.document_type), truth.map(requiredFieldCount), e instanceof Error ? e.message : String(e));
