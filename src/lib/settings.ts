@@ -7,6 +7,16 @@ export interface Settings {
   /** Endpoint base URL for providers the user hosts themselves (only `custom`), e.g. https://host/v1. */
   baseUrls?: Partial<Record<ProviderId, string>>;
   maxPages: number;
+  /** How a date printed as numbers with / . or - (like 07/02/2026) is read. `auto` leaves it to the model, which has no way to tell 7 Feb from 2 Jul. */
+  dateFormat?: DateFormat;
+}
+export type DateFormat = 'auto' | 'dmy' | 'mdy';
+export const DATE_FORMATS: { value: DateFormat; label: string }[] = [{ value: 'auto', label: 'Automatic' }, { value: 'dmy', label: 'Day first (DD/MM/YYYY)' }, { value: 'mdy', label: 'Month first (MM/DD/YYYY)' }];
+/** The sentence added to the extraction instructions; empty for `auto`. Dates with a month name or a leading year are never ambiguous and are not affected. */
+export function dateHint(s: Pick<Settings, 'dateFormat'>): string {
+  if (s.dateFormat === 'dmy') return '\nDate format of these documents: a date printed only in numbers with / . or - such as 07/02/2026 is DAY first (7 February 2026). Always return YYYY-MM-DD.';
+  if (s.dateFormat === 'mdy') return '\nDate format of these documents: a date printed only in numbers with / . or - such as 07/02/2026 is MONTH first (July 2, 2026). Always return YYYY-MM-DD.';
+  return '';
 }
 
 export const DEFAULT_MODELS: Record<ProviderId, string> = {

@@ -16,13 +16,13 @@ import { loadPrivateCase, privateManifest, type PrivateSet } from '../../lib/eva
 import { MyDocuments } from './MyDocuments';
 import { compareRuns } from '../../lib/eval/compare';
 import { costUsd, priceFor } from '../../lib/eval/pricing';
-import { best, boardTitle, leaderboards, leaderboardTable, type Board, type Entry, type Measure } from '../../lib/eval/leaderboard';
+import { best, boardTitle, runLabel, leaderboards, leaderboardTable, type Board, type Entry, type Measure } from '../../lib/eval/leaderboard';
 import { tableToCsv, tablesToHtml } from '../../lib/eval/report';
 import { tablesToXlsx } from '../../lib/eval/xlsx';
 import { APP_VERSION } from '../version';
 
 const pct = (n: number) => `${(n * 100).toFixed(1)}%`;
-const label = (r: EvalRun) => `${r.model.provider} · ${r.model.model}`;
+const label = runLabel;
 const setName = (r: EvalRun, mine: PrivateSet[]) => mine.find(s => s.id === r.testset.id)?.name ?? `${r.testset.id} v${r.testset.version}`;
 /** Offers the text or bytes as a download; the object URL is released right after the click. */
 function download(name: string, data: BlobPart, type: string) {
@@ -87,7 +87,8 @@ export function EvaluationPage({ settings, docs }: { settings: Settings; docs: B
 
   // The run uses the provider and model picked here; keys and the custom endpoint address come from Settings.
   const live: Settings = { ...settings, provider, models: { ...settings.models, [provider]: modelName.trim() } };
-  const model = { provider, model: modelName.trim(), endpoint: provider === 'custom' ? settings.baseUrls?.custom?.trim() : undefined };
+  const dateFormat = settings.dateFormat && settings.dateFormat !== 'auto' ? settings.dateFormat : undefined;
+  const model = { provider, model: modelName.trim(), endpoint: provider === 'custom' ? settings.baseUrls?.custom?.trim() : undefined, ...(dateFormat ? { date_format: dateFormat } : {}) };
   const missing = provider !== 'demo' && provider !== 'custom' && !settings.keys[provider]?.trim() ? `No ${provider} key is saved. Add it in Settings.` : provider === 'custom' && !settings.baseUrls?.custom?.trim() ? 'Enter the endpoint address in Settings.' : '';
   const pickProvider = (p: ProviderId) => { setProvider(p); setModelName(modelFor(settings, p) || DEFAULT_MODELS[p]); };
   const picked = manifest ? allCases(manifest, suites) : [];
@@ -121,7 +122,7 @@ export function EvaluationPage({ settings, docs }: { settings: Settings; docs: B
     try {
       const set = own ? await privateManifest(own) : await loadManifest(entry);
       if (set.set_hash !== run.testset.set_hash) throw new Error('This run was made with a different copy of the test set and cannot be resumed.');
-      void drive(run, set, { ...settings, provider: run.model.provider as ProviderId, models: { ...settings.models, [run.model.provider]: run.model.model } });
+      void drive(run, set, { ...settings, provider: run.model.provider as ProviderId, models: { ...settings.models, [run.model.provider]: run.model.model }, dateFormat: (run.model.date_format as Settings['dateFormat']) ?? 'auto' });
     } catch (e) { setError(String((e as Error).message ?? e)); }
   }
   const shown = runs.find(r => r.id === selected);

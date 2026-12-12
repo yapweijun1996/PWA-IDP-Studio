@@ -27,7 +27,7 @@ export interface EvalRun {
   scorer_version: string;
   app_version: string;
   /** which model produced the results; the endpoint is kept for custom providers so two self-hosted servers can be told apart */
-  model: { provider: string; model: string; endpoint?: string };
+  model: { provider: string; model: string; endpoint?: string; /** the date reading rule in force; absent means automatic */ date_format?: string };
   /** every case this run intends to do, in order; resuming continues with the ones that have no result yet */
   planned: { suite: string; case_id: string }[];
   results: EvalCaseResult[];

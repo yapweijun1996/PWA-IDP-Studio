@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { PROVIDERS, diagnoseConnection, providerInfo, recipientFor, type DiagnosticStep } from '../../lib/providers';
-import { clampMaxPages, DEFAULT_MODELS, loadSettings, saveSettings, type Settings } from '../../lib/settings';
+import { clampMaxPages, DATE_FORMATS, DEFAULT_MODELS, loadSettings, saveSettings, type Settings } from '../../lib/settings';
 import type { ProviderId } from '../../lib/types';
 import { Button, Card, Dialog, Field, Input, PageHeader, Segmented, Select, Notice, useTheme, type Theme } from '../../ds';
 import { usePreferences } from '../preferences';
@@ -23,6 +23,7 @@ export function SettingsPage({ settings, onChange, migration, batchCount = 0, on
   return <section className="ds-sheet">
     <PageHeader title="Settings" breadcrumb={<><a href="#/">Home</a> / Settings</>} description="Preferences, credentials and uploads stay in this browser." />
     <Card><h2>General</h2><Field label="Maximum pages per extraction" hint="1–500; default 100. Files of more than one page are checked for several documents and split automatically (with a self-hosted or demo endpoint, files over 2 pages). Pages beyond this limit are not processed and block export."><Input type="number" min={1} max={500} value={s.maxPages} onChange={e => set({ maxPages: clampMaxPages(e.target.value) })} /></Field>
+      <Field label="Date format on your documents" hint="How a date printed only in numbers, like 07/02/2026, is read. Automatic cannot tell 7 February from 2 July; choose the format your suppliers use. Dates with a month name or a leading year are always read correctly."><Select value={s.dateFormat ?? 'auto'} onChange={e => set({ dateFormat: e.target.value as Settings['dateFormat'] })}>{DATE_FORMATS.map(f => <option key={f.value} value={f.value}>{f.label}</option>)}</Select></Field>
       <Field label="Default page size"><Select value={preferences.pageSize} onChange={e => setPreferences({ ...preferences, pageSize: Number(e.target.value) })}>{[10,25,50].map(n => <option key={n} value={n}>{n}</option>)}</Select></Field>
       <Segmented label="Table density" value={preferences.density} onChange={value => setPreferences({ ...preferences, density: value as 'comfortable' | 'compact' })} options={[{ value: 'comfortable', label: 'Comfortable' }, { value: 'compact', label: 'Compact' }]} />
     </Card>

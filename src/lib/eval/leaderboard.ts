@@ -12,7 +12,7 @@ export interface Board { key: string; testset: EvalRun['testset']; scorer_versio
 
 const setKey = (r: EvalRun) => `${r.testset.id}@${r.testset.version}#${r.testset.set_hash}#${r.scorer_version}`;
 const median = (xs: number[]) => { if (!xs.length) return 0; const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
-export const runLabel = (r: EvalRun) => `${r.model.provider} · ${r.model.model}`;
+export const runLabel = (r: EvalRun) => `${r.model.provider} · ${r.model.model}${r.model.date_format ? ` (dates ${r.model.date_format})` : ''}`;
 
 /** One board per test set version (and hash and scorer). A run that did not finish every planned case is listed but marked partial; the best-per-column marks only consider runs with the board's full case count. */
 export function leaderboards(runs: EvalRun[]): Board[] {

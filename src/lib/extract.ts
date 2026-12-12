@@ -3,7 +3,7 @@ import { streamSimple, createAssistantMessageEventStream, type AssistantMessage 
 import { apiKeyFor, buildModel, sanitizePayload } from './providers';
 import type { RenderedPage } from './pdf';
 import type { Settings } from './settings';
-import { modelFor } from './settings';
+import { dateHint, modelFor } from './settings';
 import { friendlyProviderError } from './errors';
 import { checkModelOutput, checkProfileOutput, parseModelJson, type ModelOutput } from './validate';
 import { DOCUMENT_TYPES } from './types';
@@ -127,7 +127,7 @@ Do not add unselected keys. document_type is still required and may be unknown.`
   const wanted = opts.missingHeaders?.length ? ` These header fields are still empty after the earlier pages: ${opts.missingHeaders.join(', ')}. If a value for one of them is printed on these pages (a grand total is usually printed on the last page), return it with its evidence; otherwise leave it out.` : '';
   const continuation = opts.continuation ? `\nEarlier pages of this same document were already processed. Return only rows and fields found on these pages; use null/[] otherwise. Do not repeat earlier header data or rows.${wanted}` : '';
   const agent = new Agent({
-    initialState: { systemPrompt: SYSTEM_PROMPT + TOOL_PROMPT + targeted + continuation, model, tools: createExtractionTools({ source, submit, maxImages: opts.maxToolImages ?? config.toolImages, enabled: config.tools, decoder: opts.decoder }) },
+    initialState: { systemPrompt: SYSTEM_PROMPT + dateHint(settings) + TOOL_PROMPT + targeted + continuation, model, tools: createExtractionTools({ source, submit, maxImages: opts.maxToolImages ?? config.toolImages, enabled: config.tools, decoder: opts.decoder }) },
     toolExecution: 'sequential',
     streamFn: (requestModel, context, options) => {
       if (!stopped && !output) return (opts.streamFn ?? streamSimple)(requestModel, context, options);
