@@ -57,6 +57,15 @@ PaddleOCR-VL 1.6 (4-bit, `OCR:` plus `Table Recognition:` per page) turned each 
 | Input tokens | 465,220 | **284,684** |
 Result: OCR first did not save tokens (table markup made the text longer than the images), lost accuracy and field boxes, and added 21 minutes. Not adopted. Likely causes (not verified per document): split table columns and altered number separators such as `6.548,85` becoming `6,548,85`. This is one OCR model and one prompt, not all OCR approaches.
 
+## Date format setting (Settings, "Date format on your documents")
+Test: gpt-6-luna through the app, hard-001 to hard-006, 110 date fields. Many documents print dates like `07/02/2026`, which can be day-first or month-first.
+| Setting | Date fields correct |
+|---|---|
+| Automatic | 103/110 |
+| Day first | 101/110 |
+| Month first | 92/110 |
+The setting works: under month first the misses on month-first documents went from 6 to 0, and under day first the misses on day-first documents went to 0. But this test set mixes both styles, so one global choice loses on the other style. With real data from one source that prints one style, the matching setting should help; mixed sources are better left on Automatic. Per-supplier formats are not built.
+
 ## Which to use when
 | Situation | Pick | Why |
 |---|---|---|
