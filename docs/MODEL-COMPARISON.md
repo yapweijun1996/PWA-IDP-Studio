@@ -42,6 +42,21 @@ Why Qwen lost: 13 documents returned nothing. Nine single-document cases ran int
 ## Qwen on long tables (direct call, 32K context, streaming)
 136-row statement: 5/5 fields, 121/136 rows in 263 s. 144-row statement: still fails (reply cut at 16,000 tokens). One 108-row statement returned a one-sentence reply and no JSON. Windowed extraction (1 page per chunk) gets about 85% of statement rows in 2.5 to 5 minutes per document, with a risk of losing header fields.
 
+## Qwen reading OCR text instead of page images (direct call, 84 mix documents)
+PaddleOCR-VL 1.6 (4-bit, `OCR:` plus `Table Recognition:` per page) turned each page into text, and Qwen extracted from that text only. Same Qwen, same 16,000-token output cap, same documents as the image run.
+| Measure | Qwen reads OCR text | Qwen reads images |
+|---|---|---|
+| Field accuracy | 90.0% | **96.5%** |
+| Row exact | 73.7% | **81.5%** |
+| Cell accuracy | 85.0% | **88.4%** |
+| Documents fully correct | 25.0% | **53.6%** |
+| Valid JSON | 96.4% (3 cut off) | **98.8%** |
+| Boxes | none | 83.8% |
+| Qwen median seconds | 29.2 | 30.3 |
+| Total time | 70 min plus 21 min OCR | **63 min** |
+| Input tokens | 465,220 | **284,684** |
+Result: OCR first did not save tokens (table markup made the text longer than the images), lost accuracy and field boxes, and added 21 minutes. Not adopted. Likely causes (not verified per document): split table columns and altered number separators such as `6.548,85` becoming `6,548,85`. This is one OCR model and one prompt, not all OCR approaches.
+
 ## Which to use when
 | Situation | Pick | Why |
 |---|---|---|
