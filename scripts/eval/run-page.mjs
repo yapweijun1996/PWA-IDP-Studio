@@ -10,6 +10,7 @@ import { field, click, route, reload } from '../e2e/helpers.mjs';
 import { summarize } from '../../src/lib/eval/run.ts';
 
 const arg = (n, d) => process.argv.find(a => a.startsWith(`--${n}=`))?.slice(n.length + 3) ?? d;
+const timeoutSeconds = Number(arg('timeout', '0')); // 0 = app default (120 s); the app clamps it to 30-300
 const dateFormat = arg('date', 'auto'); const onlySuites = arg('suites', '');
 const provider = arg('provider', 'openai'); const model = arg('model', ''); const limit = arg('limit', '6');
 const env = await loadEnv();
@@ -25,6 +26,7 @@ try {
   await browser.navigate(server.url);
   await browser.wait('!!document.querySelector("main h1")', 'initial render', 30000);
   await browser.eval(`localStorage.setItem('idp-studio.settings.v1', ${JSON.stringify(JSON.stringify({ provider, keys: custom || !key ? {} : { [provider]: key }, models: model ? { [provider]: model } : custom && env.QWEN_MODEL ? { custom: env.QWEN_MODEL } : {}, ...(custom ? { baseUrls: { custom: env.QWEN_BASE_URL.replace(/\/+$/, '') + '/v1' } } : {}), maxPages: 100, dateFormat }))})`);
+  if (timeoutSeconds) await browser.eval(`localStorage.setItem('idp-studio.agent-config.v1', JSON.stringify({ timeoutSeconds: ${timeoutSeconds} }))`);
   await reload(browser);
   await route(browser, '#/evaluation', 'Evaluation');
   await browser.wait(`[...document.querySelectorAll('button')].some(x=>/Start run \\(\\d+ cases\\)/.test(x.textContent)&&!x.disabled)`, 'start button', 60000);
@@ -36,6 +38,6 @@ try {
   const run = (await browser.eval(`(async()=>await new Promise((res,rej)=>{const r=indexedDB.open('idp-studio');r.onerror=()=>rej(r.error);r.onsuccess=()=>{const q=r.result.transaction('evalRuns').objectStore('evalRuns').getAll();q.onsuccess=()=>{r.result.close();res(q.result)}}}))()`))[0];
   const t = summarize(run.results);
   await mkdir('artifacts/eval', { recursive: true });
-  await writeFile(`artifacts/eval/page-run-${provider}-${(model || 'default').replace(/[^\w.-]+/g, '_')}${dateFormat !== 'auto' ? '-' + dateFormat : ''}${onlySuites ? '-' + onlySuites.replace(/,/g, '+') : ''}-${limit}.json`, JSON.stringify(run, null, 1).replaceAll(key || '\u0000', '[REDACTED]'));
+  await writeFile(`artifacts/eval/page-run-${provider}-${(model || 'default').replace(/[^\w.-]+/g, '_')}${dateFormat !== 'auto' ? '-' + dateFormat : ''}${timeoutSeconds ? '-t' + timeoutSeconds : ''}${onlySuites ? '-' + onlySuites.replace(/,/g, '+') : ''}-${limit}.json`, JSON.stringify(run, null, 1).replaceAll(key || '\u0000', '[REDACTED]'));
   console.log(JSON.stringify({ model: run.model, status: run.status, cases: run.results.length, errors: t.errors, field_accuracy: +t.field_accuracy.toFixed(4), fields: `${t.fields_ok}/${t.fields_total}`, rows: `${t.rows_exact}/${t.rows_expected}`, box_hit: +t.box_hit_rate.toFixed(3), docs: `${t.matched}/${t.docs}`, extra: t.extra, usage: t.usage, seconds: Math.round(t.ms / 1000), per_case: run.results.map(r => `${r.case_id}:${r.status === 'error' ? 'ERR ' + String(r.error).slice(0, 80) : summarize([r]).fields_ok + '/' + summarize([r]).fields_total}`) }, null, 1));
 } finally { await browser?.close(); await server.close(); await rm(out, { recursive: true, force: true }); }

@@ -66,6 +66,18 @@ Test: gpt-6-luna through the app, hard-001 to hard-006, 110 date fields. Many do
 | Month first | 92/110 |
 The setting works: under month first the misses on month-first documents went from 6 to 0, and under day first the misses on day-first documents went to 0. But this test set mixes both styles, so one global choice loses on the other style. With real data from one source that prints one style, the matching setting should help; mixed sources are better left on Automatic. Per-supplier formats are not built.
 
+## Qwen through the app again, 300-second timeout (mix, 48 cases, 84 documents)
+Same page, same scorer, new Qwen endpoint (proxy limits: 8,176-token context per request, one request at a time). The app's agent timeout was raised from 120 to 300 seconds (`--timeout=300` in `run-page.mjs`).
+| Measure | Timeout 120 s | Timeout 300 s |
+|---|---|---|
+| Documents with no result | 13 | **4** |
+| Cases with an error | 1 (timeout) | 4 (prompt too long for the server) |
+| Field accuracy, as reported (missing documents count as wrong) | 86.9% (425/489) | 74.4% (364/489) |
+| Field accuracy, documents that returned a result | not computed | 98.6% (364/369) |
+| Boxes on the right spot | 91.4% | 92.1% |
+| Total time | 95 min | 74 min |
+The four errors (complex-005, 009, 013, 021) are HTTP 400 "prompt does not fit in this server's memory": prompts of 10,009 to 14,053 tokens against 8,176 allowed. That is a limit of this proxy, not of the model or the app. The 74.4% is lower than the earlier 86.9% only because the reported figure counts documents with no result as wrong; the two figures are not directly comparable, and the reported total of 489 fields could not be reconciled with the 369 I could count from the per-document results. A first attempt at this run failed on 10 cases because the test endpoint expired (HTTP 410 and unreachable) and was discarded.
+
 ## Which to use when
 | Situation | Pick | Why |
 |---|---|---|
