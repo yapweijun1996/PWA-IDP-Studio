@@ -10,8 +10,8 @@ import { clearLocalData } from './storage';
 it('saves tool toggles, resets defaults and filters persisted run details', async () => {
   (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   await clearLocalData();
-  saveAgentConfig({ ...loadAgentConfig('demo'), maxTurns: 3 }, 'demo');
-  await putRun({ id: 'run', batchId: 'batch', filename: 'invoice.pdf', provider: 'demo', model: 'test', mode: 'auto', started: 1, ended: 2, segmentationWindows: 0, documentsExtracted: 0, documentsFailed: 1, steps: [{ at: 1, tool: 'model', summary: 'Failed model', ok: false }], outcome: 'failed', error: 'failed' });
+  saveAgentConfig({ ...loadAgentConfig('custom'), maxTurns: 3 }, 'custom');
+  await putRun({ id: 'run', batchId: 'batch', filename: 'invoice.pdf', provider: 'custom', model: 'test', mode: 'auto', started: 1, ended: 2, segmentationWindows: 0, documentsExtracted: 0, documentsFailed: 1, steps: [{ at: 1, tool: 'model', summary: 'Failed model', ok: false }], outcome: 'failed', error: 'failed' });
   const host = document.createElement('div'); document.body.append(host); const root = createRoot(host);
   const click = async (label: string) => {
     const button = [...host.querySelectorAll('button')].find(b => b.textContent === label);
@@ -31,9 +31,9 @@ it('saves tool toggles, resets defaults and filters persisted run details', asyn
     expect(host.textContent).not.toContain('invoice.pdf');
     const toggle = [...host.querySelectorAll('label')].find(e => e.textContent === 'crop_zoom')!.querySelector('input')!;
     await act(async () => toggle.click()); await click('Save agent configuration');
-    expect(loadAgentConfig('demo').tools.crop_zoom).toBe(false);
+    expect(loadAgentConfig('custom').tools.crop_zoom).toBe(false);
     expect([...document.querySelectorAll('[role="status"]')].some(e => e.textContent?.includes('saved'))).toBe(true);
     await click('Reset to defaults');
-    expect(loadAgentConfig('demo')).toMatchObject({ maxTurns: 8, tools: { crop_zoom: true } });
+    expect(loadAgentConfig('custom')).toMatchObject({ maxTurns: 8, tools: { crop_zoom: true } });
   } finally { await act(async () => root.unmount()); host.remove(); await clearLocalData(); }
 });

@@ -1,6 +1,6 @@
 import { Agent } from '@mariozechner/pi-agent-core';
 import { streamSimple } from '@mariozechner/pi-ai';
-import { apiKeyFor, buildModel, imageLimits, sanitizePayload } from '../providers';
+import { apiKeyFor, buildModel, imageLimits } from '../providers';
 import { friendlyProviderError } from '../errors';
 import { DOCUMENT_TYPES, type DocumentType } from '../types';
 import { parseModelJson } from '../validate';
@@ -76,7 +76,7 @@ export async function segmentPages(opts: Omit<ExtractOptions, 'pages'> & { sourc
         images.push(await opts.source.render(page, { maxSide: 640, scale: 1 }));
         labels.push(`Page ${page}: ${text || '(a scanned image with no text; read the image)'}`);
       }
-      const agent = new Agent({ initialState: { model: buildModel(opts.settings), systemPrompt: SEGMENT_PROMPT, tools: [] }, streamFn: opts.streamFn ?? streamSimple, getApiKey: () => apiKeyFor(opts.settings), onPayload: p => sanitizePayload(opts.settings.provider, p) });
+      const agent = new Agent({ initialState: { model: buildModel(opts.settings), systemPrompt: SEGMENT_PROMPT, tools: [] }, streamFn: opts.streamFn ?? streamSimple, getApiKey: () => apiKeyFor(opts.settings) });
       let reject!: (error: Error) => void;
       const guard = new Promise<never>((_, r) => { reject = r; });
       const abort = () => { agent.abort(); reject(new Error('Segmentation aborted')); };

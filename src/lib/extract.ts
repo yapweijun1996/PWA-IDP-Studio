@@ -1,6 +1,6 @@
 import { Agent, type AgentEvent, type StreamFn } from '@mariozechner/pi-agent-core';
 import { streamSimple, createAssistantMessageEventStream, type AssistantMessage } from '@mariozechner/pi-ai';
-import { apiKeyFor, buildModel, sanitizePayload } from './providers';
+import { apiKeyFor, buildModel } from './providers';
 import type { RenderedPage } from './pdf';
 import type { Settings } from './settings';
 import { dateHint, modelFor } from './settings';
@@ -143,7 +143,6 @@ Do not add unselected keys. document_type is still required and may be unknown.`
       return stream;
     },
     getApiKey: () => apiKeyFor(settings),
-    onPayload: payload => sanitizePayload(settings.provider, payload),
     beforeToolCall: async () => stopped || output ? { block: true, reason: stopped ?? 'Result already submitted' } : undefined,
     afterToolCall: async () => {
       if (output) return { terminate: true };

@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launchBrowser } from './e2e/cdp.mjs';
 import { buildApp, startServer } from './e2e/server.mjs';
-import { installMocks, redact } from './e2e/mocks.mjs';
+import { TEST_KEY, installMocks, redact } from './e2e/mocks.mjs';
 import { failureArtifacts, report } from './e2e/report.mjs';
 import { scenarios, liveScenarios } from './e2e/scenarios/index.mjs';
 import { runReal } from './e2e/real.mjs';
@@ -44,6 +44,8 @@ try {
         if(server)server.setRoot('dist');
         browser=await launchBrowser({profile:scenario.profile||'desktop'});
         mocks=await installMocks(browser,{baseURL:url,live:!!liveURL});
+        // A new install starts on OpenAI and needs a key; give every scenario the mock key unless it saved its own settings.
+        if(!liveURL&&!real) await browser.send('Page.addScriptToEvaluateOnNewDocument',{source:`if(!localStorage.getItem('idp-studio.settings.v1'))localStorage.setItem('idp-studio.settings.v1',JSON.stringify({provider:'openai',keys:{openai:${JSON.stringify(TEST_KEY)}},models:{},maxPages:100}));`});
         if(!scenario.beforeLoad) { await browser.navigate(url); await browser.wait('!!document.querySelector("main h1")','application initial render',30000); }
         await scenario.run({b:browser,browser,url,mocks,server,buildApp,buildB,assert,skip:reason=>{throw new Skip(reason)}});
         await mocks.assertSafe();

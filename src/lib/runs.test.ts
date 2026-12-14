@@ -4,7 +4,7 @@ import { deleteBatch, listRuns, putRun, type RunTrace } from './db';
 import { clearLocalData, deleteLocalBatch } from '../ui/storage';
 import { buildBatch } from '../contract/build';
 import { invoiceInput } from '../contract/fixtures';
-const trace = (n: number): RunTrace => ({ id: String(n), batchId: n % 2 ? 'odd' : 'even', filename: 'file.pdf', provider: 'demo', model: 'test', mode: 'auto', started: n, ended: n + 1, segmentationWindows: 0, documentsExtracted: 1, documentsFailed: 0, steps: [{ at: n, tool: 'submit_result', summary: 'SECRET extracted value', ok: true }], outcome: 'review_required', error: 'SECRET provider response' });
+const trace = (n: number): RunTrace => ({ id: String(n), batchId: n % 2 ? 'odd' : 'even', filename: 'file.pdf', provider: 'custom', model: 'test', mode: 'auto', started: n, ended: n + 1, segmentationWindows: 0, documentsExtracted: 1, documentsFailed: 0, steps: [{ at: n, tool: 'submit_result', summary: 'SECRET extracted value', ok: true }], outcome: 'review_required', error: 'SECRET provider response' });
 beforeEach(async () => { await clearLocalData(); });
 it('retains the newest 50 traces, bounds steps and strips payload content', async () => {
   for (let n = 0; n < 52; n++) await putRun(trace(n));

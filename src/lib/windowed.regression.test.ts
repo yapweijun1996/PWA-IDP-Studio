@@ -257,7 +257,7 @@ it('does not re-segment the final overlap page when a cached full window ends at
 it.each([false, true])('merges three demo chunks with merged required-header checks (missing=%s)', async missing => {
   const replies = [1, 3, 5].map(page => JSON.stringify({ document_type: 'unknown', fields: page === 1 && !missing ? [{ key: 'reference', value: 'HEADER', page, bbox: [0, 0, 100, 100], confidence: 1 }] : [], line_items: [{ sku: { value: `sku-${page}`, page, bbox: [0, 0, 100, 100], confidence: 1 } }] }));
   const s = setup(5, [decisions([1, 2, 3, 4]), decisions([4, 5]), ...replies]);
-  s.opts.settings.provider = 'demo';
+  s.opts.settings.provider = 'custom'; s.opts.settings.baseUrls = { custom: 'https://qwen.example/v1' };
   const prompts: string[] = [];
   const stream = s.opts.streamFn!;
   s.opts.streamFn = (model, context, options) => { prompts.push(JSON.stringify(context)); return stream(model, context, options); };
@@ -278,7 +278,7 @@ it.each([false, true])('merges three demo chunks with merged required-header che
 it('tells each later chunk which totals are still empty and stops asking once one is found', async () => {
   const chunk = (page: number, fields: { key: string; value: string | null }[]) => JSON.stringify({ document_type: 'unknown', fields: fields.map(f => ({ ...f, page, bbox: [0, 0, 100, 100], confidence: 1 })), line_items: [] });
   const s = setup(5, [decisions([1, 2, 3, 4]), decisions([4, 5]), chunk(1, [{ key: 'reference', value: 'ref-1' }]), chunk(3, [{ key: 'total_amount', value: '9.00' }]), chunk(5, [])]);
-  s.opts.settings.provider = 'demo';
+  s.opts.settings.provider = 'custom'; s.opts.settings.baseUrls = { custom: 'https://qwen.example/v1' };
   const prompts: string[] = [];
   const stream = s.opts.streamFn!;
   s.opts.streamFn = (model, context, options) => { prompts.push(JSON.stringify(context)); return stream(model, context, options); };
@@ -295,7 +295,7 @@ it('re-segments when the stored window differs', async () => {
   const first = setup(5, [output(1)]);
   const stored = await runWindowedExtraction(first.opts);
   const retry = setup(5, [decisions([1, 2, 3, 4]), decisions([4, 5]), output(1), output(3), output(5)]);
-  retry.opts.settings.provider = 'demo';
+  retry.opts.settings.provider = 'custom'; retry.opts.settings.baseUrls = { custom: 'https://qwen.example/v1' };
   const result = await runWindowedExtraction({ ...retry.opts, plan: stored.plan, results: stored.results });
   expect(result.plan.window).toBe(4);
   expect(result.plan.windows.map(w => w.pages)).toEqual([[1, 2, 3, 4], [4, 5]]);
@@ -313,7 +313,7 @@ it.each(['openai', 'anthropic', 'openrouter', 'gemini'] as const)('segments %s w
 
 it('does not add header-only data from later demo chunks', async () => {
   const s = setup(5, [decisions([1, 2, 3, 4]), decisions([4, 5]), output(1), output(3), output(5)]);
-  s.opts.settings.provider = 'demo';
+  s.opts.settings.provider = 'custom'; s.opts.settings.baseUrls = { custom: 'https://qwen.example/v1' };
   const result = await runWindowedExtraction({ ...s.opts, profile: { id: 'p', name: 'Header', fields: [{ key: 'reference', label: 'Reference', type: 'code', required: true }], rowFields: [] } });
   expect(result.batch.transactions[0].data).toEqual({ reference: 'ref-1' });
   expect(result.batch.evidence.map(e => e.sources[0].page_number)).toEqual([1]);

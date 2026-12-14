@@ -2,7 +2,7 @@ import type { ProviderId } from './types';
 
 export interface Settings {
   provider: ProviderId;
-  keys: Partial<Record<Exclude<ProviderId, 'demo'>, string>>;
+  keys: Partial<Record<ProviderId, string>>;
   models: Partial<Record<ProviderId, string>>;
   /** Endpoint base URL for providers the user hosts themselves (only `custom`), e.g. https://host/v1. */
   baseUrls?: Partial<Record<ProviderId, string>>;
@@ -20,7 +20,6 @@ export function dateHint(s: Pick<Settings, 'dateFormat'>): string {
 }
 
 export const DEFAULT_MODELS: Record<ProviderId, string> = {
-  demo: 'demo-auto',
   openai: 'gpt-6-luna',
   anthropic: 'claude-haiku-5-5',
   openrouter: 'google/gemini-2.5-flash',
@@ -29,7 +28,7 @@ export const DEFAULT_MODELS: Record<ProviderId, string> = {
 };
 
 const KEY = 'idp-studio.settings.v1';
-const fresh = (): Settings => ({ provider: 'demo', keys: {}, models: {}, maxPages: 100 });
+const fresh = (): Settings => ({ provider: 'openai', keys: {}, models: {}, maxPages: 100 });
 
 export function clampMaxPages(value: unknown): number {
   const n = Number(value);
@@ -42,7 +41,9 @@ export function loadSettings(): Settings {
     const raw = localStorage.getItem(KEY);
     if (!raw) return fresh();
     const stored = JSON.parse(raw);
-    return { ...fresh(), ...stored, maxPages: stored.maxPages === undefined ? 100 : clampMaxPages(stored.maxPages) };
+    // A provider that no longer exists (the retired demo endpoint) falls back to the default.
+    const provider = stored.provider in DEFAULT_MODELS ? stored.provider : fresh().provider;
+    return { ...fresh(), ...stored, provider, maxPages: stored.maxPages === undefined ? 100 : clampMaxPages(stored.maxPages) };
   } catch {
     return fresh();
   }

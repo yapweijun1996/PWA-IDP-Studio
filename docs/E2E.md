@@ -53,7 +53,7 @@ Offline contract: once cached, the app shell and stored documents remain availab
 | `shell` | Upload Documents and gateway disclosure; exact nine-item navigation order; four actual routes; nine enabled links with the nine hrefs and no disabled items; expanded sidebar; footer version/build `e2e-1`; no console errors or uncaught page errors. |
 | `sidebar-layout` | Drawer usability at 320 and 390 pixels; collapsed rail alignment, header spacing, stable toggle position, version tooltip and viewport overflow at 768, 1024 and 1440 pixels. |
 | `templates` | Exact Templates h1 route readiness; locked built-ins and standards reference; phone/desktop overflow, including the editor; header/row template creation and editing; built-in duplication; single-template and all-custom versioned Blob JSON export (capture restored afterward); conflict cancellation and import as copy; next-upload Targeted selection and actual header/row extraction matching the existing targeted mock's keys; cancelled and confirmed deletion; Settings link card without the inline editor. |
-| `upload-demo` | In-page canvas PNG dropped through DataTransfer; real extraction and workspace; input_image and demo Bearer token; no BYOK fixture key; Home lists batch and all three stat cards show 1; table opens workspace. |
+| `upload-single-image` | In-page canvas PNG dropped through DataTransfer; real extraction and workspace; input_image and the mock key as Bearer token on `/v1/responses`, key absent from URL and body; Home lists batch and all three stat cards show 1; table opens workspace. |
 | `targeted-mode` | Targeted extraction renders the selected template's fields and rows; row editing and a new document-only text column survive reload and appear in Clean JSON. |
 | `workspace-divider` | Desktop pointer and keyboard resizing, bounded widths and viewport overflow, plus phone stacking and restoration when returning to desktop. |
 | `review-flow` | Invalid date and mismatched totals block approval with visible reason; readable Issues title; date correction resolves its issue but leaves totals blocking; total correction enables approval; Approved status; Clean/Full JSON differ; v2 envelope keys and references, correction/approval reviews and revision increments; selecting date highlights read-only evidence on page 1; no draw/move/resize control. |
@@ -64,7 +64,7 @@ Offline contract: once cached, the app shell and stored documents remain availab
 | `pdf-fonts` | Generated PDF whose text uses a non-embedded CID font with a predefined CMap (the generated PDFs of every other scenario contain no text or fonts). The preview renders and PDF.js logs no `cMapUrl`/`standardFontDataUrl` warning, proving the font and CMap resources under `pdfjs/` are reachable; without them the text is silently dropped from page images and the text layer. |
 | `windowed-multi-doc` | Generated 30-page PDF, six five-page documents, uncertain boundary at page 11, extraction failure for pages 16–20. Reload and Retry make exactly three two-page-or-smaller extraction calls for the failed document. Full page coverage, absolute evidence and document-scoped approval/export blockers. |
 | `label-studio` | Windowed 30-page upload; confirm uncertain boundary, split later pages into a document with empty blocked data, merge two documents without losing transactions, assign failed pages, confirm revised boundaries; persisted reviews and valid coverage after edits; split export stays blocked until required data is filled in Workspace. Desktop (1440px) and phone (390px) viewport overflow checks before/after edits and with review dialogs open. |
-| `demo-six-page-document` | Six-page demo document: two segmentation windows, three two-page extraction chunks, one document with first-chunk headers and three merged rows. |
+| `six-page-document` | Six-page document: one segmentation window, one extraction request, one document with first-chunk headers and its row. |
 | `migration` | Before first app load, seed actual v1 documents/files database with legacy envelope and PNG blob on an empty same-origin resource; app upgrades and lists legacy batch; second startup does not duplicate it; original document/blob rows remain. |
 | `theme-sidebar` | Appearance group labels and timing descriptions; sidebar preference applies on reload without changing the current layout; Light default, Dark persists, System follows live light/dark emulation changes; rail tooltip opens independently on focus and hover. |
 | `mobile` | Phone touch/UA, 390×844; Home, Documents, Review Queue, real workspace, Settings and Design system have no horizontal overflow; drawer opens; Tab/Shift-Tab wrap; Escape closes and restores trigger focus. |
@@ -98,10 +98,9 @@ keys, schema version, page count, document/evidence references and review histor
 
 CDP Fetch interception is enabled before application navigation, matching every
 page request rather than just provider endpoints. Local runs continue only
-requests to the server's loopback origin. These four provider hosts are
+requests to the server's loopback origin. These provider hosts are
 intercepted and fulfilled, never continued onto the network:
 
-- `gpt.yapweijun1996.com`
 - `api.openai.com`
 - `openrouter.ai`
 - `generativelanguage.googleapis.com`
@@ -112,8 +111,7 @@ background networking, extensions, sync and component updating are disabled.
 The app's worker precache is same-origin; provider calls originate in the page.
 This is application-request isolation, not an operating-system network sandbox.
 
-Mocks support CORS OPTIONS, demo session 201 with short-lived synthetic token,
-and Responses SSE events: response.created, output_item.added,
+Mocks support CORS OPTIONS and Responses SSE events: response.created, output_item.added,
 content_part.added, output_text.delta/done, content_part.done,
 output_item.done and response.completed with usage. Fixtures cover valid
 purchase invoice, non-ISO date with totals mismatch, invalid-then-valid repair,
@@ -171,7 +169,7 @@ scenario smoke against the existing `dist/` was also attempted without a build;
 the runtime denied the loopback server's `listen` with `EPERM`. No new browser
 passes are claimed.
 
-The demo gateway mock counts every `input_image` in the complete request input, including `function_call_output` parts, rejects more than four with HTTP 400 `DEMO_IMAGE_COUNT_EXCEEDED`, and asserts that no app request exceeded four images. Demo uses four-page segmentation windows with one-page overlap and two-page extraction chunks.
+Every scenario starts on OpenAI with the mock key (`scripts/e2e.mjs` seeds the settings unless a scenario saved its own), because a new install has no keyless provider. The retired demo endpoint is no longer mocked.
 
 ## Install integrity and CDN propagation
 

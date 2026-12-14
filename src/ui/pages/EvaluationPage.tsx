@@ -89,7 +89,7 @@ export function EvaluationPage({ settings, docs }: { settings: Settings; docs: B
   const live: Settings = { ...settings, provider, models: { ...settings.models, [provider]: modelName.trim() } };
   const dateFormat = settings.dateFormat && settings.dateFormat !== 'auto' ? settings.dateFormat : undefined;
   const model = { provider, model: modelName.trim(), endpoint: provider === 'custom' ? settings.baseUrls?.custom?.trim() : undefined, ...(dateFormat ? { date_format: dateFormat } : {}) };
-  const missing = provider !== 'demo' && provider !== 'custom' && !settings.keys[provider]?.trim() ? `No ${provider} key is saved. Add it in Settings.` : provider === 'custom' && !settings.baseUrls?.custom?.trim() ? 'Enter the endpoint address in Settings.' : '';
+  const missing = provider !== 'custom' && !settings.keys[provider]?.trim() ? `No ${provider} key is saved. Add it in Settings.` : provider === 'custom' && !settings.baseUrls?.custom?.trim() ? 'Enter the endpoint address in Settings.' : '';
   const pickProvider = (p: ProviderId) => { setProvider(p); setModelName(modelFor(settings, p) || DEFAULT_MODELS[p]); };
   const picked = manifest ? allCases(manifest, suites) : [];
   const count = Math.min(picked.length, limit.trim() ? Math.max(1, Math.floor(Number(limit)) || picked.length) : picked.length);
@@ -141,7 +141,6 @@ export function EvaluationPage({ settings, docs }: { settings: Settings; docs: B
       {missing && <Notice tone="warning">{missing}</Notice>}
       <div className="ds-row"><Field label="Price in, USD per million tokens" hint="Optional. Known models and OpenRouter models are priced automatically."><Input type="number" min={0} step="any" value={priceIn} onChange={e => setPriceIn(e.target.value)} disabled={busy} /></Field>
         <Field label="Price out, USD per million tokens"><Input type="number" min={0} step="any" value={priceOut} onChange={e => setPriceOut(e.target.value)} disabled={busy} /></Field></div>
-      {provider === 'demo' && <Notice tone="warning">The demo endpoint has a small shared quota. Use your own key for a full run.</Notice>}
       <Field label="Test set"><Select value={setKey} onChange={e => setSetKey(e.target.value)} disabled={busy}>{sets.map(s => <option key={`${s.id}@${s.version}`} value={`${s.id}@${s.version}`}>{s.id} v{s.version} · {s.cases} cases</option>)}{mine.map(s => <option key={s.id} value={`${s.id}@1`}>{s.name} (mine) · {s.cases.length} cases</option>)}</Select></Field>
       {manifest && <fieldset className="ds-field"><legend>Suites</legend>{manifest.suites.map(s => <Checkbox key={s.id} label={`${s.id} (${s.cases.length})`} checked={suites.includes(s.id)} disabled={busy} onChange={e => setSuites(e.target.checked ? [...suites, s.id] : suites.filter(x => x !== s.id))} />)}</fieldset>}
       <Field label="Only the first N cases" hint="Leave empty to run everything selected."><Input type="number" min={1} value={limit} onChange={e => setLimit(e.target.value)} disabled={busy} /></Field>

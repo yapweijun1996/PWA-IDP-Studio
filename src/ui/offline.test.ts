@@ -33,7 +33,7 @@ beforeEach(async () => {
   (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   localStorage.clear();
   window.location.hash = '#/';
-  vi.mocked(runWindowedExtraction).mockResolvedValue({ batch: buildBatch(invoiceInput()), plan: { pageCount: 1, window: imageLimits('demo').window, windows: [], segments: [], failed: [], unassigned: [] }, results: [] });
+  vi.mocked(runWindowedExtraction).mockResolvedValue({ batch: buildBatch(invoiceInput()), plan: { pageCount: 1, window: imageLimits('custom').window, windows: [], segments: [], failed: [], unassigned: [] }, results: [] });
   container = document.createElement('div'); document.body.append(container); root = createRoot(container);
   await act(async () => { root.render(createElement(App)); });
 });

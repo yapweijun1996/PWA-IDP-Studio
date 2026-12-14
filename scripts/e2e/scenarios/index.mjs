@@ -17,7 +17,7 @@ async function correct(b, name, value) {
 }
 async function shell(b, live = false) {
   await b.wait('!!document.querySelector("main table")', 'initial batches loaded');
-  await text(b, 'Upload Documents'); await text(b, 'gpt.yapweijun1996.com');
+  await text(b, 'Upload Documents'); await text(b, 'Pages are sent to');
   const nav = await b.eval(`[...document.querySelectorAll('aside nav a')].map(e=>{
     const ids = (e.getAttribute('aria-describedby') || '').trim().split(/\\s+/).filter(Boolean);
     const descriptions = ids.map(id => document.getElementById(id));
@@ -544,21 +544,17 @@ export const scenarios = [
     const output = requests[1].input.find(item => item.type === 'function_call_output');
     assert.ok(output, 'Tool result is sent to the next model turn');
     assert.ok(Array.isArray(output.output) && output.output.some(part => part.type === 'input_image'), 'Tool result forwards the re-rendered image');
-    for (const payload of requests) assert.equal(Object.hasOwn(payload, 'max_output_tokens'), false);
     const batch = (await batches(b)).find(v => v.source_files[0].filename === 'agent-tools.png');
     checkEnvelope(batch);
     assert.equal(batch.transactions[0].data.invoice_no, 'INV-E2E-001');
     assert.notEqual(batch.transactions[0].status, 'approved');
   } },
-  { name: 'upload-demo', async run({b,mocks}) {
+  { name: 'upload-single-image', async run({b,mocks}) {
     await drop(b); await text(b, 'INV-E2E-001');
     const requests = posts(mocks); assert.equal(requests.length, 1);
-    const r = requests[0]; assert.ok(r.body.includes('input_image')); assert.ok(Object.entries(r.headers).some(([k,v])=>k.toLowerCase()==='authorization' && String(v).startsWith('Bearer dmo_e2e_')));
-    assert.equal(new URL(r.url).pathname, '/demo/v1/responses');
-    const payload = JSON.parse(r.body);
-    assert.equal(Object.hasOwn(payload, 'max_output_tokens'), false);
-    assert.equal(payload.store, false);
-    assert.ok(!JSON.stringify(mocks.requests).includes(TEST_KEY), 'No BYOK key in demo traffic');
+    const r = requests[0]; assert.ok(r.body.includes('input_image')); assert.ok(Object.entries(r.headers).some(([k,v])=>k.toLowerCase()==='authorization' && String(v) === `Bearer ${TEST_KEY}`));
+    assert.equal(new URL(r.url).pathname, '/v1/responses');
+    assert.ok(!r.url.includes(TEST_KEY) && !r.body.includes(TEST_KEY), 'The key travels only in the Authorization header');
     await home(b); await text(b, 'invoice.png');
     const stats = await b.eval(`[...document.querySelectorAll('dl')].map(e=>[e.querySelector('dt').textContent,e.querySelector('dd').textContent])`);
     assert.deepEqual(stats, [['Pages processed','1'],['Documents detected','1'],['Transactions extracted','1']]);
@@ -725,8 +721,8 @@ export const scenarios = [
     assert.equal(batch.documents.length,6);
     assert.deepEqual(batch.documents.flatMap(d=>d.page_refs.map(p=>p.page_number)),Array.from({length:30},(_,i)=>i+1));
     assert.ok(batch.pages.every(p=>p.status==='classified'));
-    assert.equal(posts(mocks).length-before,3,'Only the failed document is retried in two-page chunks');
-    assert.deepEqual(mocks.extractionPages.slice(extracted),[16,18,20]);
+    assert.equal(posts(mocks).length-before,1,'Only the failed document is retried, as one chunk');
+    assert.deepEqual(mocks.extractionPages.slice(extracted),[16]);
     assert.deepEqual([...new Set(batch.evidence.flatMap(e=>e.sources.map(s=>s.page_number)))],[1,6,11,16,21,26]);
     const uncertain=batch.documents.find(d=>d.boundary_status==='needs_review');
     assert.ok(uncertain);
@@ -738,7 +734,7 @@ export const scenarios = [
     await click(b,'Approve'); await click(b,'JSON');
     assert.equal(await buttonDisabled(b,'Download JSON'),false,'Boundary blocker belongs only to the uncertain document');
   } },
-  { name: 'demo-six-page-document', async run({b,mocks}) {
+  { name: 'six-page-document', async run({b,mocks}) {
     mocks.setVariant('six-page');
     await drop(b,'six-pages.pdf',makePDF(6).toString('base64'));
     const batch=(await batches(b)).find(v=>v.source_files[0].filename==='six-pages.pdf');
@@ -746,9 +742,9 @@ export const scenarios = [
     assert.equal(batch.documents.length,1);
     assert.deepEqual(batch.documents[0].page_refs.map(p=>p.page_number),[1,2,3,4,5,6]);
     assert.equal(batch.transactions[0].data.reference,'SIX-PAGES');
-    assert.deepEqual(batch.transactions[0].data.line_items.map(row=>row.description),['Pages 1-2','Pages 3-4','Pages 5-6']);
-    assert.deepEqual(mocks.extractionPages,[1,3,5]);
-    assert.equal(posts(mocks).length,5,'Two segmentation windows and three extraction chunks');
+    assert.deepEqual(batch.transactions[0].data.line_items.map(row=>row.description),['Pages 1-2']);
+    assert.deepEqual(mocks.extractionPages,[1]);
+    assert.equal(posts(mocks).length,2,'One segmentation window and one extraction request');
     await mocks.assertSafe();
   } },
   { name: 'migration', beforeLoad: true, async run({b,url}) {

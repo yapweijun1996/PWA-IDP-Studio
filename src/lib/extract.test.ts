@@ -35,30 +35,6 @@ describe('runExtraction harness', () => {
     expect(batch.batch.batch_id).toBe('b2');
     expect(validateBatch(batch).ok).toBe(true);
   });
-  it('sanitizes demo payloads on both initial and repair turns through Agent options', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({
-      token: 'dmo_test', expires_at: '2099-01-01T00:00:00Z',
-    }), { status: 201 }));
-    const reply = fakeStream(['not json', valid]);
-    const payloads: unknown[] = [];
-    try {
-      const batch = await runExtraction({
-        ...base, batchId: 'demo-repair', settings: { ...settings, provider: 'demo' },
-        streamFn: async (model, context, options) => {
-          expect(options?.onPayload).toBeTypeOf('function');
-          const input = context.messages;
-          const payload = await options!.onPayload!({ model: model.id, input, stream: true, store: true, max_output_tokens: 8192, previous_response_id: 'forbidden' }, model);
-          expect(payload).toEqual({ model: model.id, input, stream: true, store: false });
-          payloads.push(payload);
-          return reply(model, context, options);
-        },
-      });
-      expect(payloads).toHaveLength(2);
-      expect(validateBatch(batch).ok).toBe(true);
-    } finally {
-      fetchMock.mockRestore();
-    }
-  });
   it('fails after a second invalid reply', async () => {
     await expect(runExtraction({ ...base, batchId: 'b3', streamFn: fakeStream(['nope', 'still nope']) })).rejects.toThrow(/not valid/);
   });
@@ -132,7 +108,7 @@ describe('runExtraction harness', () => {
 });
 
 it.each([
-  ['demo', undefined, 2], ['openai', undefined, 12], ['anthropic', undefined, 12], ['custom', undefined, 2], ['openrouter', undefined, 12], ['gemini', undefined, 12], ['demo', 1, 1],
+  ['openai', undefined, 12], ['anthropic', undefined, 12], ['custom', undefined, 2], ['openrouter', undefined, 12], ['gemini', undefined, 12], ['custom', 1, 1],
 ] as const)('uses %s tool budget (override=%s)', async (provider, maxToolImages, expected) => {
   const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ token: 'dmo_budget', expires_at: '2099-01-01T00:00:00Z' }), { status: 201 }));
   const source: PageSource = { pageCount: 1, render: vi.fn(async () => pages[0]), textItems: async () => [], dispose: async () => {} };

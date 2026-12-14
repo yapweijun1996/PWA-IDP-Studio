@@ -7,7 +7,7 @@ export function fakeStream(replies: (string | { name: string; arguments: Record<
   let i = 0;
   return (model, context) => {
     const count = (JSON.stringify(context.messages).match(/"type":"image"/g) ?? []).length;
-    if (count > imageLimits(model.provider === 'demo' ? 'demo' : 'openai').requestImages) throw new Error(`Fake provider received ${count} images, exceeding the request budget`);
+    if (count > imageLimits(model.provider === 'custom' ? 'custom' : 'openai').requestImages) throw new Error(`Fake provider received ${count} images, exceeding the request budget`);
     const reply = replies[Math.min(i++, replies.length - 1)];
     const calls = typeof reply !== 'string';
     const message: AssistantMessage = {

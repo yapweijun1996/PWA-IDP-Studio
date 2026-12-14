@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-let sessionSeq = 0; const tokenUses = new Map();
 export const TEST_KEY = 'sk-e2e-not-a-real-key';
 export function invoice(bad = false) {
   return { document_type: 'purchase_invoice', fields: Object.entries({ supplier_name: 'E2E Supplier', invoice_no: 'INV-E2E-001', invoice_date: bad ? '26/10/2026' : '2026-10-26', currency: 'SGD', total_amount: bad ? '12.00' : '10.00' }).map(([key, value]) => ({ key, value, page: 1, bbox: [100, 100, 200, 500], confidence: 0.99 })), line_items: [{ description: 'E2E service', quantity: '1', unit_price: '10.00', amount: '10.00' }] };
@@ -28,7 +27,7 @@ export function statement() {
 }
 export function responseStream(text) {
   const item = { id: 'msg_e2e', type: 'message', role: 'assistant', status: 'completed', content: [{ type: 'output_text', text, annotations: [] }] };
-  const response = { id: 'resp_e2e', object: 'response', created_at: Math.floor(Date.now() / 1000), status: 'completed', model: 'demo-auto', output: [item], usage: { input_tokens: 100, output_tokens: 100, total_tokens: 200, input_tokens_details: { cached_tokens: 0 }, output_tokens_details: { reasoning_tokens: 0 } } };
+  const response = { id: 'resp_e2e', object: 'response', created_at: Math.floor(Date.now() / 1000), status: 'completed', model: 'e2e-model', output: [item], usage: { input_tokens: 100, output_tokens: 100, total_tokens: 200, input_tokens_details: { cached_tokens: 0 }, output_tokens_details: { reasoning_tokens: 0 } } };
   const events = [
     ['response.created', { response: { ...response, status: 'in_progress', output: [] } }],
     ['response.output_item.added', { output_index: 0, item: { ...item, status: 'in_progress', content: [] } }],
@@ -45,7 +44,7 @@ export function toolResponseStream(name, args, id) {
   const item = { id: `fc_${id}`, type: 'function_call', call_id: id, name, arguments: JSON.stringify(args), status: 'completed' };
   // The real gateway emits an empty reasoning item before every tool call.
   const reasoning = { id: `rs_${id}`, type: 'reasoning', content: [], summary: [] };
-  const response = { id: `resp_${id}`, object: 'response', created_at: Math.floor(Date.now() / 1000), status: 'completed', model: 'demo-auto', output: [reasoning, item], usage: { input_tokens: 100, output_tokens: 100, total_tokens: 200, input_tokens_details: { cached_tokens: 0 }, output_tokens_details: { reasoning_tokens: 0 } } };
+  const response = { id: `resp_${id}`, object: 'response', created_at: Math.floor(Date.now() / 1000), status: 'completed', model: 'e2e-model', output: [reasoning, item], usage: { input_tokens: 100, output_tokens: 100, total_tokens: 200, input_tokens_details: { cached_tokens: 0 }, output_tokens_details: { reasoning_tokens: 0 } } };
   const events = [
     ['response.created', { response: { ...response, status: 'in_progress', output: [] } }],
     ['response.output_item.added', { output_index: 0, item: reasoning }],
@@ -60,7 +59,7 @@ export function toolResponseStream(name, args, id) {
 }
 export async function installMocks(b, { baseURL, live = false } = {}) {
   const origin = new URL(baseURL).origin;
-  const providers = new Set(['api.openai.com', 'api.anthropic.com', 'openrouter.ai', 'generativelanguage.googleapis.com', 'gpt.yapweijun1996.com']);
+  const providers = new Set(['api.openai.com', 'api.anthropic.com', 'openrouter.ai', 'generativelanguage.googleapis.com']);
   let variant = 'valid'; let replies = 0;
   const requests = []; const violations = []; const pending = new Set();
   const extractionPages = [];
@@ -80,28 +79,11 @@ export async function installMocks(b, { baseURL, live = false } = {}) {
     const cors = [ { name: 'Access-Control-Allow-Origin', value: origin }, { name: 'Access-Control-Allow-Methods', value: 'POST, OPTIONS' }, { name: 'Access-Control-Allow-Headers', value: r.headers['Access-Control-Request-Headers'] || r.headers['access-control-request-headers'] || '*' }, { name: 'Access-Control-Allow-Credentials', value: 'true' } ];
     const fulfill = (status, body, type = 'application/json') => b.send('Fetch.fulfillRequest', { requestId: e.requestId, responseCode: status, responseHeaders: [...cors, { name: 'Content-Type', value: type }], body: Buffer.from(body).toString('base64') });
     if (r.method === 'OPTIONS') { await fulfill(204, ''); return; }
-    if (r.method === 'POST' && u.hostname === 'gpt.yapweijun1996.com' && u.pathname === '/demo/session') {
-      await fulfill(201, JSON.stringify({ token: `dmo_e2e_${++sessionSeq}`, token_type: 'Bearer', expires_in: 900, expires_at: new Date(Date.now() + 900000).toISOString(), model: 'demo-auto' })); return;
-    }
     if (variant === 'network-error' && r.method === 'POST' && u.pathname.endsWith('/responses')) { await b.send('Fetch.failRequest', { requestId: e.requestId, errorReason: 'ConnectionReset' }); return; }
     if (variant === 'rate-limit') { await fulfill(429, JSON.stringify({ error: { message: 'E2E rate limit', type: 'rate_limit_error' } })); return; }
-    if (r.method === 'POST' && ((u.hostname === 'api.openai.com' && u.pathname === '/v1/responses') || (u.hostname === 'gpt.yapweijun1996.com' && u.pathname === '/demo/v1/responses'))) {
-      if (u.hostname === 'gpt.yapweijun1996.com' && Object.hasOwn(JSON.parse(r.postData || '{}'), 'max_output_tokens')) {
-        await fulfill(400, JSON.stringify({ error: { message: 'max_output_tokens is disabled for the demo' } })); return;
-      }
-      if (u.hostname === 'gpt.yapweijun1996.com' && (JSON.parse(r.postData || '{}').input || []).some?.(item => item?.type === 'reasoning')) {
-        await fulfill(400, JSON.stringify({ error: { message: 'content is not allowed in reasoning items', code: 'DEMO_FIELD_DISABLED', type: 'invalid_request_error' } })); return;
-      }
-      if (u.hostname === 'gpt.yapweijun1996.com') {
-        const token = String(r.headers.Authorization || r.headers.authorization || '');
-        const uses = (tokenUses.get(token) ?? 0) + 1; tokenUses.set(token, uses);
-        if (uses > 20) { await fulfill(429, JSON.stringify({ error: { message: 'demo session request limit reached', code: 'DEMO_SESSION_REQUEST_LIMIT', type: 'rate_limit_error' } })); return; }
-      }
+    if (r.method === 'POST' && u.hostname === 'api.openai.com' && u.pathname === '/v1/responses') {
       const payload = JSON.parse(r.postData || '{}');
       const prompt = JSON.stringify(payload.input ?? []);
-      if (u.hostname === 'gpt.yapweijun1996.com' && (prompt.match(/"type"\s*:\s*"input_image"/g) ?? []).length > 4) {
-        await fulfill(400, JSON.stringify({ error: { message: 'demo image page limit exceeded', code: 'DEMO_IMAGE_COUNT_EXCEEDED', type: 'invalid_request_error' } })); return;
-      }
       if (JSON.stringify(payload).includes('Segment documents.')) {
         const pages = [...new Set([...prompt.matchAll(/Page (\d+):/g)].map(m => Number(m[1])))];
         await fulfill(200, responseStream(JSON.stringify({ pages: pages.map(page => ({
@@ -154,10 +136,6 @@ export async function installMocks(b, { baseURL, live = false } = {}) {
   return { requests, violations, extractionPages, setVariant(value) { variant = value; replies = 0; attempts.clear(); }, async assertSafe() {
     await Promise.all([...pending]);
     assert.deepEqual(violations, [], 'Unexpected network destinations/endpoints');
-    for (const request of requests) if (new URL(request.url).hostname === 'gpt.yapweijun1996.com' && new URL(request.url).pathname.endsWith('/responses')) {
-      const input = JSON.stringify(JSON.parse(request.body || '{}').input ?? []);
-      assert.ok((input.match(/"type"\s*:\s*"input_image"/g) ?? []).length <= 4, 'Demo request exceeded four images including tool outputs');
-    }
   } };
 }
 export function redact(value) { return String(value).replaceAll(TEST_KEY, '[REDACTED]').replace(/Bearer\s+[^\s"',}]+/gi, 'Bearer [REDACTED]').replace(/sk-[a-zA-Z0-9_-]+/g, '[REDACTED]'); }

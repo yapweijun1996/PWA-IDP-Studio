@@ -28,7 +28,7 @@ Auto statement rows may carry `{value,page,bbox,confidence}` cells. The parser s
 
 The installed pi-ai provider converters already forward tool-result images for every supported API:
 
-- `openai-responses` (demo/OpenAI): `function_call_output.output` contains `input_text` and `input_image` parts.
+- `openai-responses` (OpenAI): `function_call_output.output` contains `input_text` and `input_image` parts.
 - `openai-completions` (OpenRouter): the tool response carries text; pi-ai attaches images in a following user message with `image_url` parts.
 - `google-generative-ai`: Gemini 3+ uses multimodal `functionResponse.parts`; older Gemini models receive a text function response followed by a separate user image message.
 
@@ -42,10 +42,10 @@ Demo payloads allow only `model`, `input`, `stream`, `instructions`, `tools`, `t
 
 | Provider | Request images | Segmentation window | Extraction chunk | Additional tool images | Single-pass pages |
 | --- | --- | --- | --- | --- | --- |
-| Demo | 4 | 4 | 2 | 2 | 2 |
-| OpenAI / Anthropic / OpenRouter / Gemini BYOK | No app-level cap | 10 | 10 | 12 | 10 |
+| Custom (self-hosted) | 4 | 4 | 2 | 2 | 2 |
+| OpenAI / Anthropic / OpenRouter / Gemini BYOK | No app-level cap | 10 | 10 | 12 | 1 |
 
-Segmentation overlaps one page, adding three new pages per demo call. The demo gateway counts initial and replayed tool-result images in the entire request input and rejects more than four with `DEMO_IMAGE_COUNT_EXCEEDED`. BYOK request limits remain provider/model-specific; Infinity is not a provider guarantee. `BOUNDARY_MIN_CONFIDENCE` remains 0.7. Demo processing of 100 pages costs approximately 34 segmentation calls plus per-document extraction calls (one per two-page chunk), before repairs and tool turns.
+Segmentation overlaps one page, adding three new pages per window on the custom (small-context) budget. BYOK request limits remain provider/model-specific; Infinity is not a provider guarantee. `BOUNDARY_MIN_CONFIDENCE` remains 0.7. A custom endpoint processing 100 pages costs approximately 34 segmentation calls plus per-document extraction calls (one per two-page chunk), before repairs and tool turns.
 
 Segmentation renders low-resolution images (640 pixels maximum side), supplies absolute page labels and up to 300 characters of native text per page, and allows one repair. Stitching uses the non-first-window decision for overlap pages. Missing decisions remain unassigned, and failed windows do not stop later windows. Each extracted document uses absolute evidence and a restricted PageSource. Every window/chunk releases images in a finally block, including partial renders and the single-pass branch: optional `PageSource.release(pages)` releases injected rendering resources, then base64 data and array references are cleared. The original source is disposed at completion only when owned by the orchestrator; injected sources remain caller-owned.
 
