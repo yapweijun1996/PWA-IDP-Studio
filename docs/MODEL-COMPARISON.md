@@ -70,13 +70,12 @@ The setting works: under month first the misses on month-first documents went fr
 Same page, same scorer, new Qwen endpoint (proxy limits: 8,176-token context per request, one request at a time). The app's agent timeout was raised from 120 to 300 seconds (`--timeout=300` in `run-page.mjs`).
 | Measure | Timeout 120 s | Timeout 300 s |
 |---|---|---|
-| Documents with no result | 13 | **4** |
-| Cases with an error | 1 (timeout) | 4 (prompt too long for the server) |
-| Field accuracy, as reported (missing documents count as wrong) | 86.9% (425/489) | 74.4% (364/489) |
-| Field accuracy, documents that returned a result | not computed | 98.6% (364/369) |
+| Documents with no result | 13 | **23** |
+| Field accuracy, as reported (no result counts as wrong) | 86.9% (425/489) | 74.4% (364/489) |
+| Field accuracy, documents that returned a result (61 of 84) | not computed | 98.6% (364/369) |
 | Boxes on the right spot | 91.4% | 92.1% |
 | Total time | 95 min | 74 min |
-The four errors (complex-005, 009, 013, 021) are HTTP 400 "prompt does not fit in this server's memory": prompts of 10,009 to 14,053 tokens against 8,176 allowed. That is a limit of this proxy, not of the model or the app. The 74.4% is lower than the earlier 86.9% only because the reported figure counts documents with no result as wrong; the two figures are not directly comparable, and the reported total of 489 fields could not be reconciled with the 369 I could count from the per-document results. A first attempt at this run failed on 10 cases because the test endpoint expired (HTTP 410 and unreachable) and was discarded.
+Why 23 documents have no result: 15 hit HTTP 400 "prompt does not fit in this server's memory" (10,009 to 14,053 tokens against 8,176 allowed; 4 of these are whole-case errors), 6 ended with "Agent reached max steps (8) without a valid submission", and 2 hit "prompt exceeds the context window" (about 20,500 tokens). So the timeout change did not help: this endpoint's small context is the limit, and the multi-page documents (statements, long invoices) are the ones that fail. The reported 74.4% is the honest figure for this endpoint; 98.6% only describes the documents that fit. Earlier text in this file and a first version of this section said 4 documents failed; that was wrong, because the run's "docs 80/84" counts documents that were found, not documents that were extracted. A first attempt at this run failed on 10 cases because the test endpoint expired (HTTP 410 and unreachable) and was discarded.
 
 ## Which to use when
 | Situation | Pick | Why |
