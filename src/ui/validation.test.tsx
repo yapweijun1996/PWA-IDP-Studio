@@ -58,6 +58,7 @@ it('aggregates both batches, filters issues and links evidence to its transactio
   expect(region('Validation issues').querySelector('button')).toBeNull();
   await select('Status', 'resolved');
   expect(region('Validation issues').textContent).toContain('No matching issues');
+  await click(button('Rule catalog'));
   await input('Search rules', 'TOTALS_MISMATCH'); await click(button('TOTALS_MISMATCH'));
   expect(region('Rule details').textContent).toContain('authorized reconciliation exception');
   expect(region('Rule details').textContent).toContain('Waivable: Yes');

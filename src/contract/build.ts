@@ -1,5 +1,6 @@
 import type { Batch, MediaType, Value } from './types';
 import type { ModelOutput } from '../lib/validate';
+import { accountingValue } from '../lib/footerLines';
 import { normalizeWireBox } from '../lib/bbox';
 import { normalizeDecimal } from './decimal';
 import { decimalKey, pointerFor, refreshIssues } from './rules';
@@ -19,6 +20,8 @@ export interface BuildInput {
 
 /** JSON-safe values only; amount/quantity fields retain invalid text for review. */
 export function canonicalValue(key: string, value: unknown): Value {
+  const accounting = accountingValue(key, value);
+  if (accounting !== value) return normalizeDecimal(accounting) ?? String(value);
   if (decimalKey(key)) return normalizeDecimal(value) ?? String(value ?? '');
   if (value === null || value === undefined) return null;
   if (typeof value === 'string' || typeof value === 'boolean') return value;

@@ -42,5 +42,5 @@ export function deleteLocalBatch(batch: Batch): Promise<void> {
 export async function clearLocalData(): Promise<void> {
   await mutate(tx => { for (const name of ['batches', 'files', 'documents', 'windowed', 'runs', 'evalRuns', 'evalSets']) tx.objectStore(name).clear(); });
   clearProfiles();
-  for (const key of ['idp-studio.agent-config.v1', 'idp-studio.settings.v1', 'idp-studio.tables', 'idp-studio.theme', 'idp-studio.sidebar']) localStorage.removeItem(key);
+  for (const key of ['idp-studio.agent-config.v1', 'idp-studio.settings.v1', 'idp-studio.tables', 'idp-studio.display', 'idp-studio.theme', 'idp-studio.sidebar']) localStorage.removeItem(key);
 }

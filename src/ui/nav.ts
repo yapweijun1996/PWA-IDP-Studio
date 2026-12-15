@@ -7,18 +7,20 @@ export function reviewRows(batches: readonly Batch[]) {
     .filter(({ tx, view }) => !['validated', 'approved'].includes(tx.status) || view.blockingCount > 0 || view.fields.some(f => f.exception === 'missing'))
     .sort((a, b) => b.view.blockingCount - a.view.blockingCount || a.batch.batch.created_at.localeCompare(b.batch.batch.created_at) || a.tx.transaction_id.localeCompare(b.tx.transaction_id));
 }
-export function navItems(active: string, count: number): SidebarItem[] {
+export function navItems(active: string, count: number, zh = false): SidebarItem[] {
+  const advanced = ['tools','jobs','labels','templates','explorer','evaluation','validation'].includes(active);
+  const demo = active.startsWith('demo');
+  const prefix = demo ? '#/demo' : '#';
   return [
-    { href: '#/', label: 'Home', icon: 'home', active: active === 'home' },
-    { href: '#/documents', label: 'Documents', icon: 'document', active: active === 'documents' },
-    { href: '#/review', label: 'Review Queue', icon: 'audit-trail', active: active === 'review', count: count || undefined },
-    { href: '#/label-studio', label: 'Label Studio', icon: 'tag', active: active === 'labels' },
-    { href: '#/templates', label: 'Templates', icon: 'database', active: active === 'templates' },
-    { href: '#/json-explorer', label: 'JSON Explorer', icon: 'code-file', active: active === 'explorer' },
-    { href: '#/ai-agents', label: 'AI Agents', icon: 'robot', active: active === 'agents' },
-    { href: '#/validation', label: 'Validation', icon: 'approval', active: active === 'validation' },
-    { href: '#/evaluation', label: 'Evaluation', icon: 'audit-trail', active: active === 'evaluation' },
-    { href: '#/settings', label: 'Settings', icon: 'settings', active: active === 'settings' },
+    { href: demo ? '#/demo/workspace' : '#/', label: demo ? (zh ? '演示概览' : 'Demo overview') : (zh ? '首页' : 'Home'), icon: 'home', active: ['home','demo-workspace'].includes(active) },
+    { href: prefix + '/documents', label: zh ? '文件库' : 'Documents', icon: 'document', active: ['documents','doc','demo-documents','demo'].includes(active) },
+    { href: prefix + '/review', label: zh ? '待审核' : 'Review Queue', icon: 'audit-trail', active: ['review','demo-review'].includes(active), count: count || undefined },
+    { href: prefix + '/match', label: zh ? '三单匹配' : 'Three-way match', icon: 'collection', active: ['match','demo-match','demo-split'].includes(active) },
+    ...demo ? [{ href: '#/', label: zh ? '返回首页' : 'Back to Home', icon: 'close' as const, section: zh ? '演示' : 'Demo' }]
+      : [
+        { href: '#/tools', label: zh ? '更多工具' : 'More tools', section: zh ? '偏好与工具' : 'Manage', icon: 'sliders' as const, active: advanced },
+        { href: '#/settings', label: zh ? '设置' : 'Settings', icon: 'settings' as const, active: active === 'settings' || active === 'agents' },
+      ],
   ];
 }
 export const workspaceHref = (batch: Batch, transactionId?: string) => `#/doc/${encodeURIComponent(batch.batch.batch_id)}${transactionId ? `/${encodeURIComponent(transactionId)}` : ''}`;

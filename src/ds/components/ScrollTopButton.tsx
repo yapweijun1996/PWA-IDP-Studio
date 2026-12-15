@@ -1,7 +1,9 @@
+import { useLocale } from '../locale';
 import { useEffect, useState } from 'react';
 import { IconButton } from './IconButton';
 
 export function ScrollTopButton({ visible }: { visible: boolean }) {
+  const { t } = useLocale();
   const [bottom, setBottom] = useState<number>();
   useEffect(() => {
     if (!visible) return;
@@ -18,7 +20,7 @@ export function ScrollTopButton({ visible }: { visible: boolean }) {
     return () => { resize.disconnect(); mutations.disconnect(); window.removeEventListener('resize', measure); };
   }, [visible]);
   if (!visible) return null;
-  return <IconButton className="ds-scroll-top" style={bottom === undefined ? undefined : { bottom: `max(${bottom}px, env(safe-area-inset-bottom))` }} icon="arrow-up" label="Scroll to top" onClick={() => {
+  return <IconButton className="ds-scroll-top" style={bottom === undefined ? undefined : { bottom: `max(${bottom}px, env(safe-area-inset-bottom))` }} icon="arrow-up" label={t('Scroll to top', '回到顶部')} onClick={() => {
     const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
     window.scrollTo({ top: 0, behavior });
   }} />;

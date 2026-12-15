@@ -1,0 +1,106 @@
+# IDP Studio tasks
+
+Updated 2026-12-15. The [product design](docs/PRODUCT-DESIGN.md) defines one project with a standalone PWA and a local preview of the background API. The two tracks can progress independently.
+
+## Design decision
+
+- [x] Document the PWA and API boundaries, shared extraction rules and ERP responsibilities.
+- [x] Reproduce the [five PWA usability findings](docs/PWA-USABILITY.md) with an isolated browser and synthetic data.
+- [x] Present four [invoice review anchors](docs/design/README.md) for the same invoice scenario and verify that each image opens.
+- [x] Record owner approval of [A · Split Workspace v1](docs/design/README.md) for desktop invoice review on 2026-12-14.
+- [x] Define the [shared design system](docs/UI-COMPONENTS.md#split-workspace-v1) and preview its tokens, review panel and sample corrections on `#/design` in light and dark themes.
+- [x] Generate [ten business page studies](docs/design/pages-v1/index.html) and verify that the gallery loads all ten full-size PNGs.
+- [x] Apply owner selection 01–03 to Home, Documents and Review Queue. Keep existing URLs, settings and local data.
+- [x] Roll out the shared AppShell, Sidebar and Topbar. Add IssueNavigator and Disclosure to the [component library](docs/UI-COMPONENTS.md).
+- [ ] Review studies 04–10 with the owner before adopting their page layouts.
+- [x] Use a [public invoice](docs/PWA-USABILITY.md#public-invoice-walkthrough) to check the tax breakdown, read-only source excerpt and inline issue corrections alongside the full viewer.
+- [x] Refine [desktop review](docs/PWA-USABILITY.md#desktop-review-follow-up) against Split Workspace A. Check first-screen coverage, the automatic rail, numeric alignment, the hidden viewer and both themes.
+- [ ] Test the correction flow on physical phones and tablets with a screen reader, zoom and the virtual keyboard open.
+
+## Standalone PWA
+
+Use the acceptance checks in the [usability review](docs/PWA-USABILITY.md). Preserve working routes, stored records, template snapshots and export rules.
+
+- [x] **PWA-01 · Setup and recovery.** Surface missing required configuration before extraction. Return to the pending file after setup. Test optional credentials and offline access to saved records.
+- [x] **PWA-02 · Issue navigation.** Bring the relevant issue, field and source into view from the queue and workspace. Verify touch and keyboard focus at 390 × 844 with the viewer open and closed.
+- [x] **PWA-03 · Correction.** Implement [Split Workspace v1](docs/design/review-v1/a-split.png) with the original on the left and editable data on the right. Retain manual edits, reason capture and the permitted waiver path. Fixing one of two blockers must leave the other active.
+- [x] **PWA-04 · Completion.** Distinguish ready for export, approved and still blocked. Remove the redundant warning on clean approval. Check that later corrections invalidate previous approval.
+- [x] **PWA-05 · Navigation and home.** Prioritize upload, documents and review. Keep specialist tools accessible and show pending work ahead of aggregate counts on return.
+- [x] **PWA-06 · Regression.** Run `npm run check`, `npm run build` and the relevant mocked browser scenarios including `npm run e2e -- --only=review-flow`. Compare the implemented workspace with the chosen anchor at 1440, 768 and 390 px. Check long filenames, focus, errors and exported values.
+- [x] **PWA-07 · Demo mode.** Offer an [interactive sample](docs/PWA-USABILITY.md#interactive-demo) at `#/demo`. Preserve existing documents. Support suggested and manual corrections, approval, JSON, reset and exit without credentials.
+- [x] **PWA-08 · Review polish.** Group issue navigation with the summary, clarify field and viewer controls, and bring the completion status into view after the last issue.
+- [x] **PWA-09 · Consistent daily pages.** Pair uploads and demos on Home. Align document and queue headers, filters, statuses and empty states. Keep actions and labels visible when the sidebar narrows a table.
+- [x] **PWA-10 · Sample documents.** Add purchase and delivery orders alongside the invoice. Highlight line evidence and preserve saved edits across sample switches. Isolate resets and discard all samples on exit.
+
+- [x] **PWA-11 · Guided workspace.** Lead with a credential-free example and retain direct upload. Keep a separate sample library, pending queue, approval count and reset on exit.
+- [x] **PWA-12 · Three-way match.** Compare a purchase order, delivery and purchase invoice in demo and saved workspaces. Flag missing, conflicting or ambiguous values without changing approval status.
+- [x] **PWA-13 · Navigation and forms.** Pin the topbar, separate daily work from More tools and Settings, simplify the rail and drawer, keep the old agent route as Extraction history and disclose advanced options on demand.
+- [x] **PWA-14 · Display controls.** Support English and Simplified Chinese for daily tasks, light, dark and system appearance, three accent palettes and shared checkbox, spacing and heading styles.
+- [x] **PWA-15 · Specialist workflows.** Localize the main templates, labeling, validation, JSON and evaluation workflows. Group optional pricing and omit empty validation tables. Verify mobile navigation through More tools.
+- [x] **PWA-16 · Settings.** Separate provider configuration, display preferences and app storage. Keep provider credentials local to the browser. Preserve manual testing and explicit saving.
+- [x] **PWA-17 · Split fulfillment.** Select additional deliveries and invoices for one PO. Sum decimal quantities and amounts by description. Flag duplicate document numbers, missing rows, nonmatching prices and incomplete shipments.
+- [x] **PWA-18 · Guided split order.** Reconcile PO-4021 across two deliveries and two invoices, simulate a price difference, restore the price and reset without storage or provider calls.
+- [x] **PWA-19 · Review clarity.** Explain seeded extraction mistakes on the active issue, hide single-issue arrows, group tools by task and collapse reference tables.
+- [x] **PWA-20 · Local job management.** Connect to the loopback API, inspect queued and completed work, cancel a job and confirm an exact draft preview. Keep the service token in page memory.
+- [x] **PWA-21 · Invoice reconciliation.** Distinguish tax-inclusive rows from a pre-tax subtotal, show the gap, request printed charges and allow audited local completion of missing shipping and discount fields in Auto invoices.
+- [x] **PWA-22 · Developer invoice.** Provide an editable 28-field template, direct selection from the library, grouped output and coverage for multi-page documents and statement entries.
+- [x] **PWA-23 · Invoice checks.** Show signed adjustments and the difference in a vertical ledger. Check row prices, tax and SKU consistency. Cover review and export gates with `npm run test:invoices`.
+- [ ] Complete localization of technical diagnostics, raw rule descriptions and remaining specialist labels. Verify terminology and keyboard access with reviewers.
+
+The [implementation follow-up](docs/PWA-USABILITY.md#implementation-follow-up) maps the original findings to regression coverage.
+The gallery and mock examples are design references. The main library and queue use stored batches. The demo workspace reads its own in-memory examples.
+
+### Local verification · 2026-12-15
+
+The production build and `npm run check` passed with 1,217 Vitest cases and seven Node integration tests. The final build passed 13 focused Chrome scenarios including `invoice-adjustments`, `footer-lines`, `demo-invoice`, `split-demo`, `server-parity` and `tools-zh`. The bilingual adjustment check caught a spacing discrepancy and passed on the corrected build. A separate mock dashboard run verified local login, result inspection, ERP preview and confirmation, cancellation, mobile layout and disconnect.
+
+A private, local arithmetic check exercised six rows with and without separate row tax values. The contradictory subtotal remained blocked. The matching subtotal passed after shipping and the signed discount were supplied. This initial arithmetic check used only local inputs. These checks verify calculations on supplied values, not extraction accuracy.
+
+### Invoice extraction checks · 2026-12-15
+
+An authorized Auto extraction sent two supplied images to OpenAI and Anthropic. Each provider matched 48 of 48 and 54 of 54 expected values on those two images. Checks covered selected identifiers, document amounts, row counts, codes, units and numeric cells. They excluded address accuracy and free text. Matching the printed values preserved a source discrepancy in the first invoice. The second reconciled with shipping and a signed discount. Neither image was added to the repository or submitted to an ERP.
+
+The final `npm run check` passed 1,227 Vitest cases and seven Node integration tests. `npm run test:invoices` passed its 72 focused tests and all 19 Chrome scenarios with no skips or retries. The focused tests are part of the full Vitest count.
+
+These real calls preceded the optional row tax-rate prompt update. A local replay checked the new rules against the captured values. The 28-field Targeted workflow and multi-page cases use controlled fixtures.
+
+### Local verification · 2026-12-14
+
+With explicit permission, `npm run server:live` ran the fictional INV-1048 PDF through OpenAI and Anthropic. Both returned the expected invoice and PO references, date, currency, total and row count, with an exportable transaction. The private temporary job store was removed. This was a one-invoice smoke test before the changes to the adjustment prompt. It is separate from the mock suite and the six-case evaluation backlog.
+
+A separate browser check against an isolated loopback API and ERP simulator covered authenticated job inspection, blocked drafts, cancellation, returning from the confirmation dialog, one confirmed draft, disconnect and mobile layout. Production ERP integration remains unverified.
+
+The final production build passed 12 focused browser scenarios. `npm run check` passed 1,215 Vitest tests and four Node integration tests. The specialist UI and split-delivery scenarios include `split-match`, `tools-zh`, `server-parity`, `guided-workspace`, `label-studio`, `byok`, `templates`, `validation`, `json-explorer`, `evaluation`, `evaluation-own-documents` and `theme-sidebar` against a production build with synthetic data. An initial timeout processing the 30-page labeling fixture did not recur in either the isolated retry or the full focused rerun. Chinese layouts were checked at 320, 390 and 1440 CSS pixels. Service tests start on loopback with temporary storage. The standalone Node entry point also passed a separate health check. Neither test path used live provider credentials.
+
+The onboarding, navigation and matching pass completed `npm run check` (1,213 tests across 74 files) and a production PWA build. Mocked Chrome covered 27 distinct scenarios across runs, including `guided-workspace`, the pinned-header scenarios, drawer and rail changes, offline use, template selection and the full review flow. The first run exposed outdated shell and template expectations. Both passed after updating the first-use target and link label. Separate checks covered Simplified Chinese, dark teal, phone widths down to 320 CSS pixels and the desktop layout at 1440. The saved-document picker test covers removing a selected invoice without silently choosing another. No live extraction or ERP posting was tested.
+
+The daily pages and three sample documents passed `npm run check` (993 tests in 73 files), the production PWA build and 19 mocked Chrome scenarios. These included `demo-invoice`, `demo-orders`, `search-docs`, `review-navigation`, `review-flow`, `shell`, `workspace-desktop`, `workspace-divider`, `mobile`, `sidebar-layout`, `theme-sidebar`, `byok`, `offline`, `sections`, `footer-lines`, `add-row`, `customize-fields`, `targeted-mode` and `upload-single-image`. Long filenames fit the records area at 320, 390, 768, 1024, 1200 and 1440 CSS pixels. The walkthrough checked switching and resetting samples, original row highlights, mobile excerpts, approved JSON values and storage isolation. No live provider was used.
+
+The demo and review updates passed `npm run check` (989 tests in 73 files) and a production PWA build. Fourteen mocked Chrome scenarios passed — `demo-invoice`, `workspace-desktop`, `review-navigation`, `review-flow`, `workspace-divider`, `sections`, `footer-lines`, `add-row`, `mobile`, `shell`, `offline`, `byok`, `theme-sidebar` and `customize-fields`. The demo scenario compared the clean download with the JSON preview, checked the review history and confirmed that the sample made no provider requests or changes to stored batches. Visual checks covered widths from 320 to 1440 CSS pixels.
+
+The desktop pass completed `npm run check` with 989 tests across 73 files and a production build. Twelve mocked browser scenarios passed — `workspace-desktop`, `workspace-divider`, `review-navigation`, `review-flow`, `theme-sidebar`, `sidebar-layout`, `sections`, `footer-lines`, `mobile`, `shell`, `add-row` and `byok`. The public invoice was reviewed again at 390, 768 and 1440 CSS pixels in isolated browser profiles.
+
+The [public invoice walkthrough](docs/PWA-USABILITY.md#public-invoice-walkthrough) passed at 390, 768 and 1440 CSS pixels with simulated extraction. `npm run check` passed 987 tests across 73 files. After widening the excerpt, the production build, SSOT check and 58 focused tests passed.
+
+The earlier excerpt build passed eight mocked scenarios covering the related workflows — `review-navigation`, `review-flow`, `sections`, `footer-lines`, `workspace-divider`, `mobile`, `label-studio` and `customize-fields`.
+
+The initial 01–03 rollout also passed the following 21 [mocked Chrome scenarios](docs/E2E.md) with the deterministic test build ID. Additional viewport checks are recorded in the usability review.
+
+`add-row`, `byok`, `customize-fields`, `footer-lines`, `mobile`, `network-failure-retry`, `offline`, `review-flow`, `review-navigation`, `search-docs`, `sections`, `shell`, `sidebar-layout`, `statement-entries`, `targeted-mode`, `template-library`, `theme-sidebar`, `top-bar-scroll`, `top-bar-scroll-mobile`, `validation`, `workspace-divider`.
+
+Live AI, physical device testing, a release update and ERP delivery remain outside this check.
+
+## Background API
+
+Follow the [server design and acceptance checks](docs/DESIGN-SERVER-MODE.md). The API has no dependency on visual selection.
+
+- [x] **API-01 · Node feasibility.** Render a synthetic PDF with a Node page source and run shared extraction using an injected provider response without Vite or browser storage.
+- [x] **API-02 · Result parity.** Compare the same invoice and two mocked responses in the PWA and Node with `server-parity`. Match fields, lines, amounts, issue codes and eligible IDs.
+- [x] **API-03 · Local job lifecycle.** Implement authenticated multipart submission, polling, FIFO queue, timeout, cancellation, idempotent retries and disk retention. Check saturation, restart, expiry and credential handling.
+- [x] **API-04 · Example ERP adapter.** Exercise an eligible and blocked invoice. Repeated consumption upserts the same draft ID in a simulated ERP. No external posting.
+- [x] **API-05 · Independent startup.** Document configuration, local storage and `npm run server`. Verify API liveness without the PWA and exercise browser uploads without a running API.
+- [x] **API-06 · Server configuration.** Read server-only keys from the private root environment file. Test OpenAI and Anthropic on the bundled synthetic invoice with explicit consent.
+- [x] **API-07 · Job management.** Return bounded authenticated summaries, restrict browser origins and retain job metadata separately from extracted content.
+- [x] **API-08 · REST draft connector.** Support a private ERP, field renaming and explicit confirmation. Test mapping, blocked documents, stale previews, concurrent attempts, uncertain acknowledgments, retries and restart against a loopback receiver.
+- [ ] Compare real model quality on the six-case baseline. Add a server-backed Evaluation runner if required.
+- [ ] Before deployment, confirm the private ERP draft endpoint, receipt schema, mapping and unique keys, provision protected storage, choose retention and review access, HTTPS, rate limits and callback policy. Container deployment and live ERP writes are outside the local preview.

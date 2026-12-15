@@ -29,7 +29,7 @@ it('saves tool toggles, resets defaults and filters persisted run details', asyn
     await act(async () => { select.value = 'validated'; select.dispatchEvent(new Event('change', { bubbles: true })); });
     expect(host.textContent).toContain('No runs');
     expect(host.textContent).not.toContain('invoice.pdf');
-    const toggle = [...host.querySelectorAll('label')].find(e => e.textContent === 'crop_zoom')!.querySelector('input')!;
+    const toggle = [...host.querySelectorAll('label')].find(e => e.textContent === 'Zoom into small print')!.querySelector('input')!;
     await act(async () => toggle.click()); await click('Save agent configuration');
     expect(loadAgentConfig('custom').tools.crop_zoom).toBe(false);
     expect([...document.querySelectorAll('[role="status"]')].some(e => e.textContent?.includes('saved'))).toBe(true);

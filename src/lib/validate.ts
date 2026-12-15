@@ -1,6 +1,7 @@
 import { DOCUMENT_TYPES, type DocumentType, type LineItem } from './types';
 import type { ExtractionProfile, ProfileField } from './agent/contract';
 import { normalizeDecimal } from '../contract/decimal';
+import { accountingValue } from './footerLines';
 import { isIsoDate } from './standards';
 export { REQUIRED_FIELDS } from './standards';
 
@@ -57,7 +58,7 @@ export function checkProfileOutput(value: unknown, profile: ExtractionProfile): 
   const normalize = (field: ProfileField, value: unknown): unknown => {
     if (value === null || value === undefined || value === '') return null;
     if (field.type === 'amount' || field.type === 'quantity') {
-      const n = normalizeDecimal(value);
+      const n = normalizeDecimal(field.type === 'amount' ? accountingValue(field.key, value) : value);
       if (n === null) throw new Error(`${field.key}: expected decimal`);
       return n;
     }

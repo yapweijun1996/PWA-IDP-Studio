@@ -7,6 +7,7 @@ import { invoiceInput } from '../contract/fixtures';
 import type { Batch } from '../contract/types';
 import { batchSummary } from '../contract/view';
 import { recomputeIssues } from '../contract/review';
+import { Match } from './pages/Match';
 import { Home } from './pages/Home';
 import { Documents } from './pages/Documents';
 import { ReviewQueue } from './pages/ReviewQueue';
@@ -61,12 +62,38 @@ it('Home keeps the Recent uploads caption available while hiding the duplicate h
   const caption = container.querySelector('caption')!;
   expect(caption.classList.contains('ds-visually-hidden')).toBe(true);
   expect(caption.textContent).toBe('Recent uploads');
-  expect(container.querySelector('.ds-row-between h2')?.textContent).toBe('Recent uploads');
-  const recentUploadsHeader = container.querySelector('.ds-row-between h2')?.parentElement!;
+  expect(container.querySelector('.studio-records .ds-row-between h2')?.textContent).toBe('Recent uploads');
+  const recentUploadsHeader = container.querySelector('.studio-records .ds-row-between h2')?.parentElement!;
   expect(recentUploadsHeader.classList.contains('ds-card-header')).toBe(true);
   expect(recentUploadsHeader.classList.contains('ds-row-between')).toBe(true);
   expect(container.querySelector('a[href="#/documents"]')?.textContent).toBe('View all');
 });
+it('links all local demos without adding sample records to Home', async () => {
+  await render(<Home docs={[]} settings={loadSettings()} busy={null} onFiles={() => {}} />);
+  expect(Array.from(container.querySelectorAll('.intro-docs a'), link => link.getAttribute('href')))
+    .toEqual(['#/demo', '#/demo/purchase-order', '#/demo/delivery-order']);
+  expect(container.querySelectorAll('tbody tr')).toHaveLength(0);
+  expect(container.querySelector('a[href="#/demo/workspace"]')).not.toBeNull();
+  expect(container.querySelector('.studio-setup')).toBeNull();
+  expect(container.querySelector('[role="radiogroup"]')?.closest('[hidden]')).not.toBeNull();
+});
+
+it('resets the library search and both filters together', async () => {
+  const docs = [fixture('alpha'), fixture('beta')];
+  function Page() {
+    const [search, setSearch] = useState('alpha');
+    return <Documents docs={docs} search={search} onClearSearch={() => setSearch('')} onDeleted={() => {}} />;
+  }
+  await render(<Page />);
+  await select(container.querySelector('[aria-label="Status filter"]')!, 'failed');
+  await select(container.querySelector('[aria-label="Document type filter"]')!, 'purchase_invoice');
+  expect(container.textContent).toContain('No matching uploads');
+  await click(button('Reset'));
+  expect(container.querySelectorAll('tbody tr')).toHaveLength(2);
+  expect(Array.from(container.querySelectorAll('select'), control => control.value)).toEqual(['all', '']);
+  expect(container.querySelector('nav[aria-label="Pagination"]')).toBeNull();
+});
+
 it('Home describes the selected extraction mode and places provider disclosure before upload', async () => {
   await render(<Home docs={[]} settings={loadSettings()} busy={null} onFiles={() => {}} />);
   expect(container.querySelector('nav[aria-label="Breadcrumb"]')).toBeNull();
@@ -109,10 +136,10 @@ it('Review Queue orders by blockers and omits validated and approved transaction
   expect(container.querySelector('tbody td')!.textContent).toBe('bad.pdf');
   expect(reviewRows(docs).map(r => r.batch.batch.batch_id)).toEqual(['bad', 'mild']);
 });
-it('nav links every Studio page, hides zero review badge and keeps the disabled-item contract', async () => {
+it('nav prioritizes daily work, hides zero review badge and keeps the disabled-item contract', async () => {
   const items = [...navItems('home', 0), { href: '#/future', label: 'Future', icon: 'tag' as const, disabled: true, reason: 'Coming soon' }];
   await render(<Sidebar items={items} />);
-  for (const [label, href] of [['Label Studio', '#/label-studio'], ['Templates', '#/templates'], ['JSON Explorer', '#/json-explorer'], ['AI Agents', '#/ai-agents'], ['Validation', '#/validation']]) {
+  for (const [label, href] of [['Home', '#/'], ['Documents', '#/documents'], ['Review Queue', '#/review'], ['Three-way match', '#/match'], ['More tools', '#/tools'], ['Settings', '#/settings']]) {
     const link = Array.from(container.querySelectorAll('a')).find(n => n.querySelector('span')?.textContent === label)!;
     expect(link.getAttribute('href')).toBe(href); expect(link.getAttribute('aria-disabled')).toBeNull();
   }
@@ -141,19 +168,28 @@ it('Workspace selects field evidence on its page, records reason and enables app
   await render(<Page />);
   expect(button('Approve').disabled).toBe(true); expect(container.textContent).toContain('blocking issues before approval');
   expect(container.querySelectorAll('.ds-notice')).toHaveLength(1);
-  expect(container.querySelector('.ds-notice')?.textContent).toContain('blockers.');
+  expect(container.querySelector('.ds-notice')?.textContent).toContain('2 blockers.');
   await click(container.querySelector('a[href="#workspace-issues"]')!);
+  expect(document.activeElement?.id).toBe('workspace-issues');
+  expect(button('Correct Currency')).toBeDefined();
+  expect(button('Waive')).toBeUndefined();
   expect(Array.from(container.querySelectorAll('[role="tab"]')).find(n => n.textContent?.startsWith('Issues'))?.getAttribute('aria-selected')).toBe('true');
   await click(Array.from(container.querySelectorAll('[role="tab"]')).find(n => n.textContent === 'Fields')!);
   await click(button('Details for Supplier name')); await click(button('View source for Supplier name'));
   expect(container.textContent).toContain('Page 2 of 2');
   await vi.waitFor(() => expect(container.querySelector('[data-testid="bbox"]')?.getAttribute('aria-label')).toContain('Supplier name (selected)'));
+  await click(button('Edit Supplier name'));
+  expect(container.querySelector('form .ds-excerpt figcaption')?.textContent).toBe('Original · Page 2');
+  await click(button('Cancel'));
+  expect(saved).toBeUndefined();
   await click(button('Edit Currency')); await input(container.querySelector('[aria-label="Edit currency"]') ?? container.querySelector('form input')!, 'SGD');
   const reason = container.querySelectorAll('form input')[1] as HTMLInputElement; await input(reason, 'Checked original');
   await act(async () => { container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
   await vi.waitFor(() => expect(saved?.transactions[0].data.currency).toBe('SGD'));
   expect(saved?.reviews.at(-1)?.reason).toBe('Checked original'); await vi.waitFor(() => expect(button('Approve').disabled).toBe(false)); // `saved` is set before React shows the new document
   await click(button('Approve')); await vi.waitFor(() => expect(saved?.transactions[0].status).toBe('approved'));
+  await vi.waitFor(() => expect(container.textContent).toContain('Approved · Ready for export'));
+  expect(container.querySelector('a[href="#workspace-issues"]')).toBeNull();
 });
 it('Workspace separates confidence from field validation and locates a matching issue in the PDF', async () => {
   let doc = fixture('validation-source');
@@ -163,6 +199,8 @@ it('Workspace separates confidence from field validation and locates a matching 
   await putFile(doc.source_files[0].file_id, new Blob(['image'], { type: 'image/png' }));
   await render(<Workspace doc={doc} onSaved={() => {}} />);
   const row = [...container.querySelectorAll('.workspace-field')].find(e => e.querySelector('strong')?.textContent === 'Total amount')!;
+  expect(row.textContent).toContain('Validation error');
+  await click(button('Details for Total amount'));
   expect(row.textContent).toContain('Extraction confidence: 100%');
   expect(row.textContent).toContain('Validation result: line amounts do not match total.');
   await click(Array.from(container.querySelectorAll('[role="tab"]')).find(n => n.textContent?.startsWith('Issues'))!);
@@ -309,4 +347,74 @@ it('Home: while extraction runs the card shows Processing and blocks retry and d
   expect(button('Retry extraction')).toBeUndefined(); expect(button('Delete upload').disabled).toBe(true); expect(button('Open in Workspace').disabled).toBe(false);
   await render(<Home docs={[unprocessed('broken', 'failed')]} settings={loadSettings()} busy={null} onFiles={() => {}} onRetry={() => {}} onDeleted={() => {}} />);
   expect(container.textContent).toContain('Failed'); expect(button('Retry extraction').disabled).toBe(false);
+});
+
+it('Review Queue combines search and status filters and resets them without changing priority', async () => {
+  const doc = fixture('pending');
+  doc.transactions[0].data.currency = '';
+  await render(<ReviewQueue docs={[recomputeIssues(doc)]} />);
+  await input(container.querySelector('input[type="search"]')!, 'abc trading');
+  expect(container.querySelector('tbody td')?.textContent).toBe('pending.pdf');
+  await select(container.querySelectorAll('select')[2], 'other');
+  expect(container.textContent).toContain('No matching transactions');
+  await click(button('Reset'));
+  expect(container.querySelector('tbody td')?.textContent).toBe('pending.pdf');
+});
+
+it('Documents intersects file type with status and search', async () => {
+  const doc = fixture('type-filter');
+  const other = fixture('other');
+  other.documents[0].document_type = 'unknown';
+  await render(<Documents docs={[doc, other]} search=".pdf" onDeleted={() => {}} />);
+  await select(container.querySelector('[aria-label="Document type filter"]')!, 'purchase_invoice');
+  expect(container.querySelectorAll('tbody tr')).toHaveLength(1);
+  expect(container.querySelector('tbody td')?.textContent).toBe('type-filter.pdf');
+  await select(container.querySelector('[aria-label="Status filter"]')!, 'failed');
+  expect(container.textContent).toContain('No matching uploads');
+});
+
+it('opens the matching line item correction from the review panel and requires a reason', async () => {
+  const doc = fixture('cell-review');
+  const rows = doc.transactions[0].data.line_items as { amount: string }[];
+  rows[0].amount = 'bad';
+  let saved: Batch | undefined;
+  await render(<Workspace doc={recomputeIssues(doc)} onSaved={next => { saved = next; }} />);
+  await click(button('Correct Amount row 1'));
+  expect(container.querySelectorAll('form')).toHaveLength(1);
+  expect(container.querySelector('.ds-review-panel form label')?.textContent).toBe('Edit Amount row 1');
+  const inputs = container.querySelectorAll('form input');
+  expect(document.activeElement).toBe(inputs[0]);
+  expect(button('Save correction').disabled).toBe(true);
+  await input(inputs[0] as HTMLInputElement, '1280.00');
+  await input(inputs[1] as HTMLInputElement, 'Read from printed row');
+  await act(async () => {
+    button('Save correction').click();
+    await vi.waitFor(() => expect(saved?.reviews.at(-1)?.reason).toBe('Read from printed row'));
+  });
+  expect(saved?.transactions[0].data.line_items).toEqual([expect.objectContaining({ amount: '1280.00' })]);
+});
+
+it('requires a new choice if a selected saved purchase invoice disappears', async () => {
+  const docs = ['order', 'delivery', 'first', 'second'].map(id => fixture(id));
+  docs[0].transactions[0].transaction_type = 'purchase_order';
+  docs[1].transactions[0].transaction_type = 'delivery_order';
+  const onChange = vi.fn();
+  await render(<Match docs={docs} onChange={onChange} />);
+  const picker = container.querySelector('select')!;
+  expect(picker.options).toHaveLength(3);
+  await select(picker, picker.options[1].value);
+  const chosen = onChange.mock.calls[0][0];
+  await render(<Match docs={docs} chosen={chosen} onChange={onChange} />);
+  expect(container.querySelector('.comparison')).toBeTruthy();
+  await click(container.querySelector('.match-extra input')!);
+  const multiple = onChange.mock.calls[1][0];
+  expect(multiple.extra.purchase_invoice).toHaveLength(1);
+  await render(<Match docs={docs} chosen={multiple} onChange={onChange} />);
+  expect(container.querySelectorAll('a[href*=\"/doc/\"]')).toHaveLength(4);
+  await render(<Match docs={docs.filter(b => b.batch.batch_id !== 'first')} chosen={chosen} onChange={onChange} />);
+  expect(container.querySelector('.comparison')).toBeNull();
+  const remaining = container.querySelector('select')!;
+  expect(remaining.value).toBe('');
+  await select(remaining, remaining.options[1].value);
+  expect(onChange.mock.calls[2][0].purchase_invoice).toContain('/doc/second/');
 });

@@ -10,7 +10,7 @@ top-left origin). Values are normalized like the extraction prompt asks (ISO dat
 `expected.json`: `documents[]` each with `document_type`, `page_range`, `fields[]` (`key,value,printed,page,bbox,optional?`),
 `line_items[]` (`key -> {value,page,bbox}`), optional `totals`, and `meta` (locale, currency mode, date/money style, watermark,
 carry-forward). Top level: `quality`, `tags`, `page_count`, `noise_pages`, and `group` for three-way sets.
-Fields marked `optional` (shipping_fee, discount, rounding) are not in the standard key list; do not penalise a miss.
+The synthetic evaluator treats shipping_fee, discount and rounding marked `optional` as optional even when Auto explicitly requests a printed charge.
 Description ground truth is the item text plus its second line; serial/lot remark lines are not part of it.
 
 ## Presets

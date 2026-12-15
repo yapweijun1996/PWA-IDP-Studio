@@ -9,3 +9,5 @@ dev-dist
 artifacts/
 # Local-only test inputs (real sample documents); never committed.
 test/
+server/.build/
+!.env.example

@@ -14,5 +14,5 @@
     "isolatedModules": true,
     "types": ["vite/client", "vite-plugin-pwa/client"]
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "server/engine.ts", "vite.config.ts"]
 }

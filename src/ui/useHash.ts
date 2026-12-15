@@ -1,6 +1,9 @@
+import { samples, type Sample } from './demo/catalog';
 import { useEffect, useState } from 'react';
 
-export type Route = { name: 'home' | 'documents' | 'review' | 'settings' | 'design' | 'notfound' | 'labels' | 'templates' | 'explorer' | 'agents' | 'validation' | 'evaluation' } | { name: 'doc'; id: string; transactionId?: string };
+const demoTabs = ['workspace', 'documents', 'review', 'match', 'split'] as const;
+export type DemoTab = typeof demoTabs[number];
+export type Route = { name: 'home' | 'documents' | 'review' | 'settings' | 'tools' | 'jobs' | 'match' | 'design' | 'notfound' | 'labels' | 'templates' | 'explorer' | 'agents' | 'validation' | 'evaluation' } | { name: 'demo'; sample: Sample } | { name: 'demo'; tab: DemoTab } | { name: 'doc'; id: string; transactionId?: string };
 
 /** Studio pages: hash segment -> route name. */
 export const STUDIO_ROUTES: Record<string, 'labels' | 'templates' | 'explorer' | 'agents' | 'validation' | 'evaluation'> = { 'label-studio': 'labels', templates: 'templates', 'json-explorer': 'explorer', 'ai-agents': 'agents', validation: 'validation', evaluation: 'evaluation' };
@@ -8,8 +11,12 @@ export const STUDIO_ROUTES: Record<string, 'labels' | 'templates' | 'explorer' |
 export function parse(hash: string): Route {
   if (hash === '' || hash === '#' || hash === '#/') return { name: 'home' };
   if (!hash.startsWith('#/')) return { name: 'notfound' };
+  const sample = samples.find(item => item.href === hash);
+  if (sample) return { name: 'demo', sample };
+  const tab = demoTabs.find(key => hash === '#/demo/' + key);
+  if (tab) return { name: 'demo', tab };
   const p = hash.slice(2).split('/');
-  if (p.length === 1 && ['documents', 'review', 'settings', 'design'].includes(p[0])) return { name: p[0] as 'documents' | 'review' | 'settings' | 'design' };
+  if (p.length === 1 && ['documents', 'review', 'settings', 'tools', 'jobs', 'match', 'design'].includes(p[0])) return { name: p[0] as 'documents' | 'review' | 'settings' | 'tools' | 'jobs' | 'match' | 'design' };
   if (p.length === 1 && Object.hasOwn(STUDIO_ROUTES, p[0])) return { name: STUDIO_ROUTES[p[0]] };
   if (p[0] === 'doc' && p[1] && p.length <= 3 && (p.length === 2 || p[2])) {
     try { return { name: 'doc', id: decodeURIComponent(p[1]), transactionId: p[2] ? decodeURIComponent(p[2]) : undefined }; }

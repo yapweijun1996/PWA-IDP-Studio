@@ -1,16 +1,20 @@
 import type { Batch, Issue, Transaction, Value } from './types';
-import { normalizeDecimal, sumDecimals, decimalEquals } from './decimal';
+import { normalizeDecimal, sumDecimals, decimalEquals, toScaled } from './decimal';
 import { REQUIRED_FIELDS, TAX_AMOUNT_KEY, isIsoDate, isIsoCurrency } from '../lib/standards';
+import { checkInvoiceRows } from './invoiceRows';
 import { adjustmentOf } from '../lib/footerLines';
 import { validateBatch, exportEligibleTransactions } from './validate';
 import { ruleCatalogEntry } from './ruleCatalog';
 
 export const pointerFor = (key: string) => '/' + key.replace(/~/g, '~0').replace(/\//g, '~1');
-export const decimalKey = (key: string) => /(amount|price|total|quantity)/i.test(key) || /^(debit|credit|(?:opening_|closing_|running_)?balance)$/.test(key);
+export const decimalKey = (key: string) => key === 'shipping_fee' || /(amount|price|total|quantity)/i.test(key) || /^(debit|credit|(?:opening_|closing_|running_)?balance)$/.test(key);
 /** A footer line (shipping, discount, rounding …) as it changes the total: `amount` is signed, so a discount is negative. */
 export interface FooterLine { key: string; amount: string }
 /** How the row amounts of a transaction compare with its grand total; `ok` is what the TOTALS_MISMATCH rule decides. */
-export interface TotalsCheck { net: string; tax: string | null; lines: FooterLine[]; total: string; ok: boolean }
+export interface TotalsCheck {
+  net: string; tax: string | null; lines: FooterLine[]; total: string; ok: boolean;
+  calculation?: { taxIncluded: boolean; beforeTax: string; subtotal: string | null; subtotalGap: string | null; adjusted: string; gap: string };
+}
 const negate = (amount: string) => amount.startsWith('-') ? amount.slice(1) : `-${amount}`;
 /**
  * The line sum against `total_amount`, or null when the rule does not apply (no total, no rows, a row without a numeric
@@ -36,10 +40,56 @@ export function reconcileTotals(tx: Transaction): TotalsCheck | null {
     const amount = effect ? normalizeDecimal(value) : null;
     if (effect && amount !== null) lines.push({ key, amount: effect === 'subtract' ? (amount.startsWith('-') ? amount : negate(amount)) : amount });
   }
-  const without = tax === null ? [net] : [net, sumDecimals([net, tax])];
-  const candidates = lines.length ? [...without, ...without.map(base => sumDecimals([base, ...lines.map(line => line.amount)]))] : without;
-  return { net, tax, lines, total, ok: candidates.some(candidate => decimalEquals(candidate, total)) };
+  // Confirm tax inclusion from independent quantity × price calculations, never from the desired grand total.
+  const subtotal = normalizeDecimal(tx.data.subtotal_amount);
+  const taxIncluded = tax !== null && includesTax(rows, net, tax);
+  if (tax !== null && (taxIncluded || (subtotal !== null && decimalEquals(net, subtotal) && toScaled(tax) > 0n))) {
+    const beforeTax = taxIncluded ? sumDecimals([net, negate(tax)]) : net;
+    const subtotalGap = subtotal !== null && !decimalEquals(beforeTax, subtotal) ? sumDecimals([beforeTax, negate(subtotal)]) : null;
+    const adjusted = sumDecimals([beforeTax, tax, ...lines.map(line => line.amount)]);
+    const gap = sumDecimals([adjusted, negate(total)]);
+    return { net, tax, lines, total, calculation: { taxIncluded, beforeTax, subtotal, subtotalGap, adjusted, gap },
+      ok: subtotalGap === null && decimalEquals(adjusted, total) };
+  }
+  const values = { net, tax, lines, total };
+  return { ...values, ok: decimalEquals(totalsLedger(values).adjusted, total) };
 }
+
+/** Select one complete equation for validation and display. Prefer including every adjustment. */
+export function totalsLedger({ calculation, net, tax, lines, total }: Omit<TotalsCheck, 'ok'>) {
+  if (calculation) return { ...calculation, applyLines: true, applyTax: true };
+  const candidates = (lines.length ? [true, false] : [true]).flatMap(applyLines =>
+    (tax === null ? [false] : [true, false]).map(applyTax => {
+      const adjusted = sumDecimals([net, applyTax ? tax! : '0', ...(applyLines ? lines.map(line => line.amount) : [])]);
+      return { taxIncluded: false, beforeTax: net, subtotal: null, subtotalGap: null, applyLines, applyTax, adjusted,
+        gap: sumDecimals([adjusted, negate(total)]) };
+    }));
+  return candidates.find(candidate => decimalEquals(candidate.adjusted, total)) ?? candidates[0];
+}
+
+function includesTax(rows: Value[], gross: string, tax: string) {
+  if (toScaled(tax) <= 0n) return false;
+  // Products carry twice the input scale. Compare at that precision without rounding individual rows.
+  const unit = toScaled('1');
+  let products = 0n;
+  for (const row of rows) {
+    if (!row || typeof row !== 'object' || Array.isArray(row)) return false;
+    const quantity = normalizeDecimal(row.quantity);
+    const price = normalizeDecimal(row.unit_price);
+    const amount = normalizeDecimal(row.amount);
+    if (quantity === null || price === null || amount === null || toScaled(quantity) <= 0n) return false;
+    const product = toScaled(quantity) * toScaled(price);
+    const extra = toScaled(amount) * unit - product;
+    if (extra < 0n) return false;
+    if ((row.line_tax_amount ?? row.tax_amount) != null) {
+      const printed = normalizeDecimal(row.line_tax_amount ?? row.tax_amount);
+      if (printed === null || extra !== toScaled(printed) * unit) return false;
+    }
+    products += product;
+  }
+  return products === (toScaled(gross) - toScaled(tax)) * unit;
+}
+
 export function businessIssues(batch: Batch): Issue[] {
   const issues: Issue[] = [];
   const add = (scope: Issue['scope'], target_id: string, rule_code: string, severity: Issue['severity'], message: string) => {
@@ -82,7 +132,14 @@ export function businessIssues(batch: Batch): Issue[] {
     };
     walk(tx.data);
     const totals = reconcileTotals(tx);
-    if (totals && !totals.ok) add('transaction', tx.transaction_id, 'TOTALS_MISMATCH', 'blocking', '/total_amount: line amounts do not match total.');
+    if (totals && !totals.ok) add('transaction', tx.transaction_id, 'TOTALS_MISMATCH', 'blocking', totals.calculation?.subtotalGap
+      ? '/subtotal_amount: quantities and unit prices do not match the printed subtotal.'
+      : '/total_amount: line amounts do not match total.');
+    for (const finding of checkInvoiceRows(tx, totals?.calculation?.taxIncluded).findings) {
+      const detail = finding.expected !== undefined ? ` · expected ${finding.expected}, found ${finding.actual}` : '';
+      add('transaction', tx.transaction_id, finding.code, finding.code === 'INVOICE_SKU' ? 'warning' : 'blocking',
+        `${finding.pointer}: ${finding.reason}${detail}.`);
+    }
     for (const key of Object.keys(tx.data).filter(k => k !== 'line_items')) {
       const pointer = pointerFor(key);
       if (!tx.field_evidence[pointer]?.length) add('transaction', tx.transaction_id, 'FIELD_WITHOUT_EVIDENCE', 'info', `${pointer}: no bounding box evidence.`);

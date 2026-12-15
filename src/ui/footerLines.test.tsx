@@ -7,6 +7,7 @@ import { clearLocalData } from './storage';
 import { saveBatchMode } from '../lib/profiles';
 import type { ExtractionProfile } from '../lib/agent/contract';
 import { buildBatch } from '../contract/build';
+import { refreshIssues } from '../contract/rules';
 import { invoiceInput } from '../contract/fixtures';
 import type { Batch } from '../contract/types';
 
@@ -28,6 +29,18 @@ beforeEach(async () => {
 afterEach(() => { act(() => root.unmount()); container.remove(); });
 
 describe('the footer check with shipping, discount and tax lines', () => {
+  it('shows the same signed adjustments and tax at the decision point and hides unavailable evidence', async () => {
+    const doc = invoice({ discount: '5.00', shipping_fee: '2.00', tax_amount: '1.20', total_amount: '8.00' }, ['10.00']);
+    await render(refreshIssues(doc));
+    const panel = container.querySelector('.ds-review-panel')!;
+    const breakdown = 'Rows add up to 10.00 · discount -5.00 · shipping fee 2.00 · tax 1.20';
+    for (const entry of breakdown.split(' · ')) expect(check()).toContain(entry);
+    expect(check()).toContain('Calculated total 8.20');
+    expect(check()).toContain('Difference 0.20');
+    expect(panel.textContent).toContain(breakdown + '. Extracted total 8.00');
+    expect(panel.querySelector('.ds-excerpt')).toBeNull();
+  });
+
   it('lists each line that is counted, with its effect on the total, and says it matches', async () => {
     await render(invoice({ discount: '45.00', shipping_fee: '25.00', tax_amount: '38.70', total_amount: '468.70' }, ['200.00', '150.00', '100.00']));
     const text = check();
@@ -50,7 +63,10 @@ describe('the footer check with shipping, discount and tax lines', () => {
 
   it('keeps showing only the rows, tax and total when there are no other lines', async () => {
     await render(invoice({ tax_amount: '53.88', total_amount: '727.38' }, ['673.50']));
-    expect(check()).toBe('Rows add up to 673.50 · tax 53.88 · grand total 727.38Matches');
+    expect(check()).toContain('Matches');
+    expect([...footer().querySelectorAll('dl > div')].map(row => row.textContent)).toEqual([
+      'Rows add up to 673.50', 'tax 53.88', 'Calculated total 727.38', 'Printed grand total 727.38', 'Difference 0.00',
+    ]);
   });
 
   it('counts a line a template named like a charge, and leaves out text such as a shipping address', async () => {

@@ -1,11 +1,11 @@
 import { loadBatchMode, saveBatchMode } from '../lib/profiles';
 import type { AgentStep, ExtractionProfile } from '../lib/agent/contract';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { deleteBatch, getBatch, getFile, getWindowedState, listBatches, putBatch, putFile, putWindowedProgress, type WindowedState } from '../lib/db';
 import { runWindowedExtraction } from '../lib/windowed';
 import { putRun, type RunTrace } from '../lib/db';
 import { modelFor } from '../lib/settings';
-import { imageLimits } from '../lib/providers';
+import { imageLimits, setupProblem } from '../lib/providers';
 import { pageManifest } from '../lib/pdf';
 import { loadSettings, type Settings } from '../lib/settings';
 import { sha256 } from '../lib/hash';
@@ -13,13 +13,19 @@ import { migrateStore } from '../lib/migrateStore';
 import { buildBatch } from '../contract/build';
 import { recomputeIssues } from '../contract/review';
 import type { Batch, MediaType } from '../contract/types';
+import { useLocale } from '../ds/locale';
+import { DisplayControls } from './DisplayControls';
+import { Match, type MatchSelection } from './pages/Match';
+import { Jobs } from './pages/Jobs';
+import { Tools } from './pages/Tools';
+import { Demo } from './pages/Demo';
 import { Home } from './pages/Home';
 import { SettingsPage } from './pages/Settings';
 import { Documents } from './pages/Documents';
-import { ReviewQueue } from './pages/ReviewQueue';
+import { emptyQueueFilters, ReviewQueue } from './pages/ReviewQueue';
 import { navItems, reviewRows } from './nav';
 import { APP_VERSION, BUILD_ID } from './version';
-import { AppShell, Button, Notice, OnlineStatus, SearchInput, Spinner, useOnlineStatus } from '../ds';
+import { AppShell, Button, Notice, SearchInput, Spinner, useOnlineStatus } from '../ds';
 import { ComponentSheet } from '../ds/ComponentSheet';
 import { UpdatePrompt } from './UpdatePrompt';
 import { go, useRoute } from './useHash';
@@ -34,6 +40,8 @@ import { NotFound } from './pages/NotFound';
 
 export function App() {
   const route = useRoute();
+  const { zh, t } = useLocale();
+  useEffect(() => { document.scrollingElement?.scrollTo?.({ top: 0, behavior: 'instant' }); }, [route]);
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const [docs, setDocs] = useState<Batch[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
@@ -44,6 +52,10 @@ export function App() {
   const online = useOnlineStatus();
   const [offlineUpload, setOfflineUpload] = useState(false);
   useEffect(() => { if (online) setOfflineUpload(false); }, [online]);
+  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
+  const [matchSelection, setMatchSelection] = useState<MatchSelection>({});
+  const [queueFilters, setQueueFilters] = useState(emptyQueueFilters);
+  const queue = useMemo(() => reviewRows(docs), [docs]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [migration, setMigration] = useState<{ migrated: number; skipped: number }>();
@@ -204,6 +216,8 @@ export function App() {
     const profile = selectedProfile ? structuredClone(selectedProfile) : undefined;
     if (navigator.onLine === false) { setOfflineUpload(true); return; }
     if (busy) return;
+    if (setupProblem(settings)) { setPendingFiles(files); return; }
+    setPendingFiles([]);
     let first: string | null = null;
     setError('');
     for (const original of files) {
@@ -240,7 +254,11 @@ export function App() {
   };
 
   let body;
-  if (route.name === 'settings') body = <SettingsPage settings={settings} onChange={setSettings} migration={migration} batchCount={docs.length} onCleared={async () => { setCurrent(undefined); setMigration({ migrated: 0, skipped: 0 }); await refresh(); }} />;
+  if (route.name === 'settings') body = <SettingsPage settings={settings} onChange={setSettings} migration={migration} batchCount={docs.length} onCleared={async () => { setMatchSelection({}); setPendingFiles([]); setQueueFilters(emptyQueueFilters); setSearch(''); setCurrent(undefined); setMigration({ migrated: 0, skipped: 0 }); await refresh(); }} />;
+  else if (route.name === 'demo') return <Demo route={route} />;
+  else if (route.name === 'match') body = <Match docs={docs} chosen={matchSelection} onChange={setMatchSelection} />;
+  else if (route.name === 'jobs') body = <Jobs />;
+  else if (route.name === 'tools') body = <Tools />;
   else if (route.name === 'design') body = <ComponentSheet />;
   else if (route.name === 'notfound') body = <NotFound />;
   else if (route.name === 'labels') body = <LabelStudio docs={docs} settings={settings} loading={loading} refresh={refresh} />;
@@ -249,18 +267,21 @@ export function App() {
   else if (route.name === 'agents') body = <AiAgents docs={docs} settings={settings} loading={loading} refresh={refresh} />;
   else if (route.name === 'evaluation') body = <EvaluationPage settings={settings} docs={docs} />;
   else if (route.name === 'validation') body = <ValidationPage docs={docs} settings={settings} loading={loading} refresh={refresh} />;
-  else if (route.name === 'documents') body = <Documents docs={docs} search={search} loading={loading} onDeleted={refresh} />;
-  else if (route.name === 'review') body = <ReviewQueue docs={docs} loading={loading} />;
+  else if (route.name === 'documents') body = <Documents docs={docs} search={search} onClearSearch={() => setSearch('')} loading={loading} onDeleted={refresh} />;
+  else if (route.name === 'review') body = <ReviewQueue docs={docs} rows={queue} filters={queueFilters} onChange={setQueueFilters} loading={loading} />;
   else if (route.name === 'doc') {
-    if (current === undefined) body = <Spinner label="Loading document…" />;
-    else if (current === null) body = <Notice tone="error">Document not found. <a href="#/documents">Back to Documents</a></Notice>;
+    if (current === undefined) body = <Spinner label={t("Loading document…","正在打开单据…")} />;
+    else if (current === null) body = <Notice tone="error">{t("Document not found.","找不到该单据。")} <a href="#/documents">{t("Back to Documents","返回文件库")}</a></Notice>;
     else body = <Workspace steps={steps} key={current.batch.batch_id} doc={current} busy={busy} onRetry={() => retry(current.batch.batch_id)} onReextract={profile => void reextract(current.batch.batch_id, profile)} locked={replacing === current.batch.batch_id} transactionId={route.transactionId} onSaved={d => { setCurrent(d); void refresh(); }} />;
-  } else body = <Home steps={steps} onRetry={retry} docs={docs} settings={settings} busy={busy} search={search} loading={loading} offlineUpload={offlineUpload} onFiles={process} onDeleted={refresh} />;
+  } else body = <Home reviewCount={queue.length} pendingFiles={pendingFiles} onDiscard={() => setPendingFiles([])} steps={steps} onRetry={retry} docs={docs} settings={settings} busy={busy} search={search} loading={loading} offlineUpload={offlineUpload} onFiles={process} onDeleted={refresh} />;
   return (
-    <AppShell brand="IDP Studio" items={navItems(route.name, reviewRows(docs).length)} search={route.name === 'home' || route.name === 'documents' ? <SearchInput placeholder="Search documents…" value={search} onChange={setSearch} /> : undefined} right={<OnlineStatus />} footer={<>Version {APP_VERSION} · Build {BUILD_ID}</>}>
+    <AppShell compactRail={route.name === 'doc'} brand="IDP Studio" items={navItems(route.name, queue.length, zh)} search={((route.name === 'home' && docs.length > 0) || route.name === 'documents') ? <SearchInput label={t('Search','搜索')} placeholder={t('Search documents…','搜索文件…')} value={search} onChange={setSearch} /> : undefined} right={<DisplayControls />} footer={<>{t('Version','版本')} {APP_VERSION} · {t('Build','构建')} {BUILD_ID}</>}>
       {error && <Notice tone="error">{error}</Notice>}
       {notice && <Notice>{notice}</Notice>}
-      {busy && <Button disabled={!extraction.current || extraction.current.signal.aborted} onClick={() => extraction.current?.abort()}>Cancel extraction</Button>}
+      {busy && <Button disabled={!extraction.current || extraction.current.signal.aborted} onClick={() => extraction.current?.abort()}>{t('Cancel extraction','取消提取')}</Button>}
+      {route.name === 'settings' && pendingFiles.length > 0 && <Notice>
+        {t(`${pendingFiles.length} ${pendingFiles.length === 1 ? 'file' : 'files'} waiting in this tab.`, `此标签页有 ${pendingFiles.length} 份文件等待提取。`)} <a href="#/">{t('Return to upload','返回上传')}</a>
+      </Notice>}
       {body}
       <UpdatePrompt />
     </AppShell>

@@ -21,8 +21,8 @@ describe('defaultSection', () => {
     expect(defaultSection('total_period', 'date')).toBe('info');
   });
 
-  it('puts exactly the three totals of Auto mode in the footer', () => {
-    expect(AUTO_HEADER_KEYS.filter(key => defaultSection(key) === 'footer').sort()).toEqual(['subtotal_amount', 'tax_amount', 'total_amount']);
+  it('places Auto totals and adjustments in the footer', () => {
+    expect(AUTO_HEADER_KEYS.filter(key => defaultSection(key) === 'footer').sort()).toEqual(['discount_amount', 'shipping_fee', 'subtotal_amount', 'tax_amount', 'total_amount']);
   });
 
   it('puts exactly the totals of the built-in templates in the footer', () => {

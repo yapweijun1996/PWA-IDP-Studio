@@ -1,3 +1,4 @@
+import { useLocale } from '../ds/locale';
 import { useState } from 'react';
 import { Button, Notice } from '../ds';
 import type { ExtractionProfile } from '../lib/agent/contract';
@@ -18,6 +19,7 @@ import { readable } from './nav';
  * Nothing here reads a document or changes a result by itself.
  */
 export function TemplateLibraryBar({ tx, documentType, reviewCount, documentCount, disabled, onExtract }: { tx: Transaction; documentType: DocumentType; reviewCount: number; documentCount: number; disabled: boolean; onExtract: (profile: ExtractionProfile) => void }) {
+  const { t } = useLocale();
   const [saved, setSaved] = useState<ExtractionProfile>();
   const [using, setUsing] = useState<ExtractionProfile>();
   const [dismissed, setDismissed] = useState(false);
@@ -31,8 +33,8 @@ export function TemplateLibraryBar({ tx, documentType, reviewCount, documentCoun
   };
   return <>
     <div className="ds-row" role="group" aria-label="Template library">
-      <Button disabled={disabled || !!saved} onClick={save}>Save as template</Button>
-      <span className="ds-muted">Keeps these fields and columns as a template{party ? ` for ${party}` : ''}.</span>
+      <Button disabled={disabled || !!saved} onClick={save}>{t('Save as template','保存为模板')}</Button>
+      <span className="ds-muted">{t(`Keeps these fields and columns as a template${party ? ' for ' + party : ''}.`, `将这些字段和明细列保存为${party ? ' ' + party + ' 的' : ''}模板。`)}</span>
     </div>
     {saved && <Notice>{saved.match
       ? <>Saved “{saved.name}”. It will be suggested for the next {readable(documentType).toLowerCase()} from {saved.match.party}.</>

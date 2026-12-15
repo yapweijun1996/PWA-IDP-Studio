@@ -38,13 +38,16 @@ export async function pageManifest(blob: Blob): Promise<{ page_number: number; w
     finally { image.close(); }
   }
   const doc = await openPdf(blob);
-  try {
-    const pages = [];
-    for (let n = 1; n <= doc.numPages; n++) {
-      const page = await doc.getPage(n);
-      const viewport = page.getViewport({ scale: 1, rotation: 0 });
-      pages.push({ page_number: n, width: viewport.width, height: viewport.height });
-    }
-    return pages;
-  } finally { await doc.loadingTask.destroy(); }
+  try { return await pdfManifest(doc); }
+  finally { await doc.loadingTask.destroy(); }
+}
+
+export async function pdfManifest(doc: Awaited<ReturnType<typeof openPdf>>) {
+  const pages = [];
+  for (let n = 1; n <= doc.numPages; n++) {
+    const page = await doc.getPage(n);
+    const viewport = page.getViewport({ scale: 1, rotation: 0 });
+    pages.push({ page_number: n, width: viewport.width, height: viewport.height });
+  }
+  return pages;
 }

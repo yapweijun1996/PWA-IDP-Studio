@@ -10,7 +10,12 @@ Override with `CHROME_PATH` (an executable path, not a command string).
 
 ```sh
 npm run e2e
+npm run test:invoices
+npm run e2e -- --only=developer-invoice
 npm run e2e -- --only=review-flow
+npm run e2e -- --only=review-navigation
+npm run e2e -- --only=demo-invoice
+npm run e2e -- --only=demo-orders
 npm run e2e -- --base-url=https://yapweijun1996.github.io/PWA-IDP-Studio/
 npm run e2e:live
 ```
@@ -45,21 +50,40 @@ window after the prompt appears before accepting the update.
 
 Offline contract: once cached, the app shell and stored documents remain available offline, including review, editing, approval and export of stored batches (subject to existing validation gates). Uploads and AI extraction require a connection: each offline drop is refused before storage or processing, with no batch creation, provider request or queue. Home shows a persistent warning that clears when the connection returns or a subsequent upload succeeds.
 
+## Invoice regression suite
+
+`npm run test:invoices` runs the focused contract and review tests, then 19 local Chrome scenarios via `--invoices`. The runner refuses to combine that flag with `--base-url`, `--only` or `--real`. Provider calls are intercepted. The suite requires no API keys or private invoice files.
+
+- `developer-invoice` selects the example, uploads a fixture in Targeted mode and inspects line checks and grouped JSON.
+- `invoice-line-checks` verifies that an inconsistent price blocks approval until corrected.
+- Other scenarios exercise signed charges, multiple documents, statement entries, editable templates, split deliveries, navigation, mobile review and validation.
+- The contract fixture builds two documents over three pages and tests both ordinary line items and independent statement entries. These fixtures verify application behavior. They cannot measure real OCR or model accuracy.
+
 ## Scenario assertions
 
 | Scenario | Assertions |
 | --- | --- |
 | `ai-agents` | Saves max turns 3 and disables crop_zoom; agent-tools request omits the disabled tool; persisted run details include steps/outcome; outcome filter, defaults reset and clear-all history removal. |
-| `shell` | Upload Documents and gateway disclosure; exact nine-item navigation order; four actual routes; nine enabled links with the nine hrefs and no disabled items; expanded sidebar; footer version/build `e2e-1`; no console errors or uncaught page errors. |
+| `shell` | First-run welcome, sample workspace link, provider disclosure, six enabled links in order with their target hashes, expanded sidebar and build identifier. |
+| `split-match` | Process a PO, two deliveries and two invoices through mocked uploads. Select the first of each, include remaining documents, then remove a delivery on a phone. Verify the shortage returns and the five saved batches are unchanged. |
+| `server-parity` | Render the same local invoice PDF in the standalone PWA and Node, inject valid and blocked provider replies and compare stored fields, lines, decimal values, issue codes and export eligibility. |
+| `tools-zh` | Check Chinese advanced pages and all three Settings tabs on a phone, including horizontal fit and no extraction requests. |
+| `invoice-adjustments` | Start with missing charges, verify the signed difference in both languages, reject invalid input, save shipping and a parenthesized discount on a phone, reload, verify both review entries and check no new extraction request occurred. |
+| `split-demo` | Add the second delivery and invoice, simulate and repair a unit price error, reset, check English and Chinese layouts and verify no extraction requests or saved batch changes. |
+| `guided-workspace` | Persist Chinese, dark mode and teal through reload. Check three samples, five initial differences, six corrections, three approvals, an empty queue, a clean comparison, exit and reset. Confirm storage isolation and no provider requests. |
 | `sidebar-layout` | Drawer usability at 320 and 390 pixels; collapsed rail alignment, header spacing, stable toggle position, version tooltip and viewport overflow at 768, 1024 and 1440 pixels. |
 | `templates` | Exact Templates h1 route readiness; locked built-ins and standards reference; phone/desktop overflow, including the editor; header/row template creation and editing; built-in duplication; single-template and all-custom versioned Blob JSON export (capture restored afterward); conflict cancellation and import as copy; next-upload Targeted selection and actual header/row extraction matching the existing targeted mock's keys; cancelled and confirmed deletion; Settings link card without the inline editor. |
 | `upload-single-image` | In-page canvas PNG dropped through DataTransfer; real extraction and workspace; input_image and the mock key as Bearer token on `/v1/responses`, key absent from URL and body; Home lists batch and all three stat cards show 1; table opens workspace. |
 | `targeted-mode` | Targeted extraction renders the selected template's fields and rows; row editing and a new document-only text column survive reload and appear in Clean JSON. |
+| `demo-orders` | Check purchase and delivery order corrections, row locations, approval and JSON. Switch between samples, reset one, exit and verify a clean phone session without stored batches or provider requests. |
+| `demo-invoice` | Keep an existing upload, clear the mock key and open the sample. Cancel a suggestion, check the simulated total label and single-issue navigation, correct both issues, approve and compare exported JSON. Check reset, row addition, exit, phone review, reload, unchanged stored batches and zero additional provider requests. |
+| `workspace-desktop` | Check temporary rail defaults, a long filename, the first visible row, numeric alignment, collapsed viewer space, zoom, crop visibility and overflow at 1024px. |
 | `workspace-divider` | Desktop pointer and keyboard resizing, bounded widths and viewport overflow, plus phone stacking and restoration when returning to desktop. |
+| `review-navigation` | On a phone, jump to issues with the original open and collapsed. Focus the source and switch issues. Check that the source excerpt and save action fit together in the inline date correction even with the viewer hidden. Waive the mismatch with a reason and verify that another edit clears approval. |
 | `review-flow` | Invalid date and mismatched totals block approval with visible reason; readable Issues title; date correction resolves its issue but leaves totals blocking; total correction enables approval; Approved status; Clean/Full JSON differ; v2 envelope keys and references, correction/approval reviews and revision increments; selecting date highlights read-only evidence on page 1; no draw/move/resize control. |
 | `validation` | Default and targeted missing-required uploads; Workspace Full JSON issues match stored issues; exact `Validation` h1 route target; cross-batch severity counts and export eligibility; batch/rule filters and transaction links; short-reason refusal; low-confidence reason waiver and persisted review link; waiver survives revalidate-all; audited reopen; missing-required waiver prohibition; revalidate all and retained issue status; catalog search/details; desktop and phone overflow in light/dark. |
 | `repair-turn` | First invalid response is repaired by a second request; two invalid responses give a visible error Notice and failed batch with no fabricated transactions. |
-| `byok` | OpenAI settings use a synthetic key only in api.openai.com Authorization, never URL/body; key absent from all IndexedDB stores after reload (localStorage persistence is intentionally allowed); missing key gives actionable message and no request; second provider OpenRouter receives mocked 429 and fails without fabricated data. |
+| `byok` | OpenAI settings use a synthetic key only in api.openai.com Authorization, never URL/body; key absent from all IndexedDB stores after reload (localStorage persistence is intentionally allowed); missing key holds files in memory with no request or stored batch, and setup requires an explicit start on return; second provider OpenRouter receives mocked 429 and fails without fabricated data. |
 | `page-limit` | Generated 25-page PDF with limit 12; thumbnails remain on a horizontally scrollable row; first 12 classified, last 13 pending, blocking PAGE_LIMIT_EXCEEDED, approval/download disabled. Raise limit to 25 and retry the same batch without re-upload. |
 | `pdf-fonts` | Generated PDF whose text uses a non-embedded CID font with a predefined CMap (the generated PDFs of every other scenario contain no text or fonts). The preview renders and PDF.js logs no `cMapUrl`/`standardFontDataUrl` warning, proving the font and CMap resources under `pdfjs/` are reachable; without them the text is silently dropped from page images and the text layer. |
 | `windowed-multi-doc` | Generated 30-page PDF, six five-page documents, uncertain boundary at page 11, extraction failure for pages 16–20. Reload and Retry make exactly three two-page-or-smaller extraction calls for the failed document. Full page coverage, absolute evidence and document-scoped approval/export blockers. |
@@ -71,7 +95,7 @@ Offline contract: once cached, the app shell and stored documents remain availab
 | `offline` | Active/controlling SW; stored upload; CDP offline reload renders shell and Offline pill; stored transaction opens; dispatch-only offline drop shows an explanation, sends no provider request and leaves IndexedDB batch count unchanged; CDP online recovery shows Online pill, processes a new upload and clears the offline Notice on Home. |
 | `sw-update` | Active build A; switch server to build B; update prompt without automatic navigation; Update now produces updating-loader text before unload; exactly one navigation and build B footer; worker settles without another pending update. |
 | `settings-updates` | Current version check, waiting update discovered from Settings, no automatic activation, explicit update produces exactly one navigation. |
-| `top-bar-scroll` / `top-bar-scroll-mobile` | Desktop and phone Design system scrolling hides/reveals the sticky top bar by transform; desktop expanded and collapsed sidebar alignment follows the header; near-top visibility; scroll-to-top appears after one viewport, clears the toast, is absent at the top, and returns to the top when clicked. Reduced motion removes the header transition and makes scroll-to-top immediate. |
+| `top-bar-scroll` / `top-bar-scroll-mobile` | The header stays pinned in both directions. Desktop rail alignment survives collapse and expansion. The independent scroll-to-top control appears after one viewport, clears the toast and returns to the top, including with reduced motion. |
 | `top-bar-boundaries` | Phone drawer focus and scroll lock, desktop breakpoint transition and return, Escape focus restoration, and header visibility while the Design system dialog, menu and popover are open. |
 | `unknown-route-update` | Unknown route without an update renders Page not found; route-owned update check discovers build B without a test-side update call; shared explicit prompt activates only on Update now and navigates exactly once; Home/Documents recovery. |
 | `install-integrity` | Mixed worker/build-info deployment rejects the candidate, preserves active build A and its caches, and shows no prompt; consistent build B is discovered on retry; precache keys are query-free. |
@@ -195,11 +219,8 @@ checks use the existing approximately 10-minute throttle; Settings and unknown
 routes request a check without that automatic-check throttle. No check activates
 a waiting worker. Update now retains the loader and single-reload lifecycle.
 
-AppShell scrolls with the document, not an overflow workspace. Its top bar
-uses cumulative 8px direction changes, remains visible within 48px of the top,
-and stays visible for focused top-bar controls, the mobile drawer and DS
-dialogs/menus/popovers. Reduced motion disables the transform transition and
-smooth scroll-to-top. The top safe-area surface uses the theme's opaque
+AppShell scrolls with the document. The sticky header stays visible at every scroll position.
+Reduced motion disables smooth scroll-to-top. The top safe-area surface uses the theme's opaque
 `--topbar` color. Scroll-to-top clears the measured toast/update prompt bounds.
 
 These additions require the wrapper's typecheck, unit, SSOT, icon, build and

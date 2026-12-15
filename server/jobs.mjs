@@ -1,0 +1,118 @@
+import { randomUUID } from 'node:crypto';
+import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { resultFor } from './runner.mjs';
+
+const terminal = status => ['failed', 'done', 'cancelled'].includes(status);
+
+// A single process owns the store. Persist only metadata and completed results.
+// Input buffers, provider settings and abort handles live in the bounded queue.
+export function createJobs({ dir, run, concurrency = 1, waiting = 10, timeoutMs = 300000, retentionMs = 604800000, now = Date.now }) {
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const jobs = new Map();
+  const queue = [];
+  const held = new Set();
+  const active = new Map();
+  const path = id => join(dir, id + '.json');
+  function persist(job, batch) {
+    const tmp = path(job.job_id) + '.tmp';
+    writeFileSync(tmp, JSON.stringify({ ...job, batch }), { mode: 0o600 });
+    renameSync(tmp, path(job.job_id));
+    jobs.set(job.job_id, job);
+  }
+  function finish(job, status, error, batch) {
+    if (jobs.get(job.job_id) !== job || terminal(job.status)) return;
+    const next = { ...job, status, error, expires: now() + retentionMs };
+    try { persist(next, batch); }
+    catch { jobs.set(job.job_id, { ...next, status: 'failed', error: 'storage_failure' }); }
+  }
+  function purge() {
+    for (const [id, job] of jobs) if (!held.has(id) && job.expires <= now()) {
+      rmSync(path(id), { force: true });
+      jobs.delete(id);
+    }
+  }
+  for (const name of readdirSync(dir)) {
+    if (/^[a-f0-9-]{36}\.json\.tmp$/.test(name)) {
+      rmSync(join(dir, name), { force: true });
+      continue;
+    }
+    if (!/^[a-f0-9-]{36}\.json$/.test(name)) continue;
+    const { batch, ...job } = JSON.parse(readFileSync(join(dir, name), 'utf8'));
+    if (name !== job.job_id + '.json') throw new Error('invalid_store');
+    jobs.set(job.job_id, job);
+    if (!terminal(job.status)) finish(job, 'failed', 'restarted');
+  }
+  purge();
+  function pump() {
+    while (active.size < concurrency && queue.length) {
+      const { id, input } = queue.shift();
+      const job = jobs.get(id);
+      const ctrl = new AbortController();
+      active.set(id, ctrl);
+      job.status = 'running';
+      const timer = setTimeout(() => {
+        finish(job, 'failed', 'timeout');
+        ctrl.abort();
+      }, timeoutMs);
+      const progress = value => { job.progress = value; };
+      Promise.resolve().then(() => run({ ...input, signal: ctrl.signal, id, progress })).then(batch => {
+        if (!ctrl.signal.aborted) finish(job, 'done', undefined, batch);
+      }).catch(error => {
+        if (!ctrl.signal.aborted) finish(job, 'failed', error?.message === 'page_limit' ? 'page_limit' : 'extraction_failed');
+      }).finally(() => {
+        clearTimeout(timer);
+        active.delete(id);
+        pump();
+      });
+    }
+  }
+  return {
+    purge,
+    hold(id) { held.add(id); },
+    release(id) { held.delete(id); },
+    ledger(id) { return jobs.get(id)?.erp; },
+    record(id, ledger) {
+      const { batch } = JSON.parse(readFileSync(path(id), 'utf8'));
+      persist({ ...jobs.get(id), erp: structuredClone(ledger) }, batch);
+    },
+    list(offset) {
+      purge();
+      const items = [...jobs.values()].sort((a, b) => (b.created_at ?? 0) - (a.created_at ?? 0));
+      return { counts: this.counts(), total: items.length,
+        jobs: items.slice(offset, offset + 50).map(({ job_id, filename, provider, created_at, status, progress, error }) =>
+          ({ job_id, filename, provider, created_at, status, progress, error })) };
+    },
+    counts: () => ({ running: active.size, queued: queue.length }),
+    submit(input, key, digest) {
+      purge();
+      if (key) {
+        const existing = [...jobs.values()].find(job => job.key === key);
+        if (existing) return existing.digest === digest ? { job_id: existing.job_id } : { error: 'idempotency_conflict' };
+      }
+      if (active.size >= concurrency && queue.length >= waiting) return { error: 'queue_full' };
+      const id = randomUUID();
+      persist({ job_id: id, key, digest, status: 'queued', filename: input.filename, created_at: now(), provider: input.settings.provider });
+      queue.push({ id, input });
+      pump();
+      return { job_id: id };
+    },
+    read(id, cancel = false) {
+      purge();
+      const job = jobs.get(id);
+      if (!job) return;
+      if (cancel && !terminal(job.status)) {
+        const pos = queue.findIndex(entry => entry.id === id);
+        if (pos >= 0) queue.splice(pos, 1);
+        finish(job, 'cancelled');
+        active.get(id)?.abort();
+        return this.read(id);
+      }
+      const { status, progress, error } = job;
+      const info = { job_id: id, status, progress, error };
+      if (status !== 'done') return info;
+      const { batch } = JSON.parse(readFileSync(path(id), 'utf8'));
+      return { ...info, ...resultFor(batch) };
+    },
+  };
+}

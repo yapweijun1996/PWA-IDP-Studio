@@ -1,0 +1,173 @@
+{
+  "idp_studio_profiles": 1,
+  "profiles": [
+    {
+      "id": "developer-invoice",
+      "name": "Developer invoice",
+      "fields": [
+        {
+          "key": "invoice_no",
+          "label": "Document number (invoice)",
+          "type": "code",
+          "required": true,
+          "section": "info"
+        },
+        {
+          "key": "invoice_date",
+          "label": "Transaction date",
+          "type": "date",
+          "required": true,
+          "section": "info"
+        },
+        {
+          "key": "due_date",
+          "label": "Due date",
+          "type": "date",
+          "section": "info"
+        },
+        {
+          "key": "po_no",
+          "label": "Purchase order number",
+          "type": "code",
+          "section": "info"
+        },
+        {
+          "key": "supplier_invoice_no",
+          "label": "Supplier invoice number",
+          "type": "code",
+          "section": "info"
+        },
+        {
+          "key": "supplier_name",
+          "label": "Supplier name",
+          "type": "text",
+          "section": "info"
+        },
+        {
+          "key": "address",
+          "label": "Supplier address",
+          "type": "text",
+          "section": "info"
+        },
+        {
+          "key": "bill_to",
+          "label": "Bill to",
+          "type": "text",
+          "section": "info"
+        },
+        {
+          "key": "ship_to",
+          "label": "Ship to",
+          "type": "text",
+          "section": "info"
+        },
+        {
+          "key": "currency",
+          "label": "Currency",
+          "type": "code",
+          "section": "info"
+        },
+        {
+          "key": "payment_terms",
+          "label": "Payment terms",
+          "type": "text",
+          "section": "info"
+        },
+        {
+          "key": "subtotal_amount",
+          "label": "Subtotal before tax",
+          "type": "amount",
+          "section": "footer"
+        },
+        {
+          "key": "tax_amount",
+          "label": "Tax (GST / SST)",
+          "type": "amount",
+          "section": "footer"
+        },
+        {
+          "key": "shipping_fee",
+          "label": "Shipping",
+          "type": "amount",
+          "section": "footer"
+        },
+        {
+          "key": "discount_amount",
+          "label": "Invoice discount",
+          "type": "amount",
+          "section": "footer"
+        },
+        {
+          "key": "total_amount",
+          "label": "Grand total",
+          "type": "amount",
+          "required": true,
+          "section": "footer"
+        }
+      ],
+      "rowFields": [
+        {
+          "key": "row_no",
+          "label": "Row number",
+          "type": "integer"
+        },
+        {
+          "key": "description",
+          "label": "Description",
+          "type": "text"
+        },
+        {
+          "key": "stock_code",
+          "label": "Stock code / SKU",
+          "type": "code"
+        },
+        {
+          "key": "stock_description",
+          "label": "Stock description",
+          "type": "text"
+        },
+        {
+          "key": "quantity",
+          "label": "Quantity",
+          "type": "quantity"
+        },
+        {
+          "key": "uom",
+          "label": "UOM",
+          "type": "code"
+        },
+        {
+          "key": "unit_price",
+          "label": "Unit price",
+          "type": "amount"
+        },
+        {
+          "key": "line_discount",
+          "label": "Line discount",
+          "type": "amount"
+        },
+        {
+          "key": "amount",
+          "label": "Line subtotal after discount, excluding tax",
+          "type": "amount"
+        },
+        {
+          "key": "tax_rate",
+          "label": "Tax rate in percentage points",
+          "type": "quantity"
+        },
+        {
+          "key": "line_tax_amount",
+          "label": "Line tax (GST / SST)",
+          "type": "amount"
+        },
+        {
+          "key": "gross_amount",
+          "label": "Line total including tax",
+          "type": "amount"
+        }
+      ],
+      "rowsAsTransactions": false
+    }
+  ]
+}

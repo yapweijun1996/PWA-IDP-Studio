@@ -22,16 +22,28 @@ const directory=resolve('artifacts/e2e',run);
 const results=[];
 try {
   if(typeof WebSocket!=='function') throw new Error('Node 23+ with global WebSocket and fetch is required');
-  let only; let liveURL; let real=false;
+  let only; let liveURL; let real=false; let invoices=false;
   for(const arg of process.argv.slice(2)) {
     if(arg.startsWith('--only=')) only=arg.slice(7);
     else if(arg.startsWith('--base-url=')) liveURL=arg.slice(11);
+    else if(arg==='--invoices') invoices=true;
     else if(arg==='--real') real=true;
     else throw new Error(`Unknown option: ${arg}`);
   }
+  if(invoices && (real || liveURL !== undefined || only !== undefined)) throw new Error('--invoices runs only the local invoice suite');
   if(real) results.push(...await runReal(directory));
   let selected=real?[]:liveURL?liveScenarios:scenarios;
   if(only) { selected=selected.filter(s=>s.name===only); if(!selected.length)throw new Error(`Unknown scenario ${only}; choose ${ (liveURL?liveScenarios:scenarios).map(s=>s.name).join(', ') }`); }
+  if(invoices) {
+    const names = new Set([
+      'developer-invoice', 'invoice-line-checks', 'invoice-adjustments', 'sections', 'footer-lines',
+      'statement-entries', 'windowed-multi-doc', 'targeted-mode', 'templates', 'template-library',
+      'demo-invoice', 'guided-workspace', 'split-demo', 'review-navigation', 'workspace-desktop',
+      'mobile', 'tools-zh', 'validation', 'server-parity',
+    ]);
+    selected = scenarios.filter(s => names.has(s.name));
+    assert.deepEqual(new Set(selected.map(s => s.name)), names, 'Missing invoice scenarios');
+  }
   let url;
   if(liveURL) { const target=new URL(liveURL); if(!['http:','https:'].includes(target.protocol))throw new Error('base-url must use HTTP(S)'); target.hash='';target.search='';if(!target.pathname.endsWith('/'))target.pathname+='/'; url=target.href; for(const s of scenarios)results.push({name:s.name,status:'SKIP',reason:'Live mode: local uploads, fixtures and storage mutations are prohibited'}); }
   else if(!real) { await buildApp('e2e-1'); server=await startServer('dist');url=server.url;buildB=await mkdtemp(join(tmpdir(),'idp-e2e-build-b-')); }

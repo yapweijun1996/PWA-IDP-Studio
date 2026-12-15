@@ -2,9 +2,57 @@
 
 Status: product direction plus a gap analysis against the code on `main`. First reviewed 2026-11-03 at build `a72256d`; roadmap phases P1, P2, P2b, P3 and P4 (without the document-number alias) were
 implemented and verified the same day (sections 7 and 9 say what changed).
-Nothing in sections 1–6 is a promise that it already exists; section 7 says exactly what does and does not.
+Sections 1–6 describe product intent. Section 7 tracks the original PWA milestones. The background API is available as a local preview.
 
 ## 1. Goal
+
+### One project, two ways to process a document (2026-12-14)
+
+The product takes incoming business documents and returns structured data with enough evidence to check the result.
+The first use case is a supplier invoice. The same extraction and validation rules should apply whether a person selects the file or an ERP submits it.
+
+| | Standalone PWA · available | Background API · local preview |
+| --- | --- | --- |
+| Initiator | An operator working in a browser | An ERP, integration service or other application |
+| Input | PDF or image, with optional template | File and optional extraction settings submitted over HTTP |
+| Processing | The browser coordinates extraction with the chosen AI provider | A server runs queued jobs independently of the submitting client |
+| Result | Original and editable fields side by side, issue review and JSON export | Job status and a versioned batch containing transactions, evidence and issues |
+| State | This browser's files, settings and review history | Server-managed jobs and results with a retention policy |
+
+For example, if an invoice shows 12.00 but its only line adds up to 10.00 with no adjustments, a reviewer can check the original and correct the amount.
+An ERP client should receive the discrepancy and route the invoice for review. A completed job alone never authorizes posting.
+The ERP owns supplier and item matching, duplicate prevention, approval policy and posting.
+
+Keep the PWA independently usable and the API independently callable. Browser credentials and local review history do not automatically transfer to the server.
+An optional local administration page at `#/jobs` uses its own service credential. It can inspect server results, cancel work and preview or confirm purchase invoice drafts for a configured REST receiver. Browser review changes stay local.
+See the [server design](DESIGN-SERVER-MODE.md) for the local job lifecycle and the [PWA usability review](PWA-USABILITY.md) for current workflow gaps.
+
+### PWA operator experience
+
+The approved desktop design is [A · Split Workspace v1](design/README.md). A clerk can compare the original invoice on the left
+with editable fields, line items and the active discrepancy on the right.
+The owner also approved [studies 01–03](design/README.md#page-studies-v1) for upload, document search and queue triage.
+The remaining seven studies await review. Track implementation and verification in [task.md](../task.md).
+
+| Operator situation | What should be prominent | What stays available |
+| --- | --- | --- |
+| First use | Explore a sample purchase without credentials or open a single example | Real uploads, provider setup and extraction options |
+| Demo review | Local invoice, purchase order and delivery order with highlighted header and line evidence | Switch samples, correct both issues, approve, export JSON, reset one sample or exit |
+| Returning user | Upload, recent documents and items needing review | Search, filters and prior results |
+| In review | The discrepancy, original evidence, editable value and next issue | All fields, line items, template actions and technical details |
+| Eligible for export | Export and an explicit approval action when available | Review history and return to queue |
+| Approved and eligible | Confirmation and the next document or export | Details without a redundant warning |
+
+Home, Documents, Review Queue and Three-way match are the four daily destinations. In demo mode they use a separate in-memory collection. Matching checks one order against one or more deliveries and purchase invoices, with independent document approval. The [comparison rules](../README.md#compare-saved-documents) also apply to saved documents.
+
+More tools groups templates, labeling, validation, evaluation and JSON inspection. Settings links to extraction history and its advanced configuration. The header remains visible while scrolling, with language and appearance controls available on every route.
+Keep existing routes reachable. A reviewer should be able to inspect an invoice, correct it and finish without opening those tools.
+
+Use the [existing review operations](../src/contract/review.ts) for changes. A proposed value needs a human decision,
+a reason and revalidation. A line sum alone cannot establish the printed total. If evidence is missing or ambiguous,
+offer manual review and retain the original value until the reviewer confirms a change.
+
+### Original PWA goal
 
 An Intelligent Document Processing (IDP) system that ordinary users can operate **without understanding JSON**.
 Users pick the fields they need in the interface, AI reads the file (PDF, invoice, purchase order, delivery order …),
@@ -30,12 +78,12 @@ flexibility, not to be a prerequisite.
 
 ## 3. The four-step workflow
 
-1. **Upload PDF** – the user uploads an invoice; no JSON or schema is set up first.
+1. **Upload** – once the provider is configured, the user can submit an invoice without defining a schema or template.
 2. **AI Auto Extract** – AI identifies the document number, date, stock, quantity, amount and total.
 3. **Review & Customize** – the document is on the left, the extracted data on the right. The user corrects values or adds a field
    with **Add Field**.
-4. **Validate & Export** – the system checks amounts, required fields and the evidence in the original document, then generates the JSON for
-   the ERP or API once the user confirms.
+4. **Validate & Export** – check amounts, required fields and source evidence. The workspace allows export of eligible validated or approved transactions.
+   Explicit approval records a human decision. The receiving system decides whether to import the data.
 
 ## 4. The document model: three sections
 
@@ -98,7 +146,7 @@ Illustrative clean JSON as produced today (flat, one transaction; Auto mode and 
 }
 ```
 
-Decision (section 9): the flat shape above stays the stable machine contract for an ERP or API. The sections are applied in the review screen, and an optional **Grouped JSON** export (`document` / `rows` / `footer`, `groupedJSONValue`) is offered next to it; the grouped export holds exactly the values of the flat one.
+Decision (section 9): the flat shape above stays the stable **single-transaction** export. The API returns the complete Batch so callers can inspect multiple transactions and issues together. The review screen also offers **Grouped JSON** (`document` / `rows` / `footer`, `groupedJSONValue`) with the same values as the flat export.
 The grouped export is a view of the same data, never a second source of truth.
 
 ## 5. Three different "add" actions
@@ -132,7 +180,7 @@ File references are for the reviewer; they describe `main` at build `a72256d`.
 
 | # | Capability | Status | What the code does today | Gap |
 |---|---|---|---|---|
-| 0 | Upload and AI auto extract with no setup | Done | Home dropzone, Auto mode by default (`src/ui/pages/Home.tsx`) | – |
+| 0 | Upload and auto-extract without a template after provider setup | Done | Home dropzone, Auto mode by default (`src/ui/pages/Home.tsx`) | – |
 | 0 | Side-by-side review: document left, data right, evidence boxes | Done | `Workspace.tsx`: viewer plus Fields / Issues / JSON tabs; every correction needs a reason | – |
 | 0 | Validate and export | Done | Required fields, decimals, ISO dates and currencies, line sum plus optional tax equals total, per-transaction export gating, waivers with a reason (`src/contract/rules.ts`) | – |
 | 1 | Edit fields without knowing JSON | Done (P1) | `ProfileEditor.tsx`: the user names a field or column ("Add field", "Add column"); `keyFromLabel()` derives a unique, valid snake_case key; keys are hidden unless *Show technical keys* is on; a saved field's key never changes. Verified in Chrome: "Customer Code" and "Batch No" were saved as `customer_code` and `batch_no` with no key shown | The editor is still only on the Templates page (gap 2) |
@@ -168,7 +216,7 @@ Short, checked against the pages named. Brief reads, not a product comparison.
 - **Our own tests** with seven real purchase orders (digital and scanned) found concrete product gaps that feed this list: item codes dropped by Auto mode
   (gap 6, fixed in P1), totals that include GST (now reconciled through `tax_amount`), and text in non-embedded PDF fonts that used to be invisible to the model (fixed).
 
-## 9. Roadmap proposal
+## 9. Original PWA roadmap
 
 Ordered by value for a non-technical user against effort. Sizes: S = days, M = 1–2 weeks, L = more.
 
@@ -187,9 +235,9 @@ Ordered by value for a non-technical user against effort. Sizes: S = days, M = 1
 3. **Where templates live** – in this browser only today. Sharing templates between users needs a backend.
 4. **Manual rows and approval** – decided as a default, open to change: a hand-added row does not block approval by itself (the approval, if any, is withdrawn when the row is added, and the row is badged and audited). The stricter alternative is to make approval ask for an explicit acknowledgement of each hand-entered row; it would fit `approveTransaction` and the Approve button without a contract change.
 
-## 10. What is left
+## 10. Follow-ups from the original PWA roadmap
 
-State at the end of roadmap phases P1 to P4. Everything in sections 3 to 7 that the vision asks for exists; what follows is what is **not** done, ordered by how much it matters to a user. Each item was checked against the code or configuration when this list was written.
+These notes describe the end of phases P1 to P4. The [current task list](../task.md) tracks the subsequent review redesign and background API separately.
 
 ### Needs a decision from the product owner
 
@@ -202,7 +250,7 @@ State at the end of roadmap phases P1 to P4. Everything in sections 3 to 7 that 
 
 - **A footer line with an unusual name is shown but not counted in the totals check** (for example `admin_fee`): which lines count is decided by the key name (gap 11). Naming it with a usual word, or waiving the mismatch with a reason, works.
 - **Hand-added rows** cannot be deleted or inserted in the middle, only corrected; a result whose rows are separate transactions (statements) has no *Add row*.
-- **A template cannot be applied before a document has been read once**, because the supplier is unknown until then; a new supplier's first document therefore costs two reads if its template is wanted.
+- **Automatic supplier matching before the first read** needs a supplier identity. Operators who know the template can select it in Targeted fields before upload.
 
 ### Known rough edges
 
@@ -213,5 +261,5 @@ State at the end of roadmap phases P1 to P4. Everything in sections 3 to 7 that 
 
 - **GitHub CI runs typecheck, the unit tests (`npm test`, every `*.test.ts` and `*.test.tsx`), the SSOT check and the build. It does not run the 36 browser (E2E) scenarios**; they are run by hand with `npm run e2e`.
 - **Two E2E scenarios are occasionally unstable on Windows** when the whole suite runs: `windowed-multi-doc` (a race when the same batch route is opened twice) and a temp-folder cleanup error (`EBUSY`) in `migration`. Both pass when run alone.
-- **Accuracy with a real AI has been checked on seven real files** (purchase orders, digital and scanned, from a few rows to 128) and two composite bundles built from them, all from one tester, not on a wider set; there is no accuracy benchmark.
+- **Accuracy with a real AI was checked on seven real files** (purchase orders, digital and scanned, from a few rows to 128) and two composite bundles from one tester during these phases. The subsequent [synthetic benchmark](EVAL-RESULTS-2026-12-12.md) measures model performance on generated documents. Accuracy across a wider production sample remains unknown.
 - The real test files and my local test tools live in `test/`, which is git-ignored, so they are not in the repository.

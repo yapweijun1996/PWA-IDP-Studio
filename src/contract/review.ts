@@ -2,6 +2,7 @@ import type { Batch, Value, ReviewAction, Transaction } from './types';
 import { canonicalValue } from './build';
 import { blockingIssues, decimalKey, pointerFor, refreshIssues, rollup } from './rules';
 import { validateBatch } from './validate';
+import { accountingValue } from '../lib/footerLines';
 import { normalizeDecimal } from './decimal';
 import { ruleCatalogEntry } from './ruleCatalog';
 
@@ -26,7 +27,7 @@ function normalizeCell(tx: Transaction, pointer: string, key: string, newValue: 
   const type = tx.field_types?.[pointer];
   let value = canonicalValue(tx.field_types ? '' : key, newValue);
   if (value !== null && value !== '') {
-    if (type === 'amount' || type === 'quantity') value = normalizeDecimal(value) ?? value;
+    if (type === 'amount' || type === 'quantity') value = normalizeDecimal(type === 'amount' ? accountingValue(key, value) : value) ?? value;
     if (type === 'integer' && (typeof value === 'string' || typeof value === 'number') && /^-?\d+$/.test(String(value).trim()) && Number.isSafeInteger(Number(value))) value = Number(value);
   }
   return value;
@@ -96,7 +97,7 @@ export function addRow(batch: Batch, transactionId: string, columns: readonly Ro
     // a number column would slip through approval. A row typed by hand is refused at the door instead.
     const cellType = tx.field_types?.[pointer];
     const numeric = tx.field_types ? cellType === 'amount' || cellType === 'quantity' : decimalKey(column.key);
-    if (text !== '' && numeric && normalizeDecimal(text) === null) throw new Error(`${column.label ?? column.key}: enter a number, for example 1250.50`);
+    if (text !== '' && numeric && normalizeDecimal(cellType === 'quantity' ? text : accountingValue(column.key, text)) === null) throw new Error(`${column.label ?? column.key}: enter a number, for example 1250.50`);
     row[column.key] = text === '' ? null : normalizeCell(tx, pointer, column.key, text);
   }
   if (Object.values(row).every(v => v === null)) throw new Error('Enter at least one value');

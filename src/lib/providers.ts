@@ -82,11 +82,23 @@ export function buildModel(s: Settings): Model<string> {
   }
 }
 
-export async function apiKeyFor(s: Settings): Promise<string> {
+function providerKey(s: Settings): string {
   const key = s.keys[s.provider]?.trim();
   if (s.provider === 'custom') return key || 'none'; // the SDK needs a non-empty key; a self-hosted server usually ignores it
   if (!key) throw new Error(`Add your ${providerInfo(s.provider).label} key in Settings first.`);
   return key;
+}
+
+export async function apiKeyFor(s: Settings): Promise<string> {
+  return providerKey(s);
+}
+
+/** Check local configuration without contacting a provider or reading the file. */
+export function setupProblem(s: Settings): string | undefined {
+  try {
+    if (s.provider === 'custom') customEndpoint(s);
+    else providerKey(s);
+  } catch (error) { return (error as Error).message; }
 }
 
 export interface DiagnosticStep { label: string; ok: boolean; detail: string }

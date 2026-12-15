@@ -1,4 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useLocale } from '../locale';
 import { Button } from './Button';
 import { Spinner } from './Spinner';
 import { Notice } from './Notice';
@@ -6,6 +7,7 @@ import { EmptyState } from './EmptyState';
 
 export interface Column<T> {
   key: string;
+  numeric?: boolean;
   label: string;
   render: (row: T) => ReactNode;
   sortValue?: (row: T) => string | number;
@@ -21,15 +23,19 @@ export interface DataTableProps<T> {
   loading?: boolean;
   error?: string;
   emptyMessage?: string;
+  emptyDescription?: string;
   captionHidden?: boolean;
+  /** Present each row as a labeled record on phones. Sort controls stay above the list. */
+  stackOnPhone?: boolean;
   sort?: { key: string; direction: 'ascending' | 'descending' };
   onSortChange?: (sort: { key: string; direction: 'ascending' | 'descending' }) => void;
 }
 /** Client-side stable sort; interactive row descendants retain their own activation. */
 export function DataTable<T>({
   caption, columns, rows, rowKey, onRowClick, selectedKey, captionHidden = false,
-  density = 'normal', loading, error, emptyMessage = 'No records', sort: controlledSort, onSortChange,
+  stackOnPhone = false, density = 'normal', loading, error, emptyMessage = 'No records', emptyDescription, sort: controlledSort, onSortChange,
 }: DataTableProps<T>) {
+  const { t } = useLocale();
   const [localSort, setLocalSort] = useState<{ key: string; direction: 'ascending' | 'descending' }>();
   const sort = controlledSort ?? localSort;
   const setSort = onSortChange ?? setLocalSort;
@@ -65,10 +71,10 @@ export function DataTable<T>({
       tabIndex={0} aria-busy={loading || undefined} aria-describedby={hasOverflow ? hintId : undefined}>
       {loading ? <><Spinner label={`Loading ${caption}`} /><div className="ds-table-skeleton" aria-hidden="true">{[0, 1, 2].map(row => <span key={row} />)}</div></>
         : error ? <Notice tone="error">{error}</Notice>
-          : <><table className={`ds-table ds-density-${density}`}>
+          : <><table className={`ds-table ds-density-${density}${stackOnPhone ? ' ds-table-stack' : ''}`}>
             <caption className={captionHidden ? 'ds-visually-hidden' : undefined}>{caption}</caption>
             <thead><tr>{columns.map(item => (
-              <th key={item.key} scope="col"
+              <th key={item.key} data-numeric={item.numeric || undefined} scope="col"
                 aria-sort={item.sortValue ? sort?.key === item.key ? sort.direction : 'none' : undefined}>
                 {item.sortValue ? (
                   <Button variant="ghost" onClick={() => setSort({
@@ -96,12 +102,12 @@ export function DataTable<T>({
                     onRowClick?.(row);
                   }
                 }}>
-                {columns.map(item => <td key={item.key}>{item.render(row)}</td>)}
+                {columns.map(item => <td key={item.key} data-numeric={item.numeric || undefined} data-label={stackOnPhone ? item.label : undefined}>{item.render(row)}</td>)}
               </tr>
             ))}</tbody>
-          </table>{!sorted.length && <EmptyState title={emptyMessage} />}</>}
+          </table>{!sorted.length && <EmptyState title={emptyMessage} description={emptyDescription} />}</>}
     </div>
-    {hasOverflow && <span id={hintId} className="ds-muted">Scroll sideways to see more columns</span>}
+    {hasOverflow && <span id={hintId} className="ds-muted">{t('Scroll sideways to see more columns','左右滑动查看更多列')}</span>}
     </>
   );
 }

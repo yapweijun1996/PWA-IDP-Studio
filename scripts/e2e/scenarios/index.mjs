@@ -3,21 +3,23 @@ import { text, click, radio, field, fill, route, reload, drop, batches, fullJSON
 import { setProfile, until } from '../cdp.mjs';
 import { TEST_KEY, invoice } from '../mocks.mjs';
 import { makePDF, makeCidPDF } from '../pdf.mjs';
-import { writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const posts = mocks => mocks.requests.filter(r => r.method === 'POST' && r.url.endsWith('/responses'));
 const buttonDisabled = (b, label) => b.eval(`[...document.querySelectorAll('button')].find(e=>e.textContent.trim()===${js(label)})?.disabled`);
-async function home(b) { await route(b, '#/', 'Upload Documents'); }
+async function home(b) { await route(b, '#/'); await b.wait('!!document.querySelector(".studio-intake")', 'Home upload controls'); }
 async function settings(b) { await route(b, '#/settings', 'Settings'); }
 async function correct(b, name, value) {
-  await b.eval(`(() => {const e=[...document.querySelectorAll('button')].find(e=>e.getAttribute('aria-label')===${js('Edit ' + name.replaceAll('_',' ').replace(/^./, c=>c.toUpperCase()))});if(!e)throw new Error('Missing field edit');e.focus()})()`); await key(b, ' ');
-  await field(b, `Edit ${name}`, value); await field(b, 'Correction reason', `E2E correction of ${name}`); await click(b, 'Save correction');
+  const editLabel = 'Edit ' + name.replaceAll('_',' ').replace(/^./, c=>c.toUpperCase());
+  await b.eval(`(() => {const e=[...document.querySelectorAll('button')].find(e=>e.getAttribute('aria-label')===${js(editLabel)});if(!e)throw new Error('Missing field edit');e.focus()})()`); await key(b, ' ');
+  await field(b, editLabel, value); await field(b, 'Correction reason', `E2E correction of ${name}`); await click(b, 'Save correction');
   await b.wait(`![...document.querySelectorAll('button')].some(e=>e.textContent.trim()==='Save correction')`, 'correction persisted');
 }
 async function shell(b, live = false) {
-  await b.wait('!!document.querySelector("main table")', 'initial batches loaded');
-  await text(b, 'Upload Documents'); await text(b, 'Pages are sent to');
+  await b.wait(`!!document.querySelector('main .intro-panel a[href="#/demo/workspace"]')`, 'first-use demo available');
+  await text(b, 'Welcome to IDP Studio'); await text(b, 'Pages are sent to');
   const nav = await b.eval(`[...document.querySelectorAll('aside nav a')].map(e=>{
     const ids = (e.getAttribute('aria-describedby') || '').trim().split(/\\s+/).filter(Boolean);
     const descriptions = ids.map(id => document.getElementById(id));
@@ -27,7 +29,7 @@ async function shell(b, live = false) {
       reason:ids.length && descriptions.every(Boolean) ? descriptions.map(d=>d.textContent.trim()).join(' ') : null,
       badge:badge?.textContent, badgeVisible:!!badge && badge.checkVisibility()};
   })`);
-  assert.deepEqual(nav.map(n => n.label), ['Home','Documents','Review Queue','Label Studio','Templates','JSON Explorer','AI Agents','Validation','Evaluation','Settings']);
+  assert.deepEqual(nav.map(n => n.label), ['Home','Documents','Review Queue','Three-way match','More tools','Settings']);
   assert.deepEqual(nav.filter(n => n.disabled === 'true').map(n => n.label), []);
   assert.equal(await b.eval('!!document.querySelector("aside:not(.ds-collapsed) button[aria-expanded=true]")'), true, 'Expanded sidebar');
   for (const n of nav.filter(n => n.disabled === 'true')) {
@@ -36,7 +38,7 @@ async function shell(b, live = false) {
     assert.equal(n.badgeVisible, true, `${n.label} badge visible when expanded`);
     assert.equal(n.href, null);
   }
-  assert.deepEqual(nav.filter(n => n.href).map(n => n.href), ['#/','#/documents','#/review','#/label-studio','#/templates','#/json-explorer','#/ai-agents','#/validation','#/evaluation','#/settings']);
+  assert.deepEqual(nav.filter(n => n.href).map(n => n.href), ['#/','#/documents','#/review','#/match','#/tools','#/settings']);
   const footer = await b.eval('document.querySelector("aside footer")?.textContent');
   assert.match(footer || '', /Version \S+ · Build \S+/);
   if (!live) assert.ok(footer.endsWith('Build e2e-1'), 'Expected deterministic build ID');
@@ -238,14 +240,14 @@ export const scenarios = [
     await b.wait(`![...document.querySelectorAll('h3')].some(e=>e.textContent==='Shipping')`, 'profile deleted');
     await text(b, 'Shipping copy');
     await settings(b); await text(b, 'Manage templates');
-    assert.equal(await b.eval(`document.querySelector('main a[href="#/templates"]')?.textContent`), 'Manage templates');
+    assert.equal(await b.eval(`document.querySelector('main a[href="#/templates"]')?.textContent`), 'Manage templates →');
     assert.equal(await b.eval(`[...document.querySelectorAll('main button')].some(e=>e.textContent==='Create template')`), false);
   } },
   { name: 'validation', async run({b,mocks}) {
     await drop(b); await text(b, 'INV-E2E-001');
     const defaultWorkspace = await fullJSON(b);
     await home(b); mocks.setVariant('validation-targeted');
-    await radio(b, 'Extraction mode', 'targeted');
+    await click(b, 'Extraction options · Auto'); await radio(b, 'Extraction mode', 'targeted');
     await b.eval(`(() => {const e=document.querySelector('main select');e.value='doc-info-rows';e.dispatchEvent(new Event('change',{bubbles:true}));})()`);
     await drop(b, 'validation-targeted.png'); await text(b, 'Targeted delivery');
     const targetedWorkspace = await fullJSON(b);
@@ -295,6 +297,7 @@ export const scenarios = [
     assert.equal(saved.issues.find(i => i.issue_id === low.issue_id).status, 'open');
     assert.equal(saved.reviews.at(-1).action, 'reject');
     assert.equal(saved.issues.find(i => i.issue_id === low.issue_id).waiver_review_id, null);
+    await click(b, 'Rule catalog');
     await field(b, 'Search rules', 'TOTALS_MISMATCH');
     await click(b, 'TOTALS_MISMATCH');
     await text(b, 'authorized reconciliation exception');
@@ -341,15 +344,16 @@ export const scenarios = [
     assert.ok(Date.now() - started < 2000, '30-page Explorer opens and handles a click within 2 seconds');
   } },
   { name: 'ai-agents', async run({b,mocks}) {
-    await route(b, '#/ai-agents', 'AI Agents');
+    await route(b, '#/ai-agents', 'Extraction history');
+    await click(b, 'Advanced extraction settings');
     await field(b, 'Maximum model turns', '3');
-    await b.eval(`(() => { const label = [...document.querySelectorAll('label')].find(e => e.textContent === 'crop_zoom'); label.querySelector('input').click(); })()`);
+    await b.eval(`(() => { const label = [...document.querySelectorAll('label')].find(e => e.textContent === 'Zoom into small print'); label.querySelector('input').click(); })()`);
     await click(b, 'Save agent configuration');
     await text(b, 'Agent configuration saved.');
     mocks.setVariant('agent-tools');
     await home(b); await drop(b, 'agents-history.png'); await text(b, 'INV-E2E-001');
     assert.ok(posts(mocks).every(r => !JSON.parse(r.body).tools.some(t => t.name === 'crop_zoom')));
-    await route(b, '#/ai-agents', 'AI Agents');
+    await route(b, '#/ai-agents', 'Extraction history');
     await b.wait(`[...document.querySelectorAll('button')].some(e => e.textContent.startsWith('agents-history.png ·'))`, 'saved run');
     await b.eval(`[...document.querySelectorAll('button')].find(e => e.textContent.startsWith('agents-history.png ·')).click()`);
     await b.wait(`!!document.querySelector('ol[aria-label="Step timeline"]')`, 'step timeline');
@@ -359,16 +363,17 @@ export const scenarios = [
     await text(b, 'No runs');
     await b.eval(`(() => { const e = document.querySelector('main select'); e.value = ${js(outcome)}; e.dispatchEvent(new Event('change', {bubbles:true})); })()`);
     await text(b, 'agents-history.png');
+    await click(b, 'Advanced extraction settings');
     await click(b, 'Reset to defaults');
     assert.equal(await b.eval('Number(document.querySelector("main input[type=number]").value)'), 8);
     assert.equal(await b.eval(`JSON.parse(localStorage.getItem('idp-studio.agent-config.v1')).tools.crop_zoom`), true);
-    await settings(b); await click(b, 'Clear all local data'); await click(b, 'Delete all local data');
-    await route(b, '#/ai-agents', 'AI Agents'); await text(b, 'No runs');
+    await settings(b); await click(b, 'Data & app'); await click(b, 'Data & storage'); await click(b, 'Clear all local data'); await click(b, 'Delete all local data');
+    await route(b, '#/ai-agents', 'Extraction history'); await text(b, 'No runs');
     await overflow(b);
   } },
   { name: 'targeted-mode', async run({b,mocks}) {
     mocks.setVariant('targeted');
-    await radio(b, 'Extraction mode', 'targeted');
+    await click(b, 'Extraction options · Auto'); await radio(b, 'Extraction mode', 'targeted');
     await b.eval(`(() => { const e = document.querySelector('main select'); e.value = 'doc-info-rows'; e.dispatchEvent(new Event('change', { bubbles: true })); })()`);
     await drop(b, 'targeted.png'); await text(b, 'DOC-TARGET-001');
     for (const name of ['document_no','transaction_date','remarks','row_no','stock_code','stock_description','quantity','uom','unit_price','line_subtotal']) assert.ok(posts(mocks).some(r => r.body.includes(name)), `Prompt includes ${name}`);
@@ -388,9 +393,78 @@ export const scenarios = [
     assert.equal(output.line_items[0].warehouse, 'West');
     assert.deepEqual(Object.keys(output.line_items[0]).sort(), ['row_no','stock_code','stock_description','quantity','uom','unit_price','line_subtotal','warehouse'].sort());
   } },
+  { name: 'developer-invoice', async run({b,mocks}) {
+    const cell = value => ({ value, page: 1, bbox: [80, 120, 110, 260], confidence: 1 });
+    mocks.setVariant(() => ({
+      document_type: 'purchase_invoice',
+      fields: Object.entries({ invoice_no:'TEST-310', invoice_date:'2026-12-01', due_date:'2026-12-31', supplier_name:'Synthetic supplier',
+        currency:'MYR', bill_to:'Buyer', ship_to:'Warehouse', address:'Office', subtotal_amount:'100.00', tax_amount:'8.00',
+        shipping_fee:'3.00', discount_amount:'-10.00', total_amount:'101.00' }).map(([key,v]) => ({ key, ...cell(v) })),
+      line_items: [Object.fromEntries(Object.entries({ row_no:'1', stock_code:'A-01', description:'Desk lamp', quantity:'2', uom:'EA',
+        unit_price:'50', amount:'100', tax_rate:'8', line_tax_amount:'8', gross_amount:'108' }).map(([k,v]) => [k,cell(v)]))],
+    }));
+    await route(b, '#/templates','Templates');
+    await click(b, 'Use invoice example'); await text(b,'Extraction options · Targeted');
+    await click(b,'Extraction options · Targeted');
+    assert.equal(await b.eval('document.querySelector("main select").value'), 'developer-invoice');
+    await drop(b); await text(b,'TEST-310'); await text(b,'Calculated total');
+    await click(b,'Line checks · 1 row'); await text(b,'Qty × price');
+    assert.equal(await b.eval('document.querySelectorAll(".invoice-lines [data-state=checked]").length'), 3);
+    assert.equal(await b.eval('document.querySelector(".invoice-ledger [data-kind=balanced] dd").textContent'), '0.00');
+    await setProfile(b, 'phone'); await settled(b); await overflow(b);
+    await click(b, 'JSON'); await radio(b, 'JSON format', 'grouped');
+    const grouped = await b.eval('JSON.parse(document.querySelector("pre").textContent)');
+    assert.deepEqual(Object.keys(grouped), ['document','rows','footer']);
+    assert.deepEqual([grouped.document.due_date,grouped.document.bill_to,grouped.document.ship_to],['2026-12-31','Buyer','Warehouse']);
+    assert.deepEqual([grouped.rows[0].stock_code,grouped.rows[0].line_tax_amount,grouped.footer.total_amount],['A-01','8','101.00']);
+  } },
+  { name: 'invoice-line-checks', async run({b,mocks}) {
+    mocks.setVariant(() => {
+      const doc = invoice();
+      Object.assign(doc.line_items[0], { stock_code: 'X-1', unit_price: '4.00' });
+      return doc;
+    });
+    await drop(b); await text(b, 'Row 1 · Line amount 4.00, printed 10.00');
+    assert.equal(await buttonDisabled(b,'Approve'),true);
+    await click(b,'Correct Unit price row 1');
+    await field(b,'Edit Unit price row 1','10.00'); await field(b,'Correction reason','Read from original');
+    await click(b,'Save correction'); await text(b,'Ready for export');
+    assert.equal(await buttonDisabled(b,'Approve'),false);
+    const [batch] = await batches(b);
+    assert.equal(batch.issues.find(i=>i.rule_code==='INVOICE_PRICE').status,'resolved');
+  } },
+  { name: 'invoice-adjustments', async run({b,mocks}) {
+    mocks.setVariant(() => {
+      const doc = invoice();
+      doc.fields.find(f => f.key === 'total_amount').value = '101.00';
+      doc.fields.push(...['subtotal_amount', 'tax_amount'].map((key, i) => ({
+        key, value: i ? '8.00' : '100.00', page: 1, bbox: [110, 100, 140, 300], confidence: 1,
+      })));
+      doc.line_items = [{ description: 'Sample', quantity: '2', unit_price: '50.00', amount: '100.00' }];
+      return doc;
+    });
+    await drop(b); await text(b, '7.00 above the printed total');
+    assert.equal(await buttonDisabled(b, 'Approve'), true);
+    const requests = posts(mocks).length;
+    await click(b, '中文'); await text(b, '比票面总额多 7.00');
+    await click(b, '补录运费或折扣', '.ds-review-panel button');
+    await field(b, '运费', '3.00'); await field(b, '折扣', 'invalid');
+    assert.equal(await buttonDisabled(b, '保存并重新核对'), true);
+    await setProfile(b, 'phone'); await settled(b); await overflow(b);
+    await field(b, '折扣', '(10.00)'); await click(b, '保存并重新核对');
+    await b.wait("document.querySelector('[aria-label=\"Totals check\"]')?.textContent.includes('按明细计算 101.00')", 'updated footer');
+    await reload(b); await b.wait("document.querySelector('.invoice-ledger')?.textContent.includes('按明细计算 101.00')", 'persisted total');
+    await overflow(b);
+    const [batch] = await batches(b);
+    const data = batch.transactions[0].data;
+    assert.deepEqual([data.shipping_fee, data.discount_amount, data.total_amount], ['3.00','-10.00','101.00']);
+    assert.equal(batch.reviews.filter(r => r.action === 'correct').length, 2);
+    assert.ok(!batch.issues.some(i => i.rule_code === 'TOTALS_MISMATCH' && i.status === 'open'));
+    assert.equal(posts(mocks).length, requests);
+  } },
   { name: 'sections', async run({b}) {
     await drop(b); await text(b, 'INV-E2E-001');
-    const sections = () => b.eval(`[...document.querySelectorAll('main section[aria-label]')].filter(s => ['Document info','Row data','Footer'].includes(s.getAttribute('aria-label'))).map(s => ({ name: s.getAttribute('aria-label'), text: s.innerText }))`);
+    const sections = () => b.eval(`[...document.querySelectorAll('main section[aria-label]')].filter(s => ['Document info','Row data','Footer'].includes(s.getAttribute('aria-label'))).map(s => ({ name: s.getAttribute('aria-label'), text: s.innerText.replace(/\\s+/g,' ') }))`);
     let blocks = await sections();
     assert.deepEqual(blocks.map(s => s.name), ['Document info', 'Row data', 'Footer'], 'document info, then rows, then footer');
     const [info, rows, footer] = blocks;
@@ -560,6 +634,301 @@ export const scenarios = [
     assert.deepEqual(stats, [['Pages processed','1'],['Documents detected','1'],['Transactions extracted','1']]);
     await b.eval(`document.querySelector('tbody tr').click()`); await text(b, 'INV-E2E-001');
   } },
+  { name: 'split-match', async run({b,mocks}) {
+    const common = { po_no: 'PO-44', customer_name: 'Test buyer', supplier_name: 'Test vendor' };
+    const date = '2026-12-14';
+    for (const [number, document_type, fields, quantity] of [
+      ['PO-44', 'purchase_order', { po_date: date }, 3],
+      ['DO-1', 'delivery_order', { do_no: 'DO-1', delivery_date: date }, 1],
+      ['DO-2', 'delivery_order', { do_no: 'DO-2', delivery_date: date }, 2],
+      ['INV-1', 'purchase_invoice', { invoice_no: 'INV-1', invoice_date: date }, 2],
+      ['INV-2', 'purchase_invoice', { invoice_no: 'INV-2', invoice_date: date }, 1],
+    ]) {
+      await home(b);
+      mocks.setVariant(() => {
+        const amount = (quantity * 10).toFixed(2);
+        const prices = document_type === 'delivery_order' ? {} : { unit_price: '10.00', amount };
+        const totals = document_type === 'delivery_order' ? {} : { currency: 'SGD', total_amount: amount };
+        return { document_type, fields: Object.entries({ ...common, ...fields, ...totals }).map(([key, value]) =>
+          ({ key, value, page: 1, bbox: [100,100,200,500], confidence: 1 })),
+          line_items: [{ description: 'Test item', quantity: String(quantity), ...prices }] };
+      });
+      await drop(b, number + '.png');
+    }
+    const before = await batches(b);
+    await route(b, '#/match', 'Three-way match');
+    for (const kind of ['Delivery order','Invoice']) {
+      await b.eval(`(() => { const el=document.querySelector('select[aria-label="${kind}"]'); el.selectedIndex=1; el.dispatchEvent(new Event('change',{bubbles:true})); })()`);
+    }
+    await b.wait('!!document.querySelector(".compare-line[data-difference]")','partial delivery needs review');
+    await b.eval('document.querySelectorAll(".match-extra input").forEach(el => el.click())');
+    await text(b, 'Compared values match');
+    assert.equal(await b.eval('document.querySelectorAll(".match-files a").length'), 5);
+    await setProfile(b,'phone'); await settled(b); await overflow(b);
+    await b.eval('document.querySelector(".match-extra input").click()');
+    await b.wait('!!document.querySelector(".compare-line[data-difference]")','removing one delivery must show the shortage');
+    assert.deepEqual(await batches(b), before);
+  } },
+  { name: 'server-parity', async run({b,mocks}) {
+    execFileSync('npm', ['run', 'server:build']);
+    const { extract, resultFor } = await import('../../../server/runner.mjs');
+    const { fakeStream } = await import('../../../server/.build/engine.mjs');
+    const bytes = await readFile(new URL('../../../src/ui/demo/INV-1048.pdf', import.meta.url));
+    for (const bad of [false, true]) {
+      mocks.setVariant(bad ? 'bad' : 'valid');
+      const filename = bad ? 'blocked.pdf' : 'valid.pdf';
+      const serverBatch = await extract({
+        bytes, filename, type: 'application/pdf', id: crypto.randomUUID(),
+        settings: { provider: 'openai', keys: { openai: TEST_KEY }, models: {}, maxPages: 100 },
+        streamFn: fakeStream([JSON.stringify(invoice(bad))]), signal: new AbortController().signal, progress() {},
+      });
+      await home(b);
+      await drop(b, filename, bytes.toString('base64'));
+      const stored = (await batches(b)).find(batch => batch.source_files[0].filename === filename);
+      const summary = batch => ({
+        records: batch.transactions.map(tx => tx.data),
+        issues: batch.issues.map(issue => issue.rule_code).sort(),
+        eligible: resultFor(batch).eligible_transaction_ids,
+      });
+      assert.deepEqual(summary(stored), summary(serverBatch));
+      assert.equal(summary(stored).eligible.length, bad ? 0 : 1);
+    }
+  } },
+  { name: 'tools-zh', profile: 'phone', async run({b,mocks}) {
+    const requests = posts(mocks).length;
+    await click(b, '中文');
+    for (const [path,heading] of [['tools','更多工具'], ['jobs','后台任务'], ['templates','提取模板'], ['label-studio','页面标注'],
+      ['evaluation','提取评估'], ['validation','数据校验'], ['json-explorer','JSON 查看器'], ['settings','设置']]) {
+      await route(b, '#/' + path, heading);
+      await settled(b); await overflow(b);
+    }
+    await click(b,'外观'); await text(b,'主题色'); await overflow(b);
+    await click(b,'数据与应用'); await text(b,'关于与更新'); await overflow(b);
+    await click(b,'提取服务','[role=tab]'); await text(b,'保存提取设置');
+    assert.equal(posts(mocks).length, requests);
+  } },
+  { name: 'split-demo', async run({b,mocks}) {
+    const count = posts(mocks).length;
+    const initial = await batches(b);
+    await route(b, '#/demo/split', 'Split deliveries and invoices');
+    await text(b, 'Six lamps are missing'); await overflow(b);
+    await click(b, 'Include DO-32 · 6 lamps', 'label'); await text(b, 'All ten arrived');
+    await click(b, 'Include INV-52 · 5 × SGD 40.00', 'label');
+    await text(b, 'Compared values match');
+    await click(b, 'Simulate a price error'); await text(b, 'extra charge is SGD 10');
+    assert.equal(await b.eval("document.querySelectorAll('.compare-line[data-difference]').length"), 3);
+    await setProfile(b, 'phone'); await settled(b); await overflow(b);
+    await click(b, 'Restore agreed price'); await text(b, 'Compared values match');
+    await click(b, 'Start over'); await text(b, 'Six lamps are missing');
+    await click(b, '中文'); await text(b, '分批送货与开票'); await overflow(b);
+    assert.equal(posts(mocks).length, count);
+    assert.deepEqual(await batches(b), initial);
+  } },
+  { name: 'guided-workspace', async run({b,mocks}) {
+    await text(b,'Explore sample workspace');
+    const requests = mocks.requests.length;
+    await click(b, '中文');
+    await text(b, '欢迎使用 IDP Studio');
+    await click(b, '切换深色');
+    await route(b, '#/settings', '设置');
+    await click(b, '外观'); await radio(b, '主题色', 'teal');
+    await reload(b);
+    await text(b, '提取设置');
+    assert.deepEqual(await b.eval('[document.documentElement.lang,document.documentElement.dataset.theme,document.documentElement.dataset.accent]'), ['zh-Hans','dark','teal']);
+    await route(b, '#/', '欢迎使用 IDP Studio');
+    await click(b,'体验演示工作区','a'); await text(b,'演示工作区');
+    await route(b, '#/demo/documents', '文件库');
+    assert.equal(await b.eval('document.querySelectorAll(".sample-library a").length'), 3);
+    await route(b, '#/demo/match', '三单匹配');
+    await text(b, '5 项需核对');
+    await click(b,'EN');
+    for (const [href, title, first, second, remaining] of [
+      ['#/demo', 'INV-1048.pdf', '2026-10-26', '100.00', 2],
+      ['#/demo/purchase-order', 'PO-2084.pdf', 'SGD', '40.00', 1],
+      ['#/demo/delivery-order', 'DO-3092.pdf', 'Rivermark Co.', '2', 0],
+    ]) {
+      await route(b,href,title);
+      for (const value of [first,second]) {
+        await text(b,'Use ' + value);
+        await click(b,'Use ' + value); await click(b,'Save correction');
+      }
+      await text(b,'Ready for export'); await click(b,'Approve');
+      await route(b,'#/demo/review','Review Queue');
+      assert.equal(await b.eval('document.querySelectorAll(".sample-library a").length'),remaining);
+    }
+    await route(b, '#/demo/match', 'Three-way match'); await text(b, 'Compared values match');
+    assert.equal(await b.eval('document.querySelectorAll(".compare-line[data-difference]").length'),0);
+    await setProfile(b,'phone'); await overflow(b);
+    await click(b,'Exit demo','a'); await text(b,'Welcome to IDP Studio');
+    await route(b, '#/demo/match', 'Three-way match'); await text(b, '5 to check');
+    assert.deepEqual(await batches(b),[]);
+    assert.equal(mocks.requests.length,requests);
+  } },
+  { name: 'demo-invoice', async run({b,mocks}) {
+    await drop(b, 'existing.png');
+    const existing = await batches(b);
+    const calls = mocks.requests.length;
+    await settings(b);
+    await field(b, 'OpenAI API key', '');
+    await click(b, 'Save extraction settings');
+    await home(b);
+    await text(b, 'Open settings');
+    await click(b, 'Try a demo', 'a'); await text(b,'Sample workspace');
+    await click(b, 'Try demo invoice', 'a');
+    await text(b, 'Issue 1 of 2');
+    await b.wait(`!!document.querySelector('.ds-evidence-page [data-testid="bbox"]')`, 'sample PDF rendered with date highlighted');
+    assert.equal(await buttonDisabled(b, 'Approve'), true);
+    await click(b, 'Use 2026-10-26');
+    assert.equal(await b.eval(`document.querySelector('.ds-review-panel form input').value`), '2026-10-26');
+    await click(b, 'Cancel');
+    await text(b, 'Issue 1 of 2');
+    await click(b, 'Use 2026-10-26');
+    await click(b, 'Save correction');
+    await text(b, 'Issue 1 of 1');
+    assert.equal(await buttonDisabled(b, 'Approve'), true);
+    await text(b, 'This exercise includes deliberate errors');
+    await text(b, 'Practice · Check invoice total');
+    await text(b, 'Simulated total 120.00');
+    assert.equal(await b.eval("document.querySelectorAll('.ds-issue-nav button').length"), 0);
+    await click(b, 'Edit manually');
+    await field(b, 'Edit Total amount', '100.00');
+    assert.equal(await buttonDisabled(b, 'Save correction'), true);
+    await field(b, 'Correction reason', 'Confirmed the printed amount');
+    await click(b, 'Save correction');
+    await text(b, 'Ready for export');
+    await b.wait(`document.activeElement.classList.contains('workspace-ready')`, 'last correction returns to completion');
+    await click(b, 'Approve'); await text(b, 'Demo complete');
+    await click(b, 'JSON');
+    const clean = await b.eval(`JSON.parse(document.querySelector('pre').textContent)`);
+    assert.equal(clean.invoice_date, '2026-10-26');
+    assert.equal(clean.total_amount, '100.00');
+    await click(b, 'Export'); await overflow(b);
+    // downloadJSON clicks a detached anchor and immediately revokes its object URL.
+    await b.eval(`window.__demoClick = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function () {
+        if (!this.download) return window.__demoClick.call(this);
+        window.__demoFile = { name: this.download, data: fetch(this.href).then(r => r.json()) };
+      };`);
+    try {
+      await click(b, 'Clean JSON');
+      assert.equal(await b.eval('window.__demoFile.name'), 'demo-INV-1048.json');
+      assert.deepEqual(await b.eval('window.__demoFile.data'), clean);
+    } finally {
+      await b.eval('HTMLAnchorElement.prototype.click = window.__demoClick; delete window.__demoClick; delete window.__demoFile;');
+    }
+    const result = await fullJSON(b); checkEnvelope(result);
+    assert.deepEqual(result.reviews.map(r => r.action), ['correct','correct','approve']);
+    await click(b, 'Reset demo'); await text(b, 'Issue 1 of 2');
+    await click(b, 'Add row'); await text(b, 'Add row 3 by hand');
+    for (const [label,value] of [['Description','Practice'],['Quantity','1'],['Unit price','3.00'],['Amount','3.00'],['Reason for adding this row','Demo row']]) await field(b,label,value);
+    await click(b, 'Save row'); await text(b, 'Entered by hand');
+    await click(b, 'Exit demo', 'a'); await text(b, 'Workspace');
+    await setProfile(b, 'phone');
+    await click(b, 'Try a demo', 'a'); await text(b,'Sample workspace');
+    await click(b, 'Try demo invoice', 'a'); await text(b, 'Issue 1 of 2');
+    await b.wait(`document.querySelector('.ds-excerpt img')?.naturalWidth > 0`, 'phone starts with original excerpt');
+    assert.equal(await b.eval(`document.querySelectorAll('tbody tr').length`), 2);
+    assert.equal(await b.eval(`document.querySelector('.ds-viewer-bar button').getAttribute('aria-expanded')`), 'false');
+    await click(b, 'Next issue'); await click(b, 'Use 100.00'); await overflow(b);
+    await click(b, 'Save correction'); await text(b, 'Issue 1 of 1');
+    await reload(b); await text(b, 'Issue 1 of 2');
+    assert.deepEqual(await batches(b), existing, 'no demo writes to the library');
+    assert.equal(mocks.requests.length, calls, 'no provider request during the demo');
+  } },
+  { name: 'demo-orders', async run({b,mocks}) {
+    const calls = mocks.requests.length;
+    const switchTo = async (href, title) => {
+      await b.eval(`(() => {
+        const select = document.querySelector('select[aria-label="Demo document"]');
+        select.value = ${js(href)};
+        select.dispatchEvent(new Event('change', {bubbles:true}));
+      })()`);
+      await b.wait(`document.querySelector('main h1')?.textContent === ${js(title)}`, title);
+    };
+    const correct = async value => {
+      await click(b, 'Use ' + value);
+      await click(b, 'Save correction');
+    };
+    await text(b, 'Explore sample workspace');
+    await click(b, 'Try demo purchase order', 'a');
+    await text(b, 'Issue 1 of 2');
+    await correct('SGD');
+    await text(b, 'Issue 1 of 1');
+    assert.equal(await buttonDisabled(b, 'Approve'), true);
+    await b.wait(`document.querySelector('[data-testid="bbox"]')?.ariaLabel.includes('Unit price row 1')`, 'original highlights row price');
+    await switchTo('#/demo/delivery-order', 'DO-3092.pdf');
+    await text(b, 'Issue 1 of 2');
+    await correct('Rivermark Co.');
+    await text(b, 'Issue 1 of 1');
+    await b.wait(`document.querySelector('[data-testid="bbox"]')?.ariaLabel.includes('Quantity row 1')`, 'original highlights quantity');
+    await correct('2');
+    await text(b, 'Ready for export');
+    await click(b, 'Approve'); await text(b, 'Demo complete');
+    const delivery = await fullJSON(b);
+    checkEnvelope(delivery);
+    assert.equal(delivery.documents[0].document_type, 'delivery_order');
+    assert.equal(delivery.transactions[0].data.customer_name, 'Rivermark Co.');
+    assert.equal(delivery.transactions[0].data.line_items[0].quantity, '2');
+    assert.equal(delivery.transactions[0].status, 'approved');
+    await switchTo('#/demo/purchase-order', 'PO-2084.pdf');
+    await text(b, 'Issue 1 of 1');
+    await correct('40.00');
+    await text(b, 'Ready for export');
+    await click(b, 'Approve'); await text(b, 'Demo complete');
+    await click(b, 'JSON');
+    const po = await b.eval(`JSON.parse(document.querySelector('pre').textContent)`);
+    assert.equal(po.currency, 'SGD');
+    assert.equal(po.line_items[0].unit_price, '40.00');
+    assert.equal(po.total_amount, '100.00');
+    await click(b, 'Reset demo'); await text(b, 'Issue 1 of 2');
+    await switchTo('#/demo/delivery-order', 'DO-3092.pdf');
+    await text(b, 'Demo complete');
+    await switchTo('#/demo', 'INV-1048.pdf'); await text(b, 'Issue 1 of 2');
+    await click(b, 'Exit demo', 'a'); await text(b, 'Explore sample workspace');
+    await setProfile(b, 'phone');
+    await click(b, 'Try demo delivery order', 'a');
+    await text(b, 'Issue 1 of 2');
+    await click(b, 'Next issue');
+    await b.wait(`document.querySelector('.ds-excerpt img[alt*="Quantity row 1"]')?.naturalWidth > 0`, 'phone row excerpt');
+    await overflow(b);
+    await click(b, 'Use 2'); await click(b, 'Save correction'); await text(b, 'Issue 1 of 1');
+    await overflow(b);
+    assert.deepEqual(await batches(b), []);
+    assert.equal(mocks.requests.length, calls);
+  } },
+  { name: 'workspace-desktop', async run({b,mocks}) {
+    mocks.setVariant('bad');
+    await drop(b, 'Invoice-with-a-very-long-client-reference-' + '202612'.repeat(12) + '.png');
+    await text(b, 'Issue 1 of 2');
+    await b.wait(`!!document.querySelector('.ds-evidence-page .ds-evidence-selected')`, 'original evidence loaded');
+    await settled(b);
+    assert.equal(await b.eval(`!!document.querySelector('aside.ds-collapsed') && !localStorage.getItem('idp-studio.sidebar')`), true);
+    assert.equal(await b.eval(`(() => {
+      const details = document.querySelector('.workspace-details');
+      const row = details.querySelector('tbody tr');
+      const value = row.querySelector('td[data-numeric]');
+      return row.getBoundingClientRect().bottom <= innerHeight && getComputedStyle(value).textAlign === 'right'
+        && !details.querySelector('.ds-excerpt').getClientRects().length;
+    })()`), true, 'the first row is visible with numeric cells aligned and no duplicate excerpt');
+    await overflow(b);
+    const detailsWidth = () => b.eval(`document.querySelector('.workspace-details').clientWidth`);
+    const initial = await detailsWidth();
+    await click(b, 'Hide document viewer');
+    assert.ok(await detailsWidth() > initial, 'hiding the viewer gives the fields more room');
+    assert.equal(await b.eval(`document.querySelector('.ds-excerpt').getBoundingClientRect().height > 0`), true);
+    await click(b, 'Show document viewer');
+    assert.equal(await detailsWidth(), initial);
+    await click(b, 'Zoom in'); await text(b, '125%');
+    await click(b, 'Fit width'); await text(b, '100%');
+    await click(b, 'Correct Invoice date');
+    assert.equal(await b.eval(`document.querySelector('.ds-review-panel form .ds-excerpt').getBoundingClientRect().height > 0`), true);
+    await click(b, 'Cancel');
+    await click(b, 'Expand sidebar');
+    await b.send('Emulation.setDeviceMetricsOverride', {width:1024,height:768,deviceScaleFactor:1,mobile:false});
+    await settled(b); await overflow(b);
+    await home(b);
+    assert.equal(await b.eval(`!!document.querySelector('aside:not(.ds-collapsed)')`), true);
+  } },
   { name: 'workspace-divider', async run({b}) {
     await drop(b); await text(b, 'INV-E2E-001');
     const divider = `document.querySelector('[role="separator"][aria-label="Resize document viewer"]')`;
@@ -581,6 +950,62 @@ export const scenarios = [
     await setProfile(b, 'phone'); await b.wait(`getComputedStyle(${divider}).display==='none'`, 'divider hidden on phone'); await overflow(b);
     await setProfile(b, 'desktop'); await b.wait(`getComputedStyle(${divider}).display!=='none'`, 'divider returns on desktop');
     assert.equal(await b.eval(`${divider}.getAttribute('aria-valuenow')`), '70', 'split survives viewport changes');
+  } },
+  { name: 'review-navigation', profile: 'phone', async run({b,mocks}) {
+    mocks.setVariant('bad');
+    await drop(b, 'long-supplier-name-multiple-issues-purchase-invoice.png');
+    await text(b, 'Issue 1 of 2');
+    for (const [hash, heading] of [['#/', 'Workspace'], ['#/documents', 'Documents'], ['#/review', 'Review Queue']]) {
+      await route(b, hash, heading); await settled(b); await overflow(b);
+      assert.equal(await b.eval(`(() => {
+        const region = document.querySelector('.ds-table-container');
+        return !!region?.querySelector('tbody tr') && region.scrollWidth <= region.clientWidth + 1;
+      })()`), true, `${heading} records fit the phone`);
+    }
+    await fill(b, 'input[type="search"]', 'E2E Supplier'); await click(b, 'Review'); await text(b, 'Issue 1 of 2');
+    for (const collapsed of [false, true]) {
+      if (collapsed) await click(b, 'Hide document viewer');
+      await b.eval(`document.querySelector('a[href="#workspace-issues"]').focus()`);
+      await key(b, 'Enter');
+      await b.wait(`document.activeElement.id === 'workspace-issues'`, 'focus moved to review');
+      await settled(b);
+      assert.equal(await b.eval(`(() => {
+        const y = document.activeElement.getBoundingClientRect().top;
+        return y >= document.querySelector('.ds-topbar').getBoundingClientRect().bottom && y < innerHeight / 2;
+      })()`), true, 'the active issue is visible below the header');
+      await overflow(b);
+    }
+    await b.wait(`document.querySelector('.ds-review-panel .ds-excerpt img')?.naturalWidth > 0`, 'issue shows original with viewer collapsed');
+    await click(b, 'View source for Invoice date');
+    await b.wait(`document.activeElement.dataset.testid === 'bbox'`, 'explicit source opens the viewer');
+    await click(b, 'Next issue'); await text(b, 'Issue 2 of 2');
+    await click(b, 'Previous issue'); await text(b, 'Issue 1 of 2');
+    await click(b, 'Hide document viewer');
+    await click(b, 'Correct Invoice date');
+    await b.wait(`document.querySelector('.ds-review-panel form .ds-excerpt img')?.naturalWidth > 0`, 'edit shows original with viewer collapsed');
+    assert.equal(await b.eval(`document.querySelector('.ds-review-panel form .ds-excerpt img').alt`), 'Original Invoice date area on page 1');
+    await settled(b);
+    assert.equal(await b.eval(`(() => {
+      const form = document.querySelector('.ds-review-panel form');
+      const rect = form.getBoundingClientRect();
+      return form.contains(document.activeElement) && rect.top >= 0 && rect.bottom <= innerHeight;
+    })()`), true, 'the source and save action are visible together');
+    await overflow(b);
+    assert.equal(await buttonDisabled(b, 'Save correction'), true, 'issue correction requires a reason');
+    await field(b, 'Edit Invoice date', '2026-10-26'); await field(b, 'Correction reason', 'Read from invoice');
+    await click(b, 'Save correction'); await text(b, 'Issue 1 of 1');
+    await b.wait(`document.activeElement.id === 'workspace-issues'`, 'returned to the remaining blocker');
+    await click(b, 'Waive'); await field(b, 'Waiver reason', 'short');
+    assert.equal(await buttonDisabled(b, 'Save waiver'), true);
+    await field(b, 'Waiver reason', 'Printed fee checked on original'); await click(b, 'Save waiver');
+    await text(b, 'Ready for export');
+    assert.equal((await batches(b))[0].reviews.at(-1).action, 'waive');
+    await click(b, 'Approve'); await text(b, 'Approved · Ready for export');
+    assert.equal(await b.eval(`!!document.querySelector('a[href="#workspace-issues"]')`), false);
+    await correct(b, 'total_amount', '10.00');
+    assert.notEqual((await batches(b))[0].transactions[0].status, 'approved');
+    await click(b, 'Return to queue', 'a'); await text(b, 'Transactions with the most');
+    assert.equal(await b.eval(`document.querySelector('main input[type="search"]').value`), 'E2E Supplier');
   } },
   { name: 'review-flow', async run({b,mocks}) {
     mocks.setVariant('bad'); await drop(b); assert.equal(await buttonDisabled(b,'Approve'), true); await text(b, 'blocking issues before approval');
@@ -609,7 +1034,7 @@ export const scenarios = [
     assert.ok(await b.eval(`!!document.querySelector('main [role="alert"], main .ds-notice')`), 'Visible error notice');
   } },
   { name: 'byok', async run({b,mocks}) {
-    await settings(b); await radio(b,'AI provider','openai'); await field(b,'OpenAI (BYOK) API key',TEST_KEY); await click(b,'Save extraction settings');
+    await settings(b); await radio(b,'AI provider','openai'); await field(b,'OpenAI API key',TEST_KEY); await click(b,'Save extraction settings');
     await home(b); await drop(b,'byok.png'); await text(b,'INV-E2E-001');
     const r=posts(mocks)[0]; assert.equal(new URL(r.url).hostname,'api.openai.com');
     assert.ok(Object.entries(r.headers).some(([k,v])=>k.toLowerCase()==='authorization'&&v===`Bearer ${TEST_KEY}`));
@@ -617,15 +1042,27 @@ export const scenarios = [
     await reload(b);
     const stored=await b.eval(`(async()=>{const names=await indexedDB.databases();const values=[];for(const {name} of names){await new Promise((resolve,reject)=>{const r=indexedDB.open(name);r.onerror=()=>reject(r.error);r.onsuccess=()=>{const d=r.result;const stores=[...d.objectStoreNames];if(!stores.length){d.close();resolve();return}const t=d.transaction(stores,'readonly');for(const s of stores){const q=t.objectStore(s).getAll();q.onsuccess=()=>values.push(q.result)}t.oncomplete=()=>{d.close();resolve()};t.onerror=()=>reject(t.error)}})}return JSON.stringify(values)})()`);
     assert.ok(!stored.includes(TEST_KEY),'Key absent from all IndexedDB stores');
-    await settings(b); await field(b,'OpenAI (BYOK) API key',''); await click(b,'Save extraction settings'); await home(b); const count=mocks.requests.length;
-    await drop(b,'missing-key.png'); await text(b,'key in Settings first'); assert.equal(mocks.requests.length,count,'Missing key sends no request');
+    await settings(b); await field(b,'OpenAI API key',''); await click(b,'Save extraction settings'); await home(b); const count=mocks.requests.length;
+    await text(b,'Connect a provider before extraction.');
+    await drop(b,'missing-key.png',undefined,{expectProcessed:false});
+    await text(b,'key in Settings first');
+    await text(b,'Waiting for extraction'); await text(b,'missing-key.png');
+    assert.equal(await buttonDisabled(b,'Start extraction'),true);
+    assert.equal(mocks.requests.length,count,'Missing key sends no request');
+    assert.ok(!(await batches(b)).some(v=>v.source_files[0].filename==='missing-key.png'),'Missing configuration creates no failed batch');
+    await click(b,'Open settings','a'); await text(b,'Save extraction settings');
+    await field(b,'OpenAI API key',TEST_KEY); await click(b,'Save extraction settings');
+    await click(b,'Return to upload','a'); await text(b,'missing-key.png');
+    assert.equal(mocks.requests.length,count,'Setup never sends pending files automatically');
+    await click(b,'Start extraction'); await text(b,'INV-E2E-001');
+    assert.ok((await batches(b)).some(v=>v.source_files[0].filename==='missing-key.png'),'Pending file processed after confirmation');
     // Exercise the second provider's HTTP failure without spending or synthetic successful data.
-    await settings(b); await radio(b,'AI provider','openrouter'); await field(b,'OpenRouter (BYOK) API key','sk-e2e-openrouter-not-real'); await click(b,'Save extraction settings'); mocks.setVariant('rate-limit'); await home(b); await drop(b,'rate-limited.png'); await text(b,'E2E rate limit');
+    await settings(b); await radio(b,'AI provider','openrouter'); await field(b,'OpenRouter API key','sk-e2e-openrouter-not-real'); await click(b,'Save extraction settings'); mocks.setVariant('rate-limit'); await home(b); await drop(b,'rate-limited.png'); await text(b,'E2E rate limit');
     assert.ok(mocks.requests.some(r=>r.method==='POST'&&new URL(r.url).hostname==='openrouter.ai'));
     assert.equal((await batches(b)).find(v=>v.source_files[0].filename==='rate-limited.png').batch.status,'failed');
   } },
   { name: 'evaluation', async run({b,mocks}) {
-    await settings(b); await radio(b,'AI provider','openai'); await field(b,'OpenAI (BYOK) API key',TEST_KEY); await click(b,'Save extraction settings');
+    await settings(b); await radio(b,'AI provider','openai'); await field(b,'OpenAI API key',TEST_KEY); await click(b,'Save extraction settings');
     await route(b,'#/evaluation','Evaluation');
     await b.wait(`[...document.querySelectorAll('button')].some(x=>/Start run \\(\\d+ cases\\)/.test(x.textContent)&&!x.disabled)`,'start button ready');
     await field(b,'Only the first N cases','2'); await click(b,'Start run (2 cases)');
@@ -641,7 +1078,7 @@ export const scenarios = [
     await click(b,'Delete'); await text(b,'No runs yet.');
   } },
   { name: 'evaluation-leaderboard', async run({b}) {
-    await settings(b); await radio(b,'AI provider','openai'); await field(b,'OpenAI (BYOK) API key',TEST_KEY); await click(b,'Save extraction settings');
+    await settings(b); await radio(b,'AI provider','openai'); await field(b,'OpenAI API key',TEST_KEY); await click(b,'Save extraction settings');
     await route(b,'#/evaluation','Evaluation');
     await b.wait(`[...document.querySelectorAll('button')].some(x=>/Start run \\(\\d+ cases\\)/.test(x.textContent)&&!x.disabled)`,'start button ready');
     await field(b,'Only the first N cases','1');
@@ -658,7 +1095,7 @@ export const scenarios = [
     await text(b,'$0.00'); // gpt-6-luna has a built-in price recorded with the run (mock tokens are tiny), so a dollar cost is shown; gpt-other has none and shows a dash
   } },
   { name: 'evaluation-own-documents', async run({b,mocks}) {
-    await settings(b); await radio(b,'AI provider','openai'); await field(b,'OpenAI (BYOK) API key',TEST_KEY); await click(b,'Save extraction settings');
+    await settings(b); await radio(b,'AI provider','openai'); await field(b,'OpenAI API key',TEST_KEY); await click(b,'Save extraction settings');
     await home(b); await drop(b,'mine.png'); await text(b,'INV-E2E-001');
     await route(b,'#/evaluation','Evaluation'); await text(b,'My documents');
     // Not approved yet: the document is listed but cannot be picked, and the page says why.
@@ -688,7 +1125,7 @@ export const scenarios = [
     assert.equal((await batches(b)).filter(v=>v.source_files[0].filename==='IMG_0454.png').length,1,'retry reuses the stored original, no duplicate');
   } },
   { name: 'page-limit', async run({b}) {
-    await settings(b); await field(b,'Maximum pages per extraction','12'); await click(b,'Save extraction settings'); await home(b);
+    await settings(b); await click(b, 'Extraction options'); await field(b,'Maximum pages per extraction','12'); await click(b,'Save extraction settings'); await home(b);
     await drop(b,'limited.pdf',makePDF(25).toString('base64'));
     const batch=(await batches(b)).find(v=>v.source_files[0].filename==='limited.pdf');
     checkEnvelope(batch);
@@ -698,7 +1135,7 @@ export const scenarios = [
     assert.ok(batch.issues.some(i=>i.rule_code==='PAGE_LIMIT_EXCEEDED'&&i.severity==='blocking'&&i.status==='open'));
     assert.equal(await buttonDisabled(b,'Approve'),true);
     await click(b,'JSON'); assert.equal(await buttonDisabled(b,'Download JSON'),true);
-    await settings(b); await field(b,'Maximum pages per extraction','25'); await click(b,'Save extraction settings');
+    await settings(b); await click(b, 'Extraction options'); await field(b,'Maximum pages per extraction','25'); await click(b,'Save extraction settings');
     await route(b,`#/doc/${batch.batch.batch_id}`,'limited.pdf'); await click(b,'Retry extraction');
     const next=await until(async()=>{const v=(await batches(b)).find(x=>x.batch.batch_id===batch.batch.batch_id);return v&&v.pages.filter(p=>p.status==='classified').length===25&&v;},'retry completed',120000);
     assert.equal(next.pages.filter(p=>p.status==='classified').length,25);
@@ -757,15 +1194,15 @@ export const scenarios = [
     assert.deepEqual(await b.eval(`new Promise((resolve,reject)=>{const r=indexedDB.open('idp-studio');r.onerror=()=>reject(r.error);r.onsuccess=()=>{const d=r.result;const t=d.transaction(['documents','files'],'readonly');const a=t.objectStore('documents').get('old-e2e'),f=t.objectStore('files').get('old-e2e');t.oncomplete=()=>{d.close();resolve([!!a.result, f.result instanceof Blob])}}})`),[true,true]);
   } },
   { name: 'theme-sidebar', async run({b}) {
-    assert.equal(await b.eval('document.documentElement.dataset.theme'),'light'); await settings(b);
+    assert.equal(await b.eval('document.documentElement.dataset.theme'),'light'); await settings(b); await click(b,'Display');
     assert.equal(await b.eval(`['Theme','Default sidebar layout'].every(t=>[...document.querySelectorAll('.settings-appearance h3')].some(e=>e.textContent===t))`),true,'Appearance group headings');
     assert.equal(await b.eval(`document.querySelector('#theme-help').textContent.includes('immediately') && document.querySelector('#sidebar-help').textContent.includes('next app load')`),true,'Appearance timing descriptions');
     await radio(b,'Sidebar default','collapsed');
     assert.equal(await b.eval(`!!document.querySelector('aside:not(.ds-collapsed)') && localStorage.getItem('idp-studio.sidebar')==='collapsed'`),true,'Sidebar preference does not change current layout');
     await reload(b); await b.wait(`!!document.querySelector('aside.ds-collapsed')`,'Sidebar preference applies on reload');
-    await radio(b,'Sidebar default','expanded'); await reload(b); await b.wait(`!!document.querySelector('aside:not(.ds-collapsed)')`,'Expanded preference applies on reload');
-    await radio(b,'Theme','dark'); await b.wait('document.documentElement.dataset.theme==="dark"','dark theme'); await reload(b); assert.equal(await b.eval('document.documentElement.dataset.theme'),'dark');
-    await radio(b,'Theme','system'); for(const value of ['light','dark','light']) { await b.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-color-scheme',value}]}); await b.wait(`document.documentElement.dataset.theme===${js(value)}`,'system theme '+value); }
+    await click(b,'Display'); await radio(b,'Sidebar default','expanded'); await reload(b); await b.wait(`!!document.querySelector('aside:not(.ds-collapsed)')`,'Expanded preference applies on reload');
+    await click(b,'Display'); await radio(b,'Theme','dark'); await b.wait('document.documentElement.dataset.theme==="dark"','dark theme'); await reload(b); assert.equal(await b.eval('document.documentElement.dataset.theme'),'dark');
+    await click(b,'Display'); await radio(b,'Theme','system'); for(const value of ['light','dark','light']) { await b.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-color-scheme',value}]}); await b.wait(`document.documentElement.dataset.theme===${js(value)}`,'system theme '+value); }
     await click(b,'Collapse sidebar'); await reload(b); assert.equal(await b.eval('!!document.querySelector("aside.ds-collapsed")'),true);
     await b.eval(`document.querySelector('aside nav a[aria-label="Home"]').focus()`); await b.wait(`!![...document.querySelectorAll('[role="tooltip"]')].find(e=>e.textContent==='Home')`,'rail focus tooltip');
     await b.eval(`document.querySelector('aside nav a[aria-label="Home"]').blur()`);
@@ -797,7 +1234,7 @@ export const scenarios = [
   } },
   { name: 'mobile', profile: 'phone', async run({b}) {
     await drop(b); const hash=await b.eval('location.hash');
-    for(const [hashValue,heading] of [['#/','Upload Documents'],['#/documents','Documents'],['#/review','Review Queue'],[hash,'invoice.png'],['#/settings','Settings'],['#/design','Design system']]) { await route(b,hashValue,heading); await settled(b); await overflow(b); }
+    for(const [hashValue,heading] of [['#/','Workspace'],['#/documents','Documents'],['#/review','Review Queue'],[hash,'invoice.png'],['#/settings','Settings'],['#/design','Design system']]) { await route(b,hashValue,heading); await settled(b); await overflow(b); }
     await home(b); await click(b,'Toggle navigation'); await b.wait('!!document.querySelector("aside[role=dialog]")','drawer open');
     await b.eval(`(()=>{const d=document.querySelector('aside[role=dialog]');const e=[...d.querySelectorAll('button:not(:disabled),a[href],[tabindex="0"]')];e.at(-1).focus()})()`); await key(b,'Tab');
     assert.equal(await b.eval(`document.activeElement===document.querySelector('aside[role="dialog"] button')`),true,'Tab wraps to first drawer control'); await key(b,'Tab',8);
@@ -807,7 +1244,7 @@ export const scenarios = [
   { name: 'offline', async run({b,mocks}) {
     await drop(b,'stored.png'); const hash=await b.eval('location.hash'); await pwa(b); await reload(b); await home(b);
     await b.wait('!!navigator.serviceWorker.controller','controlled page'); await b.send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
-    await reload(b); await text(b,'Upload Documents'); await text(b,'Offline'); await route(b,hash,'stored.png'); await text(b,'INV-E2E-001'); await home(b);
+    await reload(b); await text(b,'Workspace'); await text(b,'Offline'); await route(b,hash,'stored.png'); await text(b,'INV-E2E-001'); await home(b);
     const before=mocks.requests.length; const batchCount=(await batches(b)).length;
     await drop(b,'offline.png',undefined,{expectProcessed:false});
     await b.wait(`/offline|no internet|network unavailable/i.test(document.querySelector('main').innerText)`,'offline upload explanation');
@@ -836,7 +1273,7 @@ export const scenarios = [
   } },
   { name: 'settings-updates', async run({b,server,buildApp,buildB}) {
     await pwa(b); await reload(b); await b.wait('!!navigator.serviceWorker.controller','controlled build A'); await settings(b);
-    await text(b,'Version 0.'); await text(b,'Build e2e-1'); await click(b,'Check for updates');
+    await click(b,'Data & app'); await text(b,'Version 0.'); await text(b,'Build e2e-1'); await click(b,'Check for updates');
     await b.wait(`document.querySelector('[data-update-phase]')?.dataset.updatePhase==='ready'&&document.querySelector('[data-update-phase]').innerText.includes('latest version')`,'up-to-date status after check');
     assert.equal(await b.eval(`[...document.querySelectorAll('button')].some(e=>e.textContent.trim()==='Update now')`),false,'No Update now when already current');
     await buildApp('e2e-2',buildB); server.setRoot(buildB); const initial=b.navigations;
@@ -852,13 +1289,13 @@ export const scenarios = [
     await b.eval('document.activeElement?.blur();window.scrollTo(0,0)');
     await b.wait('window.scrollY===0', 'page starts at top');
     assert.equal(await b.eval('!!document.querySelector(\'[aria-label="Scroll to top"]\')'), false);
-    const hidden = `getComputedStyle(document.querySelector('.ds-topbar')).transform!=='none'&&document.querySelector('.ds-topbar').getBoundingClientRect().bottom<=1`;
+    const pinned = `getComputedStyle(document.querySelector('.ds-topbar')).transform==='none'&&Math.abs(document.querySelector('.ds-topbar').getBoundingClientRect().top)<=1`;
     await b.eval('window.scrollTo(0,window.innerHeight+300)');
-    await b.wait(`window.scrollY>window.innerHeight&&${hidden}`, 'topbar hides after downward scrolling');
-    if (profile === 'desktop') await b.wait(`Math.abs(document.querySelector('.ds-sidebar').getBoundingClientRect().top - parseFloat(getComputedStyle(document.querySelector('.ds-safe-top')).height)) <= 1 && document.querySelector('.ds-sidebar').getBoundingClientRect().bottom >= innerHeight - 1`, 'sidebar fills viewport when header is hidden');
+    await b.wait(`window.scrollY>window.innerHeight&&${pinned}`, 'topbar stays pinned on downward scroll');
+    if (profile === 'desktop') await b.wait(`Math.abs(document.querySelector('.ds-sidebar').getBoundingClientRect().top - document.querySelector('.ds-topbar').getBoundingClientRect().bottom) <= 1 && document.querySelector('.ds-sidebar').getBoundingClientRect().bottom >= innerHeight - 1`, 'sidebar fills viewport below pinned header');
     if (profile === 'desktop') {
       await b.eval(`document.querySelector('[aria-label="Collapse sidebar"]').click()`);
-      await b.wait(`document.querySelector('.ds-sidebar.ds-collapsed') && Math.abs(document.querySelector('.ds-sidebar').getBoundingClientRect().top - parseFloat(getComputedStyle(document.querySelector('.ds-safe-top')).height)) <= 1 && document.querySelector('.ds-sidebar').getBoundingClientRect().bottom >= innerHeight - 1`, 'collapsed sidebar fills viewport when header is hidden');
+      await b.wait(`document.querySelector('.ds-sidebar.ds-collapsed') && Math.abs(document.querySelector('.ds-sidebar').getBoundingClientRect().top - document.querySelector('.ds-topbar').getBoundingClientRect().bottom) <= 1 && document.querySelector('.ds-sidebar').getBoundingClientRect().bottom >= innerHeight - 1`, 'collapsed sidebar fills viewport below pinned header');
     }
     await b.wait('!!document.querySelector(\'[aria-label="Scroll to top"]\')', 'scroll-to-top is available');
     await b.eval(`[...document.querySelectorAll('button')].find(e=>e.textContent==='Show toast').click()`);
@@ -877,7 +1314,7 @@ export const scenarios = [
     await b.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
     await b.wait(`getComputedStyle(document.querySelector('.ds-topbar')).transitionDuration==='0s'`, 'reduced motion disables header transition');
     await b.eval('window.scrollTo(0,window.innerHeight+300)');
-    await b.wait(hidden, 'reduced-motion scroll still hides header');
+    await b.wait(`window.scrollY>window.innerHeight&&${pinned} && !!document.querySelector('.ds-scroll-top')`, 'reduced-motion scroll keeps header pinned and shows shortcut');
     await b.eval('document.querySelector(\'[aria-label="Scroll to top"]\').click()');
     assert.equal(await b.eval('window.scrollY'), 0, 'Reduced-motion scroll-to-top is immediate');
   } })),
@@ -898,7 +1335,7 @@ export const scenarios = [
       await b.wait('window.scrollY===0', 'start at top');
       await b.eval(`new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))`);
       await b.eval(`window.scrollTo(0,window.innerHeight+300)`);
-      await b.wait(`getComputedStyle(document.querySelector('.ds-topbar')).transform!=='none'`, `header hides before ${label}`);
+      await b.wait(`window.scrollY>window.innerHeight && document.querySelector('.ds-topbar').getBoundingClientRect().top===0`, `header stays pinned before ${label}`);
       await b.eval(`[...document.querySelectorAll('button')].find(e=>e.textContent.trim()===${js(label)}).click()`);
       await b.wait(`!!document.querySelector('[role="dialog"], [role="menu"]') && getComputedStyle(document.querySelector('.ds-topbar')).transform==='none'`, `${label} reveals header`);
       await b.eval(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
@@ -913,7 +1350,7 @@ export const scenarios = [
     await route(b, '#/missing', 'Page not found');
     await b.wait('navigator.serviceWorker.getRegistration().then(r=>!r.waiting&&!r.installing)', 'no update for current build');
     assert.equal(await b.eval('!![...document.querySelectorAll("button")].find(e=>e.textContent==="Update now")'), false);
-    await click(b, 'Go to Home'); await text(b, 'Upload Documents');
+    await click(b, 'Go to Home'); await text(b, 'Welcome to IDP Studio');
     await buildApp('e2e-2', buildB); server.setRoot(buildB);
     const initial = b.navigations;
     await route(b, '#/missing-again', 'Page not found');
@@ -947,7 +1384,7 @@ export const scenarios = [
   { name: 'search-docs', async run({b}) {
     await drop(b,'alpha.png'); await home(b); await drop(b,'zulu.png'); await home(b);
     for(const hash of ['#/','#/documents']) {
-      await route(b,hash,hash==='#/'?'Upload Documents':'Documents'); await fill(b,'input[type="search"]','alpha'); await b.wait('document.querySelector("tbody")?.innerText.includes("alpha.png")&&!document.querySelector("tbody")?.innerText.includes("zulu.png")','filtered documents');
+      await route(b,hash,hash==='#/'?'Workspace':'Documents'); await fill(b,'input[type="search"]','alpha'); await b.wait('document.querySelector("tbody")?.innerText.includes("alpha.png")&&!document.querySelector("tbody")?.innerText.includes("zulu.png")','filtered documents');
       await fill(b,'input[type="search"]',''); await b.wait('document.querySelector("tbody")?.innerText.includes("zulu.png")','cleared search');
     }
     await click(b,'File name'); assert.equal(await b.eval(`document.querySelector('th[aria-sort="ascending"]')?.textContent.trim()`),'File name ↑');

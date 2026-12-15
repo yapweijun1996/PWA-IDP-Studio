@@ -1,4 +1,3 @@
-import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import type { RenderedPage } from '../pdf';
 
 /**
@@ -6,12 +5,12 @@ import type { RenderedPage } from '../pdf';
  * so rendered page images (and the text layer) lose content the model then cannot read. vite.config.ts copies the
  * resources to dist/pdfjs/ so they are served from the app origin; nothing is fetched from a third party.
  */
-export const PDFJS_ASSETS = `${import.meta.env.BASE_URL}pdfjs/`;
+export const PDFJS_ASSETS = `${import.meta.env?.BASE_URL ?? '/'}pdfjs/`;
 
 /** Shared PDF loading and worker configuration for rendering and metadata reads. */
 export async function openPdf(blob: Blob) {
   // PDF.js requires browser graphics globals, unlike the injected PageSource seam.
-  const pdfjs = await import('pdfjs-dist');
+  const [pdfjs, { default: workerUrl }] = await Promise.all([import('pdfjs-dist'), import('pdfjs-dist/build/pdf.worker.min.mjs?url')]);
   pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
   return pdfjs.getDocument({ data: new Uint8Array(await blob.arrayBuffer()), standardFontDataUrl: `${PDFJS_ASSETS}standard_fonts/`, cMapUrl: `${PDFJS_ASSETS}cmaps/`, cMapPacked: true }).promise;
 }
@@ -34,6 +33,11 @@ export async function createPageSource(blob: Blob, { maxPages }: { maxPages: num
   if (!Number.isInteger(maxPages) || maxPages < 1) throw new Error('maxPages must be a positive integer');
   const doc = blob.type === 'application/pdf' ? await openPdf(blob) : null;
   const image = doc ? null : await createImageBitmap(blob);
+  return renderedSource(doc, image, maxPages, () => document.createElement('canvas'));
+}
+
+/** Browser and Node must use the same crop, evidence coordinates and render scale. */
+export function renderedSource(doc: Awaited<ReturnType<typeof openPdf>> | null, image: ImageBitmap | null, maxPages: number, canvasFactory: () => HTMLCanvasElement): PageSource {
   const pageCount = Math.min(doc?.numPages ?? 1, maxPages);
   const check = (page: number) => { if (!Number.isInteger(page) || page < 1 || page > pageCount) throw new Error('Page outside available range'); };
   return {
@@ -50,7 +54,7 @@ export async function createPageSource(blob: Blob, { maxPages }: { maxPages: num
       const width = base?.width ?? image!.width;
       const height = base?.height ?? image!.height;
       const scale = Math.min(requestedScale, Math.min(2000, maxSide) / Math.max(width * crop.width, height * crop.height));
-      const canvas = document.createElement('canvas');
+      const canvas = canvasFactory();
       canvas.width = Math.max(1, Math.floor(width * crop.width * scale));
       canvas.height = Math.max(1, Math.floor(height * crop.height * scale));
       if (p) await p.render({ canvas, viewport: p.getViewport({ scale, rotation: 0 }), transform: [1, 0, 0, 1, -crop.x * width * scale, -crop.y * height * scale] }).promise;
@@ -72,7 +76,7 @@ export async function createPageSource(blob: Blob, { maxPages }: { maxPages: num
         return [{ text: item.str, bbox: { x: left, y: top, width: Math.min(1 - left, Math.abs(item.width) / vp.width), height: Math.min(1 - top, Math.abs(item.height) / vp.height) } }];
       });
     },
-    async dispose() { image?.close(); await doc?.loadingTask.destroy(); },
+    async dispose() { image?.close?.(); await doc?.loadingTask.destroy(); },
   };
 }
 

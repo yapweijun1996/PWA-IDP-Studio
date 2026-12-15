@@ -1,14 +1,16 @@
+import { useLocale } from '../../ds/locale';
+import { IssueDecisionDialog } from '../IssueDecisionDialog';
 import { useState } from 'react';
 import type { Batch, Issue } from '../../contract/types';
 import type { Settings } from '../../lib/settings';
-import { Button, DataTable, Dialog, Field, Input, Notice, PageHeader, Select, StatusPill } from '../../ds';
+import { Button, DataTable, Disclosure, Field, Input, Notice, PageHeader, Select, StatusPill } from '../../ds';
 import { RULE_CATALOG, ruleCatalogEntry } from '../../contract/ruleCatalog';
 import { refreshIssues } from '../../contract/rules';
 import { validateBatch, exportEligibleTransactions } from '../../contract/validate';
 import { waiveIssue, reopenIssue } from '../../contract/review';
 import { putBatch } from '../../lib/db';
-import { readable, workspaceHref } from '../nav';
-import { issueTitle } from '../issues';
+import { workspaceHref } from '../nav';
+import { ruleName, displayName, ruleGuidance } from '../labels';
 
 export interface StudioPageProps { docs: Batch[]; settings: Settings; loading?: boolean; refresh: () => Promise<void> }
 const severities = ['blocking', 'error', 'warning', 'info'] as const;
@@ -17,6 +19,9 @@ function issueHref(batch: Batch, issue: Issue) {
   return workspaceHref(batch, transaction?.transaction_id);
 }
 export function ValidationPage({ docs, loading, refresh }: StudioPageProps) {
+  const { t, zh } = useLocale();
+  const issueTitle = (code: string) => ruleName(code, zh);
+  const readable = (key: string) => displayName(key, zh);
   const [severity, setSeverity] = useState('');
   const [rule, setRule] = useState('');
   const [batchId, setBatchId] = useState('');
@@ -24,7 +29,6 @@ export function ValidationPage({ docs, loading, refresh }: StudioPageProps) {
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState(RULE_CATALOG[0].code);
   const [decision, setDecision] = useState<{ batch: Batch; issue: Issue }>();
-  const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState('');
@@ -53,52 +57,54 @@ export function ValidationPage({ docs, loading, refresh }: StudioPageProps) {
       await refresh(); setResult(messages.join('; '));
     } catch (e) { setError(String(e)); await refresh(); } finally { setBusy(false); }
   }
-  async function saveDecision() {
+  async function saveDecision(reason: string) {
     if (!decision) return;
     setBusy(true); setError('');
     try {
       const next = (decision.issue.status === 'waived' ? reopenIssue : waiveIssue)(decision.batch, decision.issue.issue_id, reason);
-      await putBatch(next); await refresh(); setDecision(undefined); setReason('');
+      await putBatch(next); await refresh(); setDecision(undefined);
     } catch (e) { setError(String(e)); } finally { setBusy(false); }
   }
-  return <section className="ds-sheet ds-validation"><PageHeader title="Validation" breadcrumb={<><a href="#/">Home</a> / Validation</>} description="Issues and export readiness across all stored batches." />
-    {loading && <Notice tone="info">Loading stored batches…</Notice>}
-    {!loading && !docs.length && <Notice tone="info">No stored batches. Upload documents to inspect validation issues.</Notice>}
+  return <section className="studio-page ds-sheet ds-validation"><PageHeader title={t("Validation","数据校验")} breadcrumb={<><a href="#/tools"> {t("More tools","更多工具")}</a> {t("/ Validation","/ 数据校验")}</>} description={t("Issues and export readiness across all stored batches.","查看各批次待解决的问题，确认哪些交易可以导出。")} />
+    {loading && <Notice tone="info">{t("Loading stored batches…","正在加载本地批次…")}</Notice>}
+    {!loading && !docs.length && <Notice tone="info">{t("No stored batches. Upload documents to inspect validation issues.","暂无批次。上传文件后可查看校验问题。")}</Notice>}
     {error && <Notice tone="error">{error}</Notice>}{result && <Notice tone="info">{result}</Notice>}
-    <div className="ds-row" aria-label="Issue counters">{severities.map(s => <p key={s}>Open {s}: <strong>{all.filter(r => r.issue.status === 'open' && r.issue.severity === s).length}</strong></p>)}<p>Waived: <strong>{counts('waived')}</strong></p><p>Resolved: <strong>{counts('resolved')}</strong></p></div>
-    <h2>Export eligibility</h2><p>{eligible} eligible · {total - eligible} blocked transactions</p>
-    <p>Top blocking reasons: {topReasons.map(([code, count]) => `${issueTitle(code)} (${count})`).join('; ') || (total > eligible ? 'Transaction status or unconfirmed document boundary' : 'None')}</p>
-    <Button disabled={busy || loading || !docs.length} onClick={() => void revalidate(docs)}>Revalidate all</Button>
-    <DataTable caption="Batches" loading={loading} rows={docs} rowKey={b => b.batch.batch_id} columns={[
-      { key: 'batch', label: 'Batch', render: b => <a href={workspaceHref(b)}>{b.source_files[0]?.filename ?? b.batch.batch_id}</a> },
-      { key: 'validation', label: 'Integrity', render: b => validateBatch(b).errors.map(e => `${e.code}: ${e.message}`).join('; ') || 'Valid' },
-      { key: 'action', label: 'Action', render: b => <Button disabled={busy || loading} onClick={() => void revalidate([b])}>Revalidate</Button> },
+    {!!docs.length && <div className="ds-row" aria-label={t("Issue counters","问题统计")}>{severities.map(s => <p key={s}>{t(`Open ${s}`, `待处理 · ${readable(s)}`)}: <strong>{all.filter(r => r.issue.status === 'open' && r.issue.severity === s).length}</strong></p>)}<p>{t("Waived:","已豁免")} <strong>{counts('waived')}</strong></p><p>{t("Resolved:","已解决")} <strong>{counts('resolved')}</strong></p></div>}
+    <h2>{t("Export eligibility","导出资格")}</h2><p>{eligible} {t("eligible ·","笔可导出 ·")} {total - eligible} {t("blocked transactions","笔交易暂不能导出")}</p>
+    {!!docs.length && <p>{t("Top blocking reasons:","主要阻塞原因")} {topReasons.map(([code, count]) => `${issueTitle(code)} (${count})`).join('; ') || (total > eligible ? t('Transaction status or unconfirmed document boundary','交易状态或单据分界尚未确认') : t('None','无'))}</p>}
+    <Button disabled={busy || loading || !docs.length} onClick={() => void revalidate(docs)}>{t("Revalidate all","全部重新校验")}</Button>
+    {!!docs.length && <><DataTable caption={t("Batches","批次列表")} loading={loading} rows={docs} rowKey={b => b.batch.batch_id} columns={[
+      { key: 'batch', label: t('Batch','批次'), render: b => <a href={workspaceHref(b)}>{b.source_files[0]?.filename ?? b.batch.batch_id}</a> },
+      { key: 'validation', label: t('Integrity','完整性'), render: b => validateBatch(b).errors.map(e => `${e.code}: ${e.message}`).join('; ') || t('Valid','有效') },
+      { key: 'action', label: t('Action','操作'), render: b => <Button disabled={busy || loading} onClick={() => void revalidate([b])}>{t("Revalidate","重新校验")}</Button> },
     ]} />
-    <DataTable caption="Open issues by rule" rows={groups} rowKey={g => g.code} columns={[
-      { key: 'rule', label: 'Rule', render: g => <Button variant="ghost" onClick={() => { setRule(g.code); setStatus('open'); }}>{issueTitle(g.code)}</Button> },
-      { key: 'count', label: 'Count', render: g => g.count },
-      { key: 'batches', label: 'Affected batches', render: g => <>{g.batches.length} {g.batches.map(b => <a key={b.batch.batch_id} href={workspaceHref(b)}>{b.source_files[0]?.filename ?? b.batch.batch_id} </a>)}</> },
+    <DataTable caption={t("Open issues by rule","按规则查看待处理问题")} rows={groups} rowKey={g => g.code} columns={[
+      { key: 'rule', label: t('Rule','规则'), render: g => <Button variant="ghost" onClick={() => { setRule(g.code); setStatus('open'); }}>{issueTitle(g.code)}</Button> },
+      { key: 'count', label: t('Count','数量'), render: g => g.count },
+      { key: 'batches', label: t('Affected batches','涉及批次'), render: g => <>{g.batches.length} {g.batches.map(b => <a key={b.batch.batch_id} href={workspaceHref(b)}>{b.source_files[0]?.filename ?? b.batch.batch_id} </a>)}</> },
     ]} />
-    <h2>Issues</h2><div className="ds-grid">
-      <Field label="Severity"><Select value={severity} onChange={e => setSeverity(e.target.value)}><option value="">All severities</option>{severities.map(s => <option key={s}>{s}</option>)}</Select></Field>
-      <Field label="Rule"><Select value={rule} onChange={e => setRule(e.target.value)}><option value="">All rules</option>{[...new Set(all.map(r => r.issue.rule_code))].sort().map(code => <option key={code} value={code}>{code}</option>)}</Select></Field>
-      <Field label="Batch"><Select value={batchId} onChange={e => setBatchId(e.target.value)}><option value="">All batches</option>{docs.map(b => <option key={b.batch.batch_id} value={b.batch.batch_id}>{b.source_files[0]?.filename ?? b.batch.batch_id}</option>)}</Select></Field>
-      <Field label="Status"><Select value={status} onChange={e => setStatus(e.target.value)}><option value="">All statuses</option>{['open', 'waived', 'resolved'].map(s => <option key={s}>{s}</option>)}</Select></Field>
+    <h2>{t("Issues","问题")}</h2><div className="ds-grid">
+      <Field label={t("Severity","严重程度")}><Select value={severity} onChange={e => setSeverity(e.target.value)}><option value="">{t("All severities","所有级别")}</option>{severities.map(s => <option key={s} value={s}>{readable(s)}</option>)}</Select></Field>
+      <Field label={t("Rule","规则")}><Select value={rule} onChange={e => setRule(e.target.value)}><option value="">{t("All rules","所有规则")}</option>{[...new Set(all.map(r => r.issue.rule_code))].sort().map(code => <option key={code} value={code}>{code}</option>)}</Select></Field>
+      <Field label={t("Batch","批次")}><Select value={batchId} onChange={e => setBatchId(e.target.value)}><option value="">{t("All batches","所有批次")}</option>{docs.map(b => <option key={b.batch.batch_id} value={b.batch.batch_id}>{b.source_files[0]?.filename ?? b.batch.batch_id}</option>)}</Select></Field>
+      <Field label={t("Status","状态")}><Select value={status} onChange={e => setStatus(e.target.value)}><option value="">{t("All statuses","所有状态")}</option>{['open', 'waived', 'resolved'].map(s => <option key={s} value={s}>{readable(s)}</option>)}</Select></Field>
     </div>
-    <DataTable caption="Validation issues" loading={loading} rows={rows} rowKey={r => `${r.batch.batch.batch_id}/${r.issue.issue_id}`} emptyMessage="No matching issues" columns={[
-      { key: 'rule', label: 'Rule', render: r => issueTitle(r.issue.rule_code) },
-      { key: 'severity', label: 'Severity', render: r => <StatusPill tone={r.issue.severity === 'blocking' || r.issue.severity === 'error' ? 'danger' : r.issue.severity === 'warning' ? 'warning' : 'info'}>{readable(r.issue.severity)}</StatusPill> },
-      { key: 'message', label: 'Message', render: r => <a href={issueHref(r.batch, r.issue)}>{r.issue.message}</a> },
-      { key: 'status', label: 'Status', render: r => readable(r.issue.status) },
-      { key: 'action', label: 'Review', render: r => ruleCatalogEntry(r.issue.rule_code)?.waivable ? r.issue.status !== 'resolved' && <Button disabled={busy} onClick={() => { setDecision(r); setReason(''); }}>{r.issue.status === 'waived' ? 'Reopen' : 'Waive'}</Button> : <span>Cannot waive mandatory integrity or extraction rules</span> },
+    <DataTable caption={t("Validation issues","校验问题")} loading={loading} rows={rows} rowKey={r => `${r.batch.batch.batch_id}/${r.issue.issue_id}`} emptyMessage={t("No matching issues","没有符合条件的问题")} columns={[
+      { key: 'rule', label: t('Rule','规则'), render: r => issueTitle(r.issue.rule_code) },
+      { key: 'severity', label: t('Severity','级别'), render: r => <StatusPill tone={r.issue.severity === 'blocking' || r.issue.severity === 'error' ? 'danger' : r.issue.severity === 'warning' ? 'warning' : 'info'}>{readable(r.issue.severity)}</StatusPill> },
+      { key: 'message', label: t('Message','说明'), render: r => <a href={issueHref(r.batch, r.issue)}>{r.issue.message}</a> },
+      { key: 'status', label: t('Status','状态'), render: r => readable(r.issue.status) },
+      { key: 'action', label: t('Review','审核'), render: r => ruleCatalogEntry(r.issue.rule_code)?.waivable ? r.issue.status !== 'resolved' && <Button disabled={busy} onClick={() => { setError(''); setDecision(r); }}>{r.issue.status === 'waived' ? t('Reopen','重新打开') : t('Waive','豁免')}</Button> : <span>{t("Cannot waive mandatory integrity or extraction rules","完整性或提取的强制规则不可豁免")}</span> },
     ]} />
-    <h2>Rule catalog</h2><Field label="Search rules"><Input value={search} onChange={e => setSearch(e.target.value)} /></Field>
-    <DataTable caption="Rules" rows={RULE_CATALOG.filter(r => `${r.code} ${r.title} ${r.description}`.toLowerCase().includes(search.toLowerCase()))} rowKey={r => r.code} columns={[
-      { key: 'code', label: 'Code', render: r => <Button variant="ghost" onClick={() => setSelected(r.code)}>{r.code}</Button> },
-      { key: 'title', label: 'Title', render: r => r.title },
-      { key: 'severity', label: 'Severity', render: r => <StatusPill tone={r.severity === 'blocking' || r.severity === 'error' ? 'danger' : r.severity === 'warning' ? 'warning' : 'info'}>{readable(r.severity)}</StatusPill> },
+    </>}
+    <Disclosure label={t("Rule catalog","规则库")}><Field label={t("Search rules","搜索规则")}><Input value={search} onChange={e => setSearch(e.target.value)} /></Field>
+    <DataTable caption={t("Rules","规则列表")} rows={RULE_CATALOG.filter(r => `${r.code} ${issueTitle(r.code)} ${r.title} ${r.description}`.toLowerCase().includes(search.toLowerCase()))} rowKey={r => r.code} columns={[
+      { key: 'code', label: t('Code','编号'), render: r => <Button variant="ghost" onClick={() => setSelected(r.code)}>{r.code}</Button> },
+      { key: 'title', label: t('Title','标题'), render: r => issueTitle(r.code) },
+      { key: 'severity', label: t('Severity','级别'), render: r => <StatusPill tone={r.severity === 'blocking' || r.severity === 'error' ? 'danger' : r.severity === 'warning' ? 'warning' : 'info'}>{readable(r.severity)}</StatusPill> },
     ]} />
-    <section aria-label="Rule details"><h3>{detail.title}</h3><p>{detail.description}</p><p>How to fix: {detail.howToFix}</p><p>Scope: {detail.scope} · Waivable: {detail.waivable ? 'Yes, with a documented reason' : 'No'} · Automatically resolves: {detail.autoResolves ? 'Yes' : 'No'}</p></section>
-    <Dialog open={!!decision} onClose={() => { if (!busy) setDecision(undefined); }} title={decision?.issue.status === 'waived' ? 'Reopen issue' : 'Waive issue'}><Field label="Waiver reason" hint="At least 10 characters. The decision is recorded in the review history."><Input value={reason} onChange={e => setReason(e.target.value)} /></Field><Button disabled={busy || reason.trim().length < 10} onClick={() => void saveDecision()}>{decision?.issue.status === 'waived' ? 'Save reopen' : 'Save waiver'}</Button></Dialog>
+    <section aria-label={t("Rule details","规则详情")}><h3>{issueTitle(detail.code)}</h3>{(!zh || !ruleGuidance[detail.code]) && <p>{detail.description}</p>}<p>{t("How to fix:","处理建议")} {zh ? ruleGuidance[detail.code] ?? detail.howToFix : detail.howToFix}</p><p>{t("Scope:","适用范围")} {readable(detail.scope)} {t("· Waivable:","· 允许豁免")} {detail.waivable ? t('Yes, with a documented reason','是，需记录原因') : t('No','否')} {t("· Automatically resolves:","· 自动解决")} {detail.autoResolves ? t('Yes','是') : t('No','否')}</p></section>
+    </Disclosure>
+    {decision && <IssueDecisionDialog issue={decision.issue} busy={busy} error={error} onClose={() => setDecision(undefined)} onSave={saveDecision} />}
   </section>;
 }

@@ -32,6 +32,10 @@ beforeEach(async () => {
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   localStorage.clear();
+  // A configured self-hosted endpoint accepts uploads without an API key.
+  localStorage.setItem('idp-studio.settings.v1', JSON.stringify({
+    provider: 'custom', keys: {}, models: { custom: 'test' }, baseUrls: { custom: 'https://example.test/v1' }, maxPages: 100,
+  }));
   window.location.hash = '#/';
   vi.mocked(runWindowedExtraction).mockResolvedValue({ batch: buildBatch(invoiceInput()), plan: { pageCount: 1, window: imageLimits('custom').window, windows: [], segments: [], failed: [], unassigned: [] }, results: [] });
   container = document.createElement('div'); document.body.append(container); root = createRoot(container);

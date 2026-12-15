@@ -8,6 +8,8 @@ import { Dialog } from './components/Dialog';
 import { Tooltip } from './components/Tooltip';
 import { Dropzone } from './components/Dropzone';
 import { AppShell } from './components/AppShell';
+import { EvidenceExcerpt } from './components/EvidenceViewer';
+import { ReviewExample } from './DesignExamples';
 let container: HTMLDivElement;
 let root: Root;
 let dark = false;
@@ -22,6 +24,56 @@ beforeEach(() => {
 });
 afterEach(() => { act(() => root.unmount()); container.remove(); vi.unstubAllGlobals(); });
 function ThemeControls() { const { theme, setTheme } = useTheme(); return <button onClick={() => setTheme(theme === 'dark' ? 'system' : 'dark')}>{theme}</button>; }
+it('keeps the sample evidence read-only, requires a reason and resets local preview state', () => {
+  render(<ReviewExample />);
+  expect(container.textContent).toContain('Issue 1 of 2');
+  expect(container.querySelector<HTMLButtonElement>('[aria-label="Previous issue"]')!.disabled).toBe(true);
+  const button = (label: string) => [...container.querySelectorAll('button')].find(b => b.textContent?.trim() === label)!;
+  const highlight = () => container.querySelector('mark[data-active="true"]')?.textContent;
+  expect(highlight()).toBe('SGD 100.00');
+  click(button('Use 100.00'));
+  expect(document.activeElement).toBe(container.querySelector('input'));
+  expect(button('Preview change').disabled).toBe(true);
+  expect(container.querySelector<HTMLButtonElement>('[aria-label="Next issue"]')!.disabled).toBe(true);
+  click(button('Cancel'));
+  expect(document.activeElement?.textContent).toBe('Invoice total');
+  click(button('Use 100.00'));
+  const input = container.querySelector('input')!;
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, 'Checked the original');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  act(() => button('Preview change').click());
+  expect(container.querySelector('.ds-review-panel [role="status"]')?.textContent).toContain('Changed 120.00 to 100.00');
+  expect(highlight()).toBe('SGD 100.00');
+  click(button('Reset example'));
+  click(container.querySelector<HTMLButtonElement>('[aria-label="Next issue"]')!);
+  expect(highlight()).toBe('26 Oct 2026');
+  expect(button('Use 2026-10-26')).toBeDefined();
+  expect(localStorage.length).toBe(0);
+});
+describe('evidence excerpt', () => {
+  const page = { src: 'page-2.jpg', number: 2, width: 1000, height: 1500 };
+
+  it('keeps a corner value aligned with its page at the edge of the crop', () => {
+    render(<EvidenceExcerpt page={page} label="Total" box={{ x: 0.95, y: 0.99, width: 0.05, height: 0.01 }} />);
+    const image = container.querySelector('img')!;
+    const marker = container.querySelector<HTMLElement>('.ds-evidence-selected')!;
+    expect(image.alt).toBe('Original Total area on page 2');
+    expect(image.getAttribute('src')).toBe(page.src);
+    expect(parseFloat(image.style.width) + parseFloat(image.style.left)).toBeCloseTo(100);
+    expect(parseFloat(marker.style.left) + parseFloat(marker.style.width)).toBeCloseTo(100);
+    expect(parseFloat(marker.style.top) + parseFloat(marker.style.height)).toBeCloseTo(100);
+  });
+
+  it('omits invalid regions instead of showing unrelated pixels', () => {
+    for (const width of [0, -1, NaN, 0.5]) {
+      render(<EvidenceExcerpt page={page} label="Total" box={{ x: 0.9, y: 0.1, width, height: 0.01 }} />);
+      expect(container.querySelector('figure')).toBeNull();
+    }
+  });
+});
+
 describe('theme', () => {
   it('restores persisted choice and follows system changes only in system mode', () => { localStorage.setItem('idp-studio.theme', 'dark'); render(<ThemeProvider><ThemeControls /></ThemeProvider>); expect(document.documentElement.dataset.theme).toBe('dark'); click(container.querySelector('button')!); expect(localStorage.getItem('idp-studio.theme')).toBe('system'); expect(document.documentElement.dataset.theme).toBe('light'); act(() => { dark = true; mediaListeners.forEach(fn => fn()); }); expect(document.documentElement.dataset.theme).toBe('dark'); });
   it('defaults to light and persists an explicit choice', () => { render(<ThemeProvider><ThemeControls /></ThemeProvider>); expect(document.documentElement.dataset.theme).toBe('light'); click(container.querySelector('button')!); expect(localStorage.getItem('idp-studio.theme')).toBe('dark'); act(() => { dark = false; mediaListeners.forEach(fn => fn()); }); expect(document.documentElement.dataset.theme).toBe('dark'); });
@@ -40,6 +92,21 @@ it('retains the review count and exposes version details in the collapsed rail',
   expect(tooltip.textContent).toBe('Version 0.1.0 · Build abc123');
   expect(version.getAttribute('aria-describedby')).toBe(tooltip.id);
 });
+it('keeps the compact review default temporary and respects an explicit sidebar choice', () => {
+  const page = (compact: boolean) => <AppShell items={[]} compactRail={compact}><p>Review</p></AppShell>;
+  render(page(true));
+  expect(container.querySelector('aside.ds-collapsed')).not.toBeNull();
+  render(page(false));
+  expect(container.querySelector('aside.ds-collapsed')).toBeNull();
+  expect(localStorage.getItem('idp-studio.sidebar')).toBeNull();
+  render(page(true));
+  click(container.querySelector('[aria-label="Expand sidebar"]')!);
+  expect(localStorage.getItem('idp-studio.sidebar')).toBe('expanded');
+  render(<div />);
+  render(page(true));
+  expect(container.querySelector('aside.ds-collapsed')).toBeNull();
+});
+
 it('AppShell skip link is first tabbable and focuses main without changing hash', () => {
   render(<AppShell items={[{ href: '#/', label: 'Home', icon: 'home' }]}><p>Content</p></AppShell>);
   const skip = container.querySelector<HTMLAnchorElement>('.ds-skip-link')!;

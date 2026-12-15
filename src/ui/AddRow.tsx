@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button, Dialog, Field, Input, Notice } from '../ds';
 import type { ExtractionProfile } from '../lib/agent/contract';
 import { labelFromKey } from '../lib/profiles';
-import { AUTO_ROW_KEYS } from '../lib/standards';
+import { BASE_ROW_KEYS } from '../lib/standards';
 import type { RowColumn } from '../contract/review';
 import { pointerFor } from '../contract/rules';
 import type { Transaction, Value } from '../contract/types';
@@ -15,7 +15,7 @@ import type { Transaction, Value } from '../contract/types';
 export function rowColumns(tx: Transaction, profile?: ExtractionProfile): RowColumn[] {
   const rows = (Array.isArray(tx.data.line_items) ? tx.data.line_items : []).filter((row): row is Record<string, Value> => !!row && typeof row === 'object' && !Array.isArray(row));
   const keys = [...new Set([...rows.flatMap(row => Object.keys(row)), ...(profile?.rowFields.map(f => f.key) ?? [])])];
-  if (!keys.length) keys.push(...AUTO_ROW_KEYS);
+  if (!keys.length) keys.push(...BASE_ROW_KEYS);
   const declared = (key: string) => rows.map((_, i) => tx.field_types?.[`/line_items/${i}${pointerFor(key)}`]).find(type => type !== undefined);
   return keys.map(key => { const field = profile?.rowFields.find(f => f.key === key); return { key, label: field?.label ?? labelFromKey(key), type: declared(key) ?? field?.type, ...(field?.required ? { required: true } : {}) }; });
 }

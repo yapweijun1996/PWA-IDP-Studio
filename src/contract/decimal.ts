@@ -11,6 +11,18 @@ export function toScaled(s: string): bigint {
 }
 export function sumDecimals(list: readonly string[]): string {
   const sum = list.reduce((total, s) => total + toScaled(s), 0n);
+  return fromScaled(sum);
+}
+
+/** Keep products at the contract's six decimal places until the comparison. */
+export function multiplyDecimals(a: string, b: string, percent = false): string {
+  const product = toScaled(a) * toScaled(b);
+  const divisor = percent ? SCALE * 100n : SCALE;
+  const magnitude = ((product < 0n ? -product : product) + divisor / 2n) / divisor;
+  return fromScaled(product < 0n ? -magnitude : magnitude);
+}
+
+function fromScaled(sum: bigint): string {
   const absolute = sum < 0n ? -sum : sum;
   const fraction = (absolute % SCALE).toString().padStart(6, '0').replace(/0+$/, '');
   return `${sum < 0n ? '-' : ''}${absolute / SCALE}${fraction ? `.${fraction}` : ''}`;

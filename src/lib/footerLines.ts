@@ -14,6 +14,13 @@ const ADJUSTMENT_WORDS = new Set(['discount', 'rebate', 'shipping', 'freight', '
 /** Adjustment words whose value is taken off the total, whether it is printed as 45.00 or -45.00. */
 const SUBTRACT_WORDS = new Set(['discount', 'rebate']);
 
+/** Only a printed discount or rebate can use parentheses for a negative amount. */
+export function accountingValue(key: string, value: unknown): unknown {
+  if (typeof value !== 'string' || adjustmentOf(key) !== 'subtract') return value;
+  const match = /^\(([0-9][0-9,.]*)\)$/.exec(value.trim());
+  return match ? '-' + match[1] : value;
+}
+
 const wordsOf = (key: string) => key.toLowerCase().split('_').filter(Boolean);
 
 /** True for a key that says the value is a total or a charge (total_amount, subtotal_amount, tax_amount, shipping_fee, rounding …), false for identifiers that merely mention one. */

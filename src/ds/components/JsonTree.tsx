@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from './Button';
+import { useLocale } from '../locale';
 import { Field } from './Field';
 import { Input } from './Input';
 import { copyJSONText, serializeJSON } from '../../lib/jsonExport';
@@ -9,6 +10,7 @@ const escape = (key: string) => key.replaceAll('~', '~0').replaceAll('/', '~1');
 const container = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object';
 interface Node { path: string; value: unknown; label: string; parent: string | null; depth: number }
 export function JsonTree({ value, onFocus, expandTopLevel = false }: { value: unknown; onFocus?: (pointer: string, value: unknown) => void; expandTopLevel?: boolean }) {
+  const { t } = useLocale();
   const [expanded, setExpanded] = useState(() => {
     const paths = new Set(['']);
     if (expandTopLevel && container(value)) {
@@ -100,8 +102,8 @@ export function JsonTree({ value, onFocus, expandTopLevel = false }: { value: un
     try { await copyJSONText(text); setStatus(`${label} copied.`); }
     catch { setManualCopy(text); setStatus(`${label} copy unavailable. Select the text below and copy manually.`); }
   };
-  return <div className="ds-sheet ds-json-tree"><Field label="Search JSON"><Input value={query} onChange={e => setQuery(e.target.value)} /></Field><div className="ds-row"><span role="status">{searching ? 'Searching…' : `${matches.length} matches`}{index >= 0 ? ` · Match ${index + 1}` : ''}</span><Button disabled={!matches.length} onClick={() => match(-1)}>Previous match</Button><Button disabled={!matches.length} onClick={() => match(1)}>Next match</Button></div>
-    <div className="ds-row"><span className="ds-json-pointer">JSON Pointer: {selected.path || '(root)'}</span><Button onClick={() => void copy(selected.path, 'Pointer')}>Copy pointer</Button><Button onClick={() => void copy(serializeJSON(selected.value), 'Value')}>Copy value</Button></div><p role="status">{status}</p>
+  return <div className="ds-sheet ds-json-tree"><Field label={t("Search JSON","搜索 JSON")}><Input value={query} onChange={e => setQuery(e.target.value)} /></Field><div className="ds-row"><span role="status">{searching ? t('Searching…','搜索中…') : t(`${matches.length} matches`, `${matches.length} 个结果`)}{index >= 0 ? t(` · Match ${index + 1}`,` · 第 ${index + 1} 个`) : ''}</span><Button disabled={!matches.length} onClick={() => match(-1)}>{t("Previous match","上一个")}</Button><Button disabled={!matches.length} onClick={() => match(1)}>{t("Next match","下一个")}</Button></div>
+    <div className="ds-row"><span className="ds-json-pointer">JSON Pointer: {selected.path || '(root)'}</span><Button onClick={() => void copy(selected.path, 'Pointer')}>{t("Copy pointer","复制路径")}</Button><Button onClick={() => void copy(serializeJSON(selected.value), 'Value')}>{t("Copy value","复制值")}</Button></div><p role="status">{status}</p>
     {manualCopy !== null && <pre aria-label="Manual copy" className="ds-json" tabIndex={0}>{manualCopy}</pre>}
     <div role="tree" aria-label="JSON tree" ref={root}>{visible.map((node, position) => {
       const branch = container(node.value); const keys = Array.isArray(node.value) ? node.value : container(node.value) ? Object.keys(node.value) : []; const open = expanded.has(node.path);

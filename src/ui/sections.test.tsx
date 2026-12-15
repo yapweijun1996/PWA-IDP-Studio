@@ -49,7 +49,7 @@ describe('the review screen shows three sections', () => {
     expect([...section('Footer')!.querySelectorAll('button')].some(b => b.getAttribute('aria-label') === 'Edit Total amount')).toBe(true);
     expect([...section('Document info')!.querySelectorAll('button')].some(b => b.getAttribute('aria-label') === 'Edit Supplier name')).toBe(true);
     await click('Edit Total amount');
-    await fill('Edit total_amount', '1,300.00');
+    await fill('Edit Total amount', '1,300.00');
     await click('Save correction');
     await act(async () => { await vi.waitFor(() => { if (!onSaved.mock.calls.length) throw new Error('not saved'); }, { timeout: 4000 }); });
     expect((onSaved.mock.calls[0][0] as Batch).transactions[0].data.total_amount).toBe('1300.00');

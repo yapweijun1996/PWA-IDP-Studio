@@ -1,0 +1,78 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 1 /Kids [3 0 R] >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 720] /Resources << /Font << /Regular 5 0 R /Bold 6 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 2504 >>
+stream
+1 1 1 rg 0 0 600 720 re f
+0.08 0.32 0.88 rg 35 629 m 35 675 l 48 684 l 48 638 l h f
+0.13 0.49 0.97 rg 35 675 m 48 684 l 84 638 l 71 629 l h f
+0.08 0.32 0.88 rg 71 629 m 71 675 l 84 684 l 84 638 l h f
+BT /Bold 24 Tf 0.06 0.12 0.25 rg 98 660 Td (Northline) Tj ET
+BT /Bold 24 Tf 0.06 0.12 0.25 rg 98 634 Td (Supply) Tj ET
+BT /Bold 32 Tf 0.06 0.12 0.25 rg 430 645 Td (INVOICE) Tj ET
+0.06 0.12 0.25 rg 36 599.3 528 1.7 re f
+BT /Bold 11 Tf 0.30 0.38 0.50 rg 36 562 Td (BILL TO) Tj ET
+BT /Bold 17 Tf 0.06 0.12 0.25 rg 36 536 Td (Rivermark Co.) Tj ET
+BT /Regular 14 Tf 0.30 0.38 0.50 rg 36 513 Td (Singapore) Tj ET
+BT /Bold 13 Tf 0.06 0.12 0.25 rg 332 561 Td (Invoice no.) Tj ET
+BT /Regular 15 Tf 0.06 0.12 0.25 rg 494 561 Td (INV-1048) Tj ET
+BT /Bold 13 Tf 0.06 0.12 0.25 rg 332 531 Td (Invoice date) Tj ET
+BT /Regular 15 Tf 0.06 0.12 0.25 rg 479 531 Td (26 Oct 2026) Tj ET
+BT /Bold 13 Tf 0.06 0.12 0.25 rg 332 501 Td (Currency) Tj ET
+BT /Regular 15 Tf 0.06 0.12 0.25 rg 530 501 Td (SGD) Tj ET
+BT /Bold 13 Tf 0.06 0.12 0.25 rg 332 476 Td (PO reference) Tj ET
+BT /Regular 15 Tf 0.06 0.12 0.25 rg 494 476 Td (PO-2084) Tj ET
+0.94 0.96 0.99 rg 36 420 528 41 re f
+BT /Bold 13 Tf 0.06 0.12 0.25 rg 49 435 Td (Description) Tj ET
+BT /Bold 13 Tf 0.06 0.12 0.25 rg 279 435 Td (Qty) Tj ET
+BT /Bold 13 Tf 0.06 0.12 0.25 rg 352 435 Td (Unit price) Tj ET
+BT /Bold 13 Tf 0.06 0.12 0.25 rg 500 435 Td (Amount) Tj ET
+BT /Regular 15 Tf 0.06 0.12 0.25 rg 49 389 Td (Desk lamp) Tj ET
+BT /Regular 15 Tf 0.06 0.12 0.25 rg 292 389 Td (2) Tj ET
+BT /Regular 15 Tf 0.06 0.12 0.25 rg 372 389 Td (40.00) Tj ET
+BT /Regular 15 Tf 0.06 0.12 0.25 rg 513 389 Td (80.00) Tj ET
+0.82 0.86 0.91 rg 36 370 528 1 re f
+BT /Regular 15 Tf 0.06 0.12 0.25 rg 49 340 Td (Cable tray) Tj ET
+BT /Regular 15 Tf 0.06 0.12 0.25 rg 292 340 Td (1) Tj ET
+BT /Regular 15 Tf 0.06 0.12 0.25 rg 372 340 Td (20.00) Tj ET
+BT /Regular 15 Tf 0.06 0.12 0.25 rg 513 340 Td (20.00) Tj ET
+0.82 0.86 0.91 rg 36 321 528 1 re f
+0.06 0.12 0.25 rg 36 321 528 1 re f
+BT /Bold 18 Tf 0.06 0.12 0.25 rg 342 272 Td (Total) Tj ET
+BT /Bold 20 Tf 0.06 0.12 0.25 rg 448 272 Td (SGD 100.00) Tj ET
+BT /Bold 11 Tf 0.30 0.38 0.50 rg 36 191 Td (PAYMENT TERMS) Tj ET
+BT /Regular 14 Tf 0.06 0.12 0.25 rg 36 166 Td (Due within 30 days of the invoice date.) Tj ET
+0.82 0.86 0.91 rg 36 81 528 1 re f
+BT /Bold 11 Tf 0.08 0.32 0.88 rg 36 53 Td (SAMPLE INVOICE) Tj ET
+BT /Regular 11 Tf 0.30 0.38 0.50 rg 36 34 Td (For demonstration only) Tj ET
+BT /Regular 11 Tf 0.30 0.38 0.50 rg 539 53 Td (1 / 1) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000258 00000 n 
+0000002813 00000 n 
+0000002883 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2958
+%%EOF

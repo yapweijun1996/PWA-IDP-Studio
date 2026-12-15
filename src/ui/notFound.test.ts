@@ -11,7 +11,11 @@ vi.mock('./updates', () => ({ updates: { start: vi.fn(), check, apply: vi.fn() }
 
 it('keeps home aliases and rejects unknown, malformed and extra path segments', () => {
   for (const hash of ['', '#', '#/']) expect(parse(hash)).toEqual({ name: 'home' });
-  for (const hash of ['#/unknown', '#/doc', '#/doc/%', '#/doc/a/b/c', '#/settings/extra', '#//', '#/doc/a/', '#settings', 'documents']) expect(parse(hash)).toEqual({ name: 'notfound' });
+  for (const id of ['invoice', 'purchase-order', 'delivery-order']) {
+    const hash = id === 'invoice' ? '#/demo' : '#/demo/' + id;
+    expect(parse(hash)).toMatchObject({ name: 'demo', sample: { id, href: hash } });
+  }
+  for (const hash of ['#/demo/extra', '#/unknown', '#/doc', '#/doc/%', '#/doc/a/b/c', '#/settings/extra', '#//', '#/doc/a/', '#settings', 'documents']) expect(parse(hash)).toEqual({ name: 'notfound' });
   expect(parse('#/doc/a%20b/c')).toEqual({ name: 'doc', id: 'a b', transactionId: 'c' });
 });
 it('checks once per mount and uses the shared available prompt', () => {

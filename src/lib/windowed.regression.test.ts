@@ -284,8 +284,8 @@ it('tells each later chunk which totals are still empty and stops asking once on
   s.opts.streamFn = (model, context, options) => { prompts.push(JSON.stringify(context)); return stream(model, context, options); };
   const result = await runWindowedExtraction(s.opts);
   expect(prompts[2]).not.toContain('still empty after the earlier pages'); // first chunk: nothing is known yet
-  expect(prompts[3]).toContain('still empty after the earlier pages: total_amount, subtotal_amount, tax_amount.');
-  expect(prompts[4]).toContain('still empty after the earlier pages: subtotal_amount, tax_amount.'); // total_amount was found on page 3
+  expect(prompts[3]).toContain('still empty after the earlier pages: total_amount, subtotal_amount, tax_amount, shipping_fee, discount_amount.');
+  expect(prompts[4]).toContain('still empty after the earlier pages: subtotal_amount, tax_amount, shipping_fee, discount_amount.'); // total_amount was found on page 3
   expect(prompts[4]).not.toContain('still empty after the earlier pages: total_amount');
   expect(result.batch.transactions[0].data).toMatchObject({ reference: 'ref-1', total_amount: '9.00' });
   expect(s.stats().calls).toBe(5);

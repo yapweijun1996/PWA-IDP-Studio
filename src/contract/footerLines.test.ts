@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { adjustmentOf, isFooterKey } from '../lib/footerLines';
-import { buildBatch } from './build';
+import { buildBatch, canonicalValue } from './build';
 import { invoiceInput } from './fixtures';
 import { businessIssues, reconcileTotals } from './rules';
 import type { Batch, Transaction } from './types';
@@ -33,6 +33,35 @@ const setup = (tx: Transaction, rows: string[], header: Record<string, unknown>)
 const mismatch = (batch: Batch) => businessIssues(batch).some(i => i.rule_code === 'TOTALS_MISMATCH');
 
 describe('a total that includes footer lines', () => {
+  it('separates a printed subtotal discrepancy from missing footer charges without adding tax twice', () => {
+    const { batch, tx } = make();
+    tx.data = {
+      line_items: [
+        { quantity: '2', unit_price: '40', amount: '86.40', tax_amount: '6.40' },
+        { quantity: '1', unit_price: '20', amount: '21.60', tax_amount: '1.60' },
+      ],
+      subtotal_amount: '98.00', tax_amount: '8.00', shipping_fee: '3.00', discount_amount: '10.00', total_amount: '99.00',
+    };
+    expect(reconcileTotals(tx)).toMatchObject({ ok: false, calculation: { taxIncluded: true, beforeTax: '100', adjusted: '101', subtotalGap: '2' } });
+    expect(businessIssues(batch).find(i => i.rule_code === 'TOTALS_MISMATCH')?.message).toContain('/subtotal_amount:');
+    tx.data.subtotal_amount = '100.00';
+    tx.data.total_amount = '109.00';
+    expect(mismatch(batch)).toBe(true);
+    tx.data.total_amount = '101.00';
+    expect(mismatch(batch)).toBe(false);
+  });
+  it('counts signed adjustments once with tax-exclusive rows and rejects an unexplained gap', () => {
+    const { tx } = make();
+    setup(tx, ['80', '20'], { subtotal_amount: '100', tax_amount: '8', total_amount: '101' });
+    expect(reconcileTotals(tx)?.calculation).toMatchObject({ taxIncluded: false, gap: '7' });
+    tx.data.shipping_fee = '3.00';
+    tx.data.discount_amount = canonicalValue('discount_amount', '(10.00)');
+    expect(tx.data.discount_amount).toEqual('-10.00');
+    expect(reconcileTotals(tx)).toMatchObject({ ok: true, calculation: { gap: '0' } });
+    expect(canonicalValue('invoice_no', '(10.00)')).toBe('(10.00)');
+    expect(canonicalValue('discount_amount', '(1,00)')).toBe('(1,00)');
+  });
+
   it('reconciles rows, discount, shipping and tax: 450.00 - 45.00 + 25.00 + 38.70 = 468.70', () => {
     const { tx } = make();
     setup(tx, ['200.00', '150.00', '100.00'], { discount: '45.00', shipping_fee: '25.00', tax_amount: '38.70', total_amount: '468.70' });

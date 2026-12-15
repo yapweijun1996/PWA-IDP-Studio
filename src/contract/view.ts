@@ -14,6 +14,10 @@ export function requiredKeys(tx: Transaction, documentType: DocumentType): strin
     ? tx.required_fields.filter(p => /^\/[^/]+$/.test(p)).map(p => p.slice(1).replace(/~1/g, '/').replace(/~0/g, '~'))
     : tx.transaction_type === 'statement_entry' ? [] : REQUIRED_FIELDS[documentType];
 }
+export function fieldEvidence(batch: Batch, tx: Transaction, pointer: string) {
+  const ids = tx.field_evidence[pointer];
+  return ids && batch.evidence.find(e => e.transaction_id === tx.transaction_id && ids.includes(e.evidence_id));
+}
 export function transactionView(batch: Batch, transactionId: string) {
   const tx = batch.transactions.find(t => t.transaction_id === transactionId);
   if (!tx) throw new Error('Unknown transaction');
@@ -23,7 +27,7 @@ export function transactionView(batch: Batch, transactionId: string) {
   const keys = [...new Set([...Object.keys(tx.data).filter(k => k !== 'line_items'), ...required])];
   const fields: FieldView[] = keys.map(key => {
     const pointer = pointerFor(key);
-    const ev = batch.evidence.find(e => tx.field_evidence[pointer]?.includes(e.evidence_id));
+    const ev = fieldEvidence(batch, tx, pointer);
     const source = ev?.sources[0];
     const missing = required.includes(key) && (tx.data[key] === undefined || tx.data[key] === null || tx.data[key] === '');
     const invalid = issues.some(i => i.status === 'open' && ['INVALID_DECIMAL', 'STANDARDS_ISO8601', 'STANDARDS_ISO4217', 'TOTALS_MISMATCH'].includes(i.rule_code) && i.message.startsWith(`${pointer}:`));
