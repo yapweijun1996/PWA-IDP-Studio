@@ -1,6 +1,8 @@
+import { BatchSplitter, batchBoundaries } from './BatchSplitter';
+import type { Batch } from '../../contract/types';
 import { displayName } from '../labels';
 import { useState } from 'react';
-import { Button, Card, Field, Input, Notice } from '../../ds';
+import { Button, Card, Field, Input, Notice, Select } from '../../ds';
 import { useLocale } from '../../ds/locale';
 import { prepareBatch, sampleSuite, type TestInput } from '../../lib/playgroundBatch';
 import { batchRemaining, costBreakdown, summarize, type HistoryEntry, type TestResult } from '../../lib/playgroundReports';
@@ -53,13 +55,17 @@ export function History({entries,forget,profiles}:{entries:HistoryEntry[];forget
   </Card>;
 }
 
-export function BatchTests({ready,busy,template,run,modelForItem}:{
+export function BatchTests({visible,ready,busy,template,run,modelForItem}:{
   modelForItem:(item:TestInput)=>string|undefined;
-  ready:boolean;busy:boolean;template:string;run:(items:TestInput[],update:(results:TestResult[])=>void,limit?:number)=>Promise<void>;
+  visible:boolean;ready:boolean;busy:boolean;template:string;run:(items:TestInput[],update:(results:TestResult[],batch?:Batch)=>void,limit?:number)=>Promise<void>;
 }) {
   const {t}=useLocale();
   const [files,setFiles]=useState<TestInput[]>([]);
   const [results,setResults]=useState<TestResult[]>([]);
+  const [active,select]=useState(0);
+  const [batches,remember]=useState<Map<string,ReturnType<typeof batchBoundaries>>>(new Map());
+  function clearResults(){setResults([]);remember(new Map());}
+  const item=files[active];
   const [error,fail]=useState(false);
   const [loading,load]=useState(false);
   const [label,setLabel]=useState('');
@@ -69,14 +75,14 @@ export function BatchTests({ready,busy,template,run,modelForItem}:{
   const remaining=limit==null ? null : batchRemaining(limit,results);
   const [running,setRunning]=useState(false);
   async function prepare(source:()=>Promise<TestInput[]>) {
-    load(true); fail(false); setFiles([]); setResults([]);
+    load(true); fail(false); setFiles([]); select(0); clearResults();
     try { setFiles(await source()); } catch { fail(true); } finally { load(false); }
   }
   const report={template:label,limit,remaining,model:[...new Set(results.map(r=>r.model))].join(' · '),partial:results.length!==files.length,summary:summarize(results),results};
   return <div className="pg-grid">
     <Card className="pg-stack">
       <strong>{t('Batch tests','批量测试')}</strong>
-      <small>{t('Uses automatic page grouping and the template selected under Single file.','使用自动分组和“单文件”中选择的模板。')} · {template}</small>
+      <small>{t('Set page groups per file. All files use the template from Single file.','可分别设置每份文件的拆单方式。所有文件使用“单文件”中选择的模板。')} · {template}</small>
       <Field label={t('Select documents and optional answers','选择单据与可选标准答案')}
         hint={t('Select files together. Pair order.pdf with order.json. Use an ordered JSON array for several transactions.','一次选择多份文件。用 order.json 配对 order.pdf，多笔交易请按顺序提供 JSON 数组。')}>
         <Input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.json" disabled={loading || busy} onChange={e=>{
@@ -91,8 +97,12 @@ export function BatchTests({ready,busy,template,run,modelForItem}:{
       <small>{t('Reordered columns · Narrow receipt · Low-resolution cards','不同列序 · 窄幅小票 · 低清卡片')}</small>
       {error && <Notice tone="error">{t('Check file types, unique names and matching JSON under 1 MB. For samples, check the local server.','请检查文件格式、重名及同名 JSON（不超过 1 MB）。示例加载失败时请检查本地服务器。')}</Notice>}
       {!!files.length && <>
-        <div className="pg-list">{files.map(item=><div className="pg-diff" key={item.file.name}>
-          <strong>{item.file.name} · {modelForItem(item)}</strong><small>{item.reference ? Object.keys(item.reference).length+' '+t('checks','项核对') : t('No reference','无标准答案')}</small>
+        <div className="pg-list">{files.map((item,index)=><div className="pg-diff" key={item.file.name}>
+          <div className="ds-row">
+            <Button size="sm" variant={active===index?'primary':'secondary'} aria-pressed={active===index} disabled={busy}
+              onClick={()=>select(index)}>{item.file.name}</Button>
+            <small>{item.layouts?t('Manual','手动'):t('Auto','自动')} · {modelForItem(item)}</small>
+          </div><small>{item.reference ? Object.keys(item.reference).length+' '+t('checks','项核对') : t('No reference','无标准答案')}</small>
         </div>)}</div>
         <small>{t('Check each recipient before running. Only documents are sent. Charges may apply per file.','请核对每份文件的接收服务，可能按文件产生费用。标准答案仅在本地使用。')}</small>
         <Field label={t('Batch budget (USD)','批次总预算（美元）')} hint={t('Optional. Each call must fit the remaining reserve. Missing usage keeps the reserve.','可选。每次调用须有足够余额预留，未返回用量时保留预留额。')}>
@@ -100,15 +110,27 @@ export function BatchTests({ready,busy,template,run,modelForItem}:{
         </Field>
         {invalid && <Notice tone="warning">{t('Enter a positive USD amount.','请输入大于零的美元金额。')}</Notice>}
         <Button variant="primary" disabled={!ready || busy || loading || running || invalid} onClick={async()=>{
-          setRunning(true);setLabel(template);setResults([]);
+          setRunning(true);setLabel(template);clearResults();
           const amount=budget?Number(budget):undefined;
           setLimit(amount);
-          try { await run(files,setResults,amount); } finally { setRunning(false); }
+          try { await run(files,(rows,batch)=>{
+            setResults(rows);
+            if(batch) remember(prev=>new Map(prev).set(rows[rows.length-1].name,batchBoundaries(batch)));
+          },amount); } finally { setRunning(false); }
         }}>{t('Run batch','运行批量测试')} · {files.length}</Button>
-        <Button disabled={busy} onClick={()=>{setFiles([]);setResults([]);}}>{t('Clear batch','清空本批')}</Button>
+        <Button disabled={busy} onClick={()=>{setFiles([]);select(0);clearResults();}}>{t('Clear batch','清空本批')}</Button>
       </>}
     </Card>
     <Card className="pg-stack">
+      {visible && item && !running && <fieldset className="pg-split pg-stack" disabled={busy}>
+        <legend>{t('Split documents','拆分单据')}</legend>
+        <Field label={t('Preview file','预览文件')}><Select value={active} onChange={e=>select(Number(e.target.value))}>
+          {files.map(({file},i)=><option key={file.name} value={i}>{file.name}</option>)}
+        </Select></Field>
+        <BatchSplitter key={item.file.name} item={item} batch={batches.get(item.file.name)} update={layouts=>{
+          clearResults(); setFiles(files.map((f,i)=>i===active?{...f,layouts}:f));
+        }}/>
+      </fieldset>}
       <strong>{t('Accuracy report','准确率报告')} {files.length>0 && results.length+'/'+files.length}</strong>
       <small>{t('Only supplied values and row counts contribute to accuracy. Transaction counts are checked separately.','只按已提供的值和明细行数计分，交易笔数单独检查。')}</small>
       {!!results.length && <>

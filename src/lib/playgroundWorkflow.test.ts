@@ -2,7 +2,9 @@ import { expect, it } from 'vitest';
 import { buildBatch } from '../contract/build';
 import { invoiceInput } from '../contract/fixtures';
 import { validateProfile } from './profiles';
-import { detectedSchema } from './playgroundSchema';
+import { parseRequest, requestBody } from './playgroundRequest';
+import { checkModelOutput } from './validate';
+import { detectedSchema, discoverTables } from './playgroundSchema';
 import { evaluate, readEvaluation } from './playgroundAccuracy';
 import { localJSON, localPayload } from './localApi';
 
@@ -58,4 +60,48 @@ it('previews multipart settings without bytes or service secrets',()=>{
   expect(out).not.toMatch(/test-key|private bytes|omitted/);
   expect(out).toContain('one.jpg');
   expect(out).toContain('X-Provider');
+});
+
+it('keeps unfamiliar forms, separate tables, sparse continuation columns and evidence in source order',()=>{
+  const cell=(value:string)=>({value,page:1,bbox:[100,100,200,200],confidence:0.97});
+  const output=checkModelOutput({document_type:'unknown',fields:[
+    {key:'inspection_code',...cell('007')},{key:'visit_date',...cell('2026-12-15')},
+  ],line_items:[
+    {table_name:cell('Readings'),station:cell('001')},
+    {table_name:cell('Visitors'),guest:cell('Sample')},
+    {table_name:cell('Readings'),station:cell('002'),temperature_c:cell('23.1')},
+  ]});
+  const batch=buildBatch({...invoiceInput(),output});
+  const tx=batch.transactions[0];
+  const rows=tx.data.line_items as Record<string,unknown>[];
+  const tables=discoverTables(rows);
+  expect(tables.map(t=>[t.name,t.columns,t.rows.map(row=>row.i)])).toEqual([
+    ['Readings',['station','temperature_c'],[0,2]],['Visitors',['guest'],[1]],
+  ]);
+  expect(rows[1].table_name).toBe('Visitors');
+  expect(rows[0].station).toBe('001');
+  expect(tx.field_evidence['/line_items/2/temperature_c']).toHaveLength(1);
+  const {draft}=detectedSchema(batch,tx.transaction_id,'Inspection')!;
+  expect(validateProfile(draft)).toEqual([]);
+  expect(draft.fields.map(f=>f.type)).toEqual(['code','date']);
+  expect(draft.rowFields.map(f=>f.key)).toEqual(['table_name','station','guest','temperature_c']);
+  expect(draft.match).toBeUndefined();
+  expect(tx.status).not.toBe('approved');
+});
+
+it('round trips a targeted multipart draft without accepting arbitrary destinations or malformed inputs',()=>{
+  const model={provider:'openai' as const,model:'configured',reserve:0.02};
+  const options={selection:model.provider,retries:2,budget:'0.05'};
+  const profile={id:'new',name:'Visit',builtin:false,fields:[{key:'visit_code',type:'code' as const,label:'Code'}],rowFields:[]};
+  const layouts={2:{start:true,cuts:[35,60]}};
+  const payload=localPayload(new File(['bytes'],'test.pdf'),model,options,{profile,layouts});
+  const body=requestBody(payload);
+  expect(parseRequest(body,model,2)).toEqual({profile,layouts,options});
+  expect(parseRequest(body,model,1)).toBe('layout');
+  expect(parseRequest('{',model,1)).toBe('json');
+  for(const [patch,error] of [
+    [{retries:3},'fields'],[{mode:'auto'},'profile'],[{profile:null},'profile'],
+    [{layout:{1:{cuts:[50,50]}}},'layout'],[{url:'https://example.com'},'fields'],
+    [{headers:{}},'fields'],[{file:'other'},'fields'],[{budget_usd:0.01},'budget'],
+  ] as const) expect(parseRequest(JSON.stringify({...JSON.parse(body),...patch}),model,2)).toBe(error);
 });

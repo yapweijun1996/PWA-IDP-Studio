@@ -10,6 +10,7 @@ export interface Exchange {
   api: string;
   request: string;
   status?: number;
+  elapsedMs?: number;
   response?: string;
   raw?: string;
 }

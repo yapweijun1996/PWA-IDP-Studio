@@ -1,6 +1,6 @@
 # IDP Studio tasks
 
-Updated 2026-12-15. The [product design](docs/PRODUCT-DESIGN.md) defines one project with a standalone PWA and a local preview of the background API. The two tracks can progress independently.
+Updated 2026-12-16. The [product design](docs/PRODUCT-DESIGN.md) defines one project with a standalone PWA and a local preview of the background API. The two tracks can progress independently.
 
 ## Design decision
 
@@ -62,6 +62,13 @@ Use the acceptance checks in the [usability review](docs/PWA-USABILITY.md). Pres
 - [x] **PWA-38 · Schema discovery.** Build editable document, row and total groups from an Auto result. Reuse the selected type and list any omitted fields.
 - [x] **PWA-39 · API sandbox.** Inspect health and capabilities, preview and submit a configured extraction and view the redacted response.
 - [x] **PWA-40 · Private accuracy review.** Compare verified and extracted JSON locally with missing fields, value differences, group scores and a private report download.
+- [x] **PWA-41 · Unfamiliar forms.** Request custom labels and columns in Auto. Render named tables separately while preserving the ordered rows, sparse columns and cell evidence.
+- [x] **PWA-42 · Request editor.** Edit provider, JSON form values, layout and template, validate locally, send multipart requests and inspect a job by UUID.
+- [x] **PWA-43 · Batch splitting.** Preview each file and mark page boundaries or dividers independently. Show extracted transaction references and source links.
+- [x] **PWA-44 · Local Docker backend.** Publish on loopback port 8788, persist jobs separately, disable live ERP delivery and exercise a simulated receiver offline.
+- [x] **PWA-45 · Mixed document benchmark.** Run both providers on six synthetic document types and record reference checks, transaction counts and unmatched paths.
+- [x] **PWA-46 · Visual ERP mapping.** Pair source and converted samples, switch example rows and explicitly include selected custom fields.
+- [x] **PWA-47 · Request library.** Save sandbox favorites and recent settings, validate compatibility, then require a separate Send. Keep document content and credentials out of storage.
 - [ ] Complete localization of technical diagnostics, raw rule descriptions and remaining specialist labels. Verify terminology and keyboard access with reviewers.
 
 The [implementation follow-up](docs/PWA-USABILITY.md#implementation-follow-up) maps the original findings to regression coverage.
@@ -73,7 +80,15 @@ The production build and `npm run check` passed with 1,217 Vitest cases and seve
 
 A private, local arithmetic check exercised six rows with and without separate row tax values. The contradictory subtotal remained blocked. The matching subtotal passed after shipping and the signed discount were supplied. This initial arithmetic check used only local inputs. These checks verify calculations on supplied values, not extraction accuracy.
 
+### Playground verification · 2026-12-16
+
+[Six synthetic document types](docs/PLAYGROUND-BENCHMARK.md#mixed-document-types--2026-12-16) produced eight transactions on each provider. OpenAI matched 83/83 reference checks and Anthropic matched 82/83. The missed inspection path was `[1].site`. These small samples do not estimate production accuracy.
+
+Chrome verified custom field inclusion, header and row conversions, request history, favorite deletion and explicit replay through a simulated local provider. Loading settings created no job. Sending created one job with the saved budget, retries and split plan. The offline Docker receiver suite passed all 12 checks. The API was healthy on IPv4 loopback port 8788. No live ERP was connected.
+
 ### Playground verification · 2026-12-15
+
+The form discovery, request editor and split workbench passed 1,264 Vitest checks and 12 Node tests across the full suite. Chrome verified independent layouts, edited POST values, job lookup and two simulated tables. The isolated Docker test profile passed all 12 server tests with a simulated ERP. The runtime listened on host loopback port 8788 and rejected unauthenticated capability requests. These checks used no live ERP or billable model calls.
 
 Chrome checks covered first use at 1440, 768 and 390 CSS pixels, the narrow accuracy report at multiple scroll positions and modal focus and dismissal. The connected mock exercised health, capabilities, a single extraction submission, polling, redacted routing details and schema editing without a second provider request. The separate offline check compared six manually transcribed visible values against two reference documents. All six agreed. This limited check does not measure full-document OCR accuracy. No source documents or private results are in the repository.
 
@@ -137,4 +152,4 @@ Follow the [server design and acceptance checks](docs/DESIGN-SERVER-MODE.md). Th
 - [x] **API-10 · Model policy.** Authenticated capabilities, single-recipient routing, bounded transient retries, usage and estimated job budgets.
 - [x] **API-11 · ERP conversion.** Validate field rules and conversion values before confirmed draft transfer. Preserve eligibility, stable identity and preview fingerprints.
 - [ ] Compare real model quality on the six-case baseline. Add a server-backed Evaluation runner if required.
-- [ ] Before deployment, confirm the private ERP draft endpoint, receipt schema, mapping and unique keys, provision protected storage, choose retention and review access, HTTPS, rate limits and callback policy. Container deployment and live ERP writes are outside the local preview.
+- [ ] Before remote deployment, confirm the private ERP draft endpoint, receipt schema, mapping and unique keys, provision protected storage, choose retention and review access, HTTPS, rate limits and callback policy. Remote hosting and live ERP writes remain outside the local Docker deployment.

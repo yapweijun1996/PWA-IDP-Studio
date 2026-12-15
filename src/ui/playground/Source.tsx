@@ -5,10 +5,10 @@ import type { RenderedPage } from '../../lib/pdf';
 
 import { BoxPicker, type PickerProps } from './BoxPicker';
 
-interface Props extends PickerProps {
+interface Props extends Partial<PickerProps> {
   name:string; page:number; length:number; image?:RenderedPage; layout:Layout;
   manual:boolean; toggle:(on:boolean)=>void; update:(v:Layout)=>void;
-  go:(page:number)=>void; clear:()=>void; groups:string[];
+  go:(page:number)=>void; clear?:()=>void; groups:string[];
 }
 export function Source({profile,change,name,page,length,image,layout,manual,toggle,update,go,clear,groups}:Props) {
   const {t}=useLocale();
@@ -16,8 +16,12 @@ export function Source({profile,change,name,page,length,image,layout,manual,togg
   const edges = [0,...cuts,100];
   const widest = Math.max(...edges.slice(1).map((n,i)=>n-edges[i]));
   const after = edges.findIndex((n,i)=>edges[i+1]-n===widest);
+  const paper=image && <>
+    <img alt={t('Original page','原件页面')} src={'data:image/jpeg;base64,'+image.data}/>
+    {manual && cuts.map(c=><span key={c} className={'pg-cut-'+axis} style={axis==='x'?{left:c+'%'}:{top:c+'%'}}/>)}
+  </>;
   return <div className="pg-stack">
-    <div className="ds-row ds-row-between"><strong>{name}</strong><Button size="sm" onClick={clear}>{t('Remove file','移除文件')}</Button></div>
+    {clear && <div className="ds-row ds-row-between"><strong>{name}</strong><Button size="sm" onClick={clear}>{t('Remove file','移除文件')}</Button></div>}
     <div className="ds-row">
       <IconButton size="sm" label={t('Previous page','上一页')} icon="chevron-left" disabled={page===1} onClick={()=>go(page-1)}/>
       <strong>{page} / {length}</strong>
@@ -39,9 +43,7 @@ export function Source({profile,change,name,page,length,image,layout,manual,togg
       </div>)}
       <small>{t('Documents by page and part','按页码和分区分组')} · {groups.join('  |  ')}</small>
     </div>}
-    {image && <BoxPicker page={page} profile={profile} change={change}>
-      <img alt={t('Original page','原件页面')} src={'data:image/jpeg;base64,'+image.data}/>
-      {manual && cuts.map(c=><span key={c} className={'pg-cut-'+axis} style={axis==='x'?{left:c+'%'}:{top:c+'%'}}/>)}
-    </BoxPicker>}
+    {image && (change ? <BoxPicker page={page} profile={profile} change={change}>{paper}</BoxPicker> :
+      <div className="pg-paper"><div style={manual?{maxWidth:(41*image.width/image.height)+'dvh',marginInline:'auto'}:undefined}>{paper}</div></div>)}
   </div>;
 }

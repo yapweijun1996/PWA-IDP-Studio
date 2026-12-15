@@ -1,3 +1,4 @@
+import { REQUEST_KEY } from '../lib/requestLibrary';
 import { MAPPING_KEY } from '../lib/mappingVersions';
 import { HISTORY_KEY } from '../lib/playgroundReports';
 import { clearProfiles } from '../lib/profiles';
@@ -46,5 +47,6 @@ export async function clearLocalData(): Promise<void> {
   clearProfiles();
   localStorage.removeItem(HISTORY_KEY);
   localStorage.removeItem(MAPPING_KEY);
+  localStorage.removeItem(REQUEST_KEY);
   for (const key of ['idp-studio.agent-config.v1', 'idp-studio.settings.v1', 'idp-studio.tables', 'idp-studio.display', 'idp-studio.theme', 'idp-studio.sidebar']) localStorage.removeItem(key);
 }

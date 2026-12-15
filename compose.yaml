@@ -1,0 +1,39 @@
+name: idp-studio
+services:
+  api:
+    build:
+      context: .
+      target: runtime
+    restart: unless-stopped
+    environment:
+      IDP_ADMIN_ORIGIN: ""
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    ports:
+      - "127.0.0.1:8788:8787"
+    secrets:
+      - idp_env
+    volumes:
+      - jobs:/data
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+  verify:
+    profiles: [test]
+    build:
+      context: .
+      target: verify
+    network_mode: none
+    user: node
+secrets:
+  idp_env:
+    file: ./.env
+volumes:
+  jobs:

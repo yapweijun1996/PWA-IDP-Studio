@@ -341,11 +341,17 @@ test('no retries on authentication failures and no ERP operation for OCR jobs',a
 test('active ERP conversions match authenticated capabilities and never change a transaction',async t=>{
   const dir=scratch(t);
   const mappingPath=join(dir,'mapping.json');
-  writeFileSync(mappingPath,JSON.stringify({header:{invoice_date:{name:'posted',transform:'date_compact'}},
-    line:{description:{name:'title',transform:'upper'}}}));
-  const client=await start(t,{dir,erp:{mappingPath},run:mockExtract});
+  writeFileSync(mappingPath,JSON.stringify({header:{invoice_date:{name:'posted',transform:'date_compact'},
+    site_code:{name:'warehouse',transform:'upper',custom:true}},
+    line:{description:{name:'title',transform:'upper'},shelf_code:{name:'bin',transform:'trim',custom:true}}}));
+  const sample=invoice();
+  sample.fields.push({...sample.fields[0],key:'site_code',value:'west'});
+  sample.line_items[0].shelf_code=' B9 ';
+  const client=await start(t,{dir,erp:{mappingPath},run:input=>extract({...input,streamFn:fakeStream([JSON.stringify(sample)])})});
   const job=await client.result((await client.submit('mapped.pdf')).job_id);
   const preview=await client.request('jobs/'+job.job_id+'/erp');
+  assert.equal(preview.drafts[0].payload.warehouse,'WEST');
+  assert.equal(preview.drafts[0].payload.line_items[0].bin,'B9');
   assert.equal(preview.drafts[0].payload.posted,'20261026');
   assert.equal(preview.drafts[0].payload.line_items[0].title,'E2E SERVICE');
   assert.equal((await client.request('capabilities')).mapping.header.invoice_date.transform,'date_compact');

@@ -13,6 +13,7 @@ import { Documents } from './pages/Documents';
 import { ReviewQueue } from './pages/ReviewQueue';
 import { Workspace } from './pages/Workspace';
 import { SettingsPage } from './pages/Settings';
+import { REQUEST_KEY } from '../lib/requestLibrary';
 import { loadSettings } from '../lib/settings';
 import { providerInfo } from '../lib/providers';
 import { loadPreferences } from './preferences';
@@ -227,6 +228,8 @@ it('Workspace adds and edits a document-only row column with audit history', asy
   await input(container.querySelector('form input')!, 'Warehouse');
   await act(async () => { container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
   await vi.waitFor(() => expect(saved?.transactions[0].data.line_items).toMatchObject([{ warehouse: null }]));
+  // onSaved fires before React commits the new column controls.
+  await vi.waitFor(() => expect(button('Edit Warehouse row 1')).toBeDefined());
   await click(button('Edit Warehouse row 1'));
   await input(container.querySelector('form input')!, 'West');
   await act(async () => { container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
@@ -273,12 +276,14 @@ it('Workspace humanizes issues and switches clean and evidence JSON', async () =
 });
 it('Settings clamps page limits, persists density and confirms clear without deleting unrelated storage', async () => {
   const doc = fixture('stored'); await putBatch(doc); await putFile(doc.source_files[0].file_id, new Blob(['original'])); localStorage.setItem('unrelated', 'keep');
+  localStorage.setItem(REQUEST_KEY, JSON.stringify({favorites:[],recent:[]}));
   await render(<ThemeProvider><SettingsPage settings={loadSettings()} onChange={() => {}} batchCount={1} migration={{ migrated: 1, skipped: 0 }} /></ThemeProvider>);
   await input(container.querySelector('input[type="number"]')!, '700'); expect((container.querySelector('input[type="number"]') as HTMLInputElement).value).toBe('500');
   await click(button('Save extraction settings')); expect(loadSettings().maxPages).toBe(500);
   await click(container.querySelector('input[value="compact"]')!); expect(loadPreferences().density).toBe('compact');
   await click(button('Clear all local data')); expect(document.querySelector('[role="dialog"]')?.textContent).toContain('provider API keys'); expect(await getBatch(doc.batch.batch_id)).toEqual(doc);
   await click(button('Delete all local data')); expect(await getBatch(doc.batch.batch_id)).toBeUndefined(); expect(await getFile(doc.source_files[0].file_id)).toBeUndefined(); expect(await listDocuments()).toEqual([]); expect(localStorage.getItem('unrelated')).toBe('keep');
+  expect(localStorage.getItem(REQUEST_KEY)).toBeNull();
 });
 it('batch delete removes unshared originals but preserves another batch reference', async () => {
   const a = fixture('one'); const second = invoiceInput(); second.batchId = 'two'; second.file.file_id = a.source_files[0].file_id; const b = buildBatch(second);

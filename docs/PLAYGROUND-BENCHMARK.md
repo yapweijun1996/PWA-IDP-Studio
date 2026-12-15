@@ -1,8 +1,32 @@
-# Playground benchmark · 2026-12-15
+# Playground benchmarks
+
+## Mixed document types · 2026-12-16
+
+The local server ran Auto extraction against six [fictional, single-page English PDFs](../scripts/playground-mixed.mjs). Both providers returned eight transactions. The table counts matching reference checks.
+
+| Case | Transactions | OpenAI gpt-6-luna | Anthropic claude-haiku-5-5 |
+| --- | ---: | ---: | ---: |
+| Purchase order | 1 | 17/17 | 17/17 |
+| Delivery order | 1 | 14/14 | 14/14 |
+| Quotation | 1 | 11/11 | 11/11 |
+| Statement of account | 3 | 13/13 | 13/13 |
+| Credit note | 1 | 11/11 | 11/11 |
+| Site inspection with two tables | 1 | 17/17 | 16/17 |
+| **Total** | **8** | **83/83** | **82/83** |
+
+The only unmatched reference was Anthropic's `[1].site` on the inspection. The report records the path and cannot distinguish a missing value from a differently named or different value.
+
+Each cell reports one scored run. The initial statement reference assumed a single transaction with nested rows. After checking the [batch builder](../src/contract/build.ts), we corrected the reference to a statement plus two entries and reran just that case on both providers. No extraction changes were made for that correction.
+
+The answers stay local. The [scorer](../src/lib/eval/score.ts) compares reference scalars and array sizes, normalizes text, accepts substring matches for descriptions and uses a tolerance below 0.005 for amount fields. Additional unscored fields do not lower the score. Transaction counts are checked separately. This small set of clean documents cannot establish production accuracy or rank models reliably.
+
+Run `npm run benchmark:playground:live -- --mixed` with both provider keys to repeat this paid test. Append `--case=statement` to run one case. The command exits nonzero for any unmatched check, transaction count discrepancy or failed extraction.
+
+## Invoice PDFs · 2026-12-15
 
 Both providers returned the expected four transactions across three synthetic PDFs. Each matched all 68 reference checks. This is one run per provider on a small, clean, English-language corpus. It does not estimate production accuracy or typical latency.
 
-## Results
+### Results
 
 | PDF | Expected transactions | OpenAI checks | OpenAI seconds | Anthropic checks | Anthropic seconds |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -18,7 +42,7 @@ Both providers returned the expected four transactions across three synthetic PD
 
 Estimates use the [local project rates](../src/lib/eval/pricing.ts), including cached tokens at input rates. Actual charges may differ.
 
-## What was verified
+### What was verified
 
 - The first invoice has a subtotal of MYR 1,000, tax of 80, shipping of 25 and a discount of 50. The expected total is 1,055.
 - A two-page invoice has four rows, with its last row and total on the second page.

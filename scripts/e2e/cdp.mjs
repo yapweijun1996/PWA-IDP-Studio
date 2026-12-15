@@ -31,7 +31,8 @@ export async function launchBrowser({ profile = 'desktop' } = {}) {
     }
     // A Chrome helper can inherit this pipe and outlive the browser process.
     child.stderr.destroy();
-    await rm(dir, { recursive: true, force: true });
+    // Chrome helpers can still finish writing the disposable profile after the main process exits.
+    await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   };
   try {
     const port = await until(async () => {

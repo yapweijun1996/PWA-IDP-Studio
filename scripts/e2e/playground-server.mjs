@@ -4,6 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
+import { extract } from '../../server/runner.mjs';
 import { api } from '../../server/api.mjs';
 import { loadConfig } from '../../server/config.mjs';
 import { fakeStream } from '../../server/.build/engine.mjs';
@@ -18,12 +19,36 @@ const token=randomUUID();
 const dir=await mkdtemp(join(tmpdir(),'idp-local-'));
 const app=await startServer('dist');
 const calls=[];
+const jobs=[];
+let discovery=false;
 const alternative=invoice();
 alternative.fields.find(f=>f.key==='currency').value='MYR';
 const server=api({token,dir,settings,adminOrigin:new URL(app.url).origin,jobBudget:0.05,
+  run:input=>{
+    jobs.push({layout:input.layout,retries:input.policy.retries,budget:input.policy.budget});
+    return extract(input);
+  },
   sendModel:live ? undefined : (model,context,opts)=>{
     calls.push(model.provider);
-    return fakeStream([JSON.stringify(model.provider==='anthropic'?alternative:invoice())])(model,context,opts);
+    const prompt=JSON.stringify(context.messages);
+    const reply=output=>fakeStream([JSON.stringify(output)])(model,context,opts);
+    if(context.systemPrompt.includes('Segment documents.')){
+      const pages=[...prompt.matchAll(/Page (\d+):/g)].map(m=>Number(m[1]));
+      return reply({pages:pages.map(page=>({page,document_type:'purchase_invoice',starts_new_document:page===1,confidence:1}))});
+    }
+    if(discovery){
+      assert.match(context.systemPrompt,/AUTO DISCOVERY/);
+      const cell=value=>({value,page:1,bbox:[100,100,200,200],confidence:0.98});
+      return reply({document_type:'unknown',fields:[{key:'visit_code',...cell('0007')}],
+        line_items:[{table_name:cell('Sensors'),reading:cell('25')},{table_name:cell('Visitors'),guest:cell('Sample guest')}]});
+    }
+    const page=Number(prompt.match(/Images in order: Page (\d+)/)?.[1]??1);
+    const output=model.provider==='anthropic'?structuredClone(alternative):invoice();
+    for(const field of output.fields){
+      field.page=page;
+      if(page>1 && field.key==='invoice_no') field.value='INV-E2E-00'+page;
+    }
+    return reply(output);
   }});
 let b,phase='launch';
 try {
@@ -52,9 +77,26 @@ try {
     })()`);
     await endpoint('capabilities');await click(b,'Send GET request');await text(b,'"maxPages"');
     assert.equal(calls.length,0);
-    await endpoint('extract');await text(b,'INV-1048.pdf');await click(b,'Send extraction request');
+    await endpoint('extract');await text(b,'INV-1048.pdf');
+    await field(b,'Request body','{');await text(b,'Check JSON syntax');
+    await click(b,'Reset request');
+    await field(b,'Request body',JSON.stringify({mode:'auto',retries:2,budget_usd:'0.04',layout:{}}));
+    await click(b,'Format JSON');await click(b,'Apply changes');
+    await text(b,'Manual split');assert.equal(calls.length,0);
+    await click(b,'Save favorite');await text(b,'Favorite saved.');
+    await click(b,'Send extraction request');
     await text(b,'"submission"');await text(b,'INV-E2E-001');
+    assert.deepEqual(jobs[0],{layout:{},retries:2,budget:0.04});
     assert.equal(await b.eval('document.body.innerText.includes('+JSON.stringify(token)+')'),false);
+    phase='sandbox-job-id';
+    const id=await b.eval('JSON.parse(document.querySelector(".pg-controls [role=tabpanel]:not([hidden]) .ds-json").textContent).submission.job_id');
+    phase='sandbox-get';
+    await endpoint('jobs');await field(b,'Job ID',id);await click(b,'Send GET request');await text(b,'HTTP 200');
+    phase='sandbox-history';
+    const saved=await b.eval('localStorage.getItem("idp-studio.api-requests.v1")');
+    assert.deepEqual(JSON.parse(saved).recent.map(e=>e.recipe.endpoint),['jobs','extract','capabilities','health']);
+    assert.ok(![id,token,'INV-1048.pdf','INV-E2E-001'].some(value=>saved.includes(value)));
+    phase='sandbox-inspector';
     await radio(b,'API','request');await text(b,'"X-Provider"');
     await click(b,'Results');await text(b,'Detected schema');assert.equal(calls.length,1);
   }
@@ -75,6 +117,16 @@ try {
     [[3,'invoice_no'],[2,'documentNumber'],[1,'invoice_no']]);
   phase='mapping-duplicate'; await field(b,'ERP field','currency');await text(b,'Check unique field names');
   await click(b,'Reset mapping');await text(b,'"invoice_no"');
+  if(!live){
+    phase='mapping-conversion';
+    const convert=async value=>b.eval(`(() => {
+      const select=[...document.querySelectorAll('label')].find(l=>l.textContent.startsWith('Conversion')).control;
+      select.value=${JSON.stringify(value)};select.dispatchEvent(new Event('change',{bubbles:true}));
+    })()`);
+    await click(b,'Map invoice_date');await convert('date_compact');await text(b,'"20261026"');
+    await radio(b,'Section','line');await click(b,'Map description');await convert('upper');await text(b,'"E2E SERVICE"');
+    await click(b,'Reset mapping');
+  }
   phase='mobile'; await setProfile(b,'phone');await overflow(b);
   if(!live){
     phase='schema';
@@ -102,12 +154,48 @@ try {
     const count=calls.length;
     await click(b,'Run batch · 3');await text(b,'Files scored 3/3');
     assert.deepEqual(calls.slice(count),['anthropic','anthropic','anthropic']);
+    phase='batch-split';
+    await click(b,'Load 3 sample PDFs');await text(b,'charges.pdf');await text(b,'Automatic grouping');
+    await click(b,'Manual split','label');await click(b,'Split this page');await text(b,'Planned documents · 2');
+    phase='split-run';await overflow(b);await click(b,'Run batch · 3');await text(b,'Files scored 3/3');
+    phase='split-submission';
+    assert.deepEqual(jobs.slice(-3).map(j=>j.layout),[{'1':{cuts:[50]}},undefined,undefined]);
+    phase='split-result';
+    await text(b,'Extracted transactions · 2');
+    await text(b,'Failed 0');
     phase='dashboard';
     await radio(b,'Test mode','history');await text(b,'Cost overview');await text(b,'3 scored files');await overflow(b);
   }
   phase='queue';
   await route(b,'#/jobs','Backend jobs');await text(b,'INV-1048.pdf');
   await route(b,'#/playground','Developer Playground');await text(b,'Server model');
+  if(!live){
+    phase='discovery';discovery=true;
+    await click(b,'Try sample with answers');await text(b,'15 reference checks');
+    await click(b,'Run extraction');await text(b,'Detected schema');
+    await radio(b,'Results','records');await text(b,'Sensors · 1');await text(b,'Visitors · 1');
+    await text(b,'Sample guest');await text(b,'0007');await overflow(b);
+    phase='mapping-custom';
+    await radio(b,'Results','erp');await click(b,'Map visit_code');await click(b,'Include this field','label');
+    await field(b,'ERP field','visitId');await text(b,'"visitId"');await overflow(b);
+    phase='replay-favorite';
+    const before=jobs.length;
+    await click(b,'API · 1');
+    await b.eval('document.querySelector(".pg-shelf .ds-disclosure > button").click()');
+    await click(b,'Load');await text(b,'Settings loaded.');
+    assert.equal(jobs.length,before);
+    assert.deepEqual(await b.eval('JSON.parse(document.querySelector("textarea.pg-body").value)'),
+      {mode:'auto',retries:2,budget_usd:'0.04',layout:{}});
+    phase='replay-send';
+    await click(b,'Send extraction request');await text(b,'"submission"');
+    assert.equal(jobs.length,before+1);assert.deepEqual(jobs.at(-1),jobs[0]);
+    phase='replay-recent';
+    await radio(b,'Request list','recent');await overflow(b);
+    await b.eval('document.querySelector(".pg-shelf-row button").click()');
+    await text(b,'Settings loaded.');assert.equal(jobs.length,before+1);
+    await radio(b,'Request list','favorites');await click(b,'Remove');
+    assert.equal(await b.eval('JSON.parse(localStorage.getItem("idp-studio.api-requests.v1")).favorites.length'),0);
+  }
   const store=await b.eval('JSON.stringify([localStorage,sessionStorage])');
   if([token,...Object.values(settings.keys)].filter(Boolean).some(key=>store.includes(key))) throw new Error();
   await reload(b);await radio(b,'Processing','server');await text(b,'Local API key');

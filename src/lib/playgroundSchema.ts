@@ -34,3 +34,19 @@ export function detectedSchema(batch:Batch,transactionId:string,name:string) {
   const totals=draft.fields.filter(f=>f.section==='footer').length;
   return {draft,omitted:[...omitted],info:draft.fields.length-totals,rows:draft.rowFields.length,totals};
 }
+
+// Keep global row indices so the table view and evidence pointers refer to the same cells.
+export function discoverTables(rows:unknown[]) {
+  type Table={name:string;columns:Set<string>;rows:{i:number;cells:Record<string,unknown>}[]};
+  const tables=new Map<string,Table>();
+  rows.forEach((row,i)=>{
+    if(!row || typeof row!=='object' || Array.isArray(row)) return;
+    const cells=row as Record<string,unknown>;
+    const name=typeof cells.table_name==='string' ? cells.table_name.trim() : '';
+    const table:Table=tables.get(name)??{name,columns:new Set(),rows:[]};
+    table.rows.push({i,cells});
+    for(const key of Object.keys(cells)) if(!name || key!=='table_name') table.columns.add(key);
+    tables.set(name,table);
+  });
+  return [...tables.values()].map(table=>({...table,columns:[...table.columns]}));
+}

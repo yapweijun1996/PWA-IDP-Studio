@@ -120,3 +120,39 @@
   .pg-toolbar .ds-segmented:first-child { grid-template-columns: repeat(4,minmax(0,1fr)); }
   .pg-toolbar .ds-segmented:first-child label { padding-inline: var(--space-1); font-size: var(--font-sm); }
 }
+.pg-controls select.ds-input { height: var(--control-height); }
+.pg-controls .pg-body { font-family: ui-monospace, monospace; line-height: 1.5; resize: vertical; }
+.pg-split { margin: 0; border: 0; padding: 0 0 var(--space-4); border-bottom: var(--line) solid var(--divider); }
+.pg-split legend { padding: 0 0 var(--space-3); font-weight: 600; }
+.pg-list .pg-diff .ds-button { max-width: 100%; white-space: normal; height: auto; overflow-wrap: anywhere; }
+
+.pg-split .pg-paper { background: var(--viewer-canvas); }
+.pg-split .ds-row .ds-input { width: auto; }
+.pg-split .pg-cut-x, .pg-split .pg-cut-y { box-shadow: 0 0 0 var(--line) var(--surface); }
+
+.pg-map { border: var(--line) solid var(--divider); border-radius: var(--radius-md); overflow: hidden; }
+.pg-map > div + div { border-top: var(--line) solid var(--divider); }
+.pg-map .pg-map-pair {
+  width: 100%; display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  gap: var(--space-3); align-items: center; padding: var(--space-3); text-align: start;
+  white-space: normal; height: auto; border-radius: 0; overflow-wrap: anywhere;
+}
+.pg-map .pg-map-pair:focus-visible { outline-offset: calc(-1 * var(--focus-width)); }
+.pg-map-pair small { display: block; margin-top: var(--space-1); color: var(--muted); font-weight: 400; }
+.pg-map-title { background: var(--surface-alt); font-size: var(--font-sm); color: var(--muted); font-weight: 600; }
+.pg-map-active { background: var(--selected); box-shadow: inset var(--focus-width) 0 var(--info); }
+.pg-map-active strong { color: var(--info); }
+.pg-map-edit { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0 var(--space-3) var(--space-3); }
+.pg-map-edit .ds-field { flex: 1 1 11rem; min-width: 0; }
+.pg-map-edit .ds-checkbox { flex-basis: 100%; }
+.pg-map-edit .ds-field, .pg-controls .pg-stack > .ds-field { margin-bottom: 0; }
+.pg-shelf { border-block: var(--line) solid var(--divider); }
+.pg-shelf .ds-disclosure > button { white-space: normal; text-align: start; height: auto; padding-block: var(--space-3); font-weight: 600; cursor: pointer; color: var(--primary); }
+.pg-shelf-row { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: var(--space-1); align-items: center; padding-block: var(--space-2); border-top: var(--line) solid var(--divider); }
+.pg-shelf-row small { display: block; color: var(--muted); }
+.pg-shelf .ds-segmented { flex-wrap: wrap; }
+.pg-shelf .pg-list { container-type: inline-size; }
+@container (max-width: 22rem) {
+  .pg-shelf-row { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .pg-shelf-row > div { grid-column: 1 / -1; }
+}

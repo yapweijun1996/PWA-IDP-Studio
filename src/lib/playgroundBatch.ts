@@ -15,7 +15,7 @@ import { dividePages, regionSource, type Layout } from './playgroundPages';
 import { modelFor, type Settings } from './settings';
 import { runWindowedExtraction } from './windowed';
 
-export interface TestInput { file:File; documentType?:DocumentType; detected?:DocumentType; reference?:Answers; expectedCount?:number }
+export interface TestInput { file:File; layouts?:Record<number,Layout>; documentType?:DocumentType; detected?:DocumentType; reference?:Answers; expectedCount?:number }
 
 export async function matchFiles(files: File[]):Promise<TestInput[]> {
   const documents = files.filter(isSupported);

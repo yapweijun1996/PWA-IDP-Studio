@@ -74,14 +74,14 @@ export async function localTrial(session:Session, file:File, choice:ModelChoice,
         trial.batch=value.batch;
         if (!value.batch || value.batch.batch.status==='failed' || value.batch.pages.some(p=>p.status==='error')) trial.error='extraction';
       }
-      args.inspect?.({operation:mode,api:'Local REST',model:trial.model,
+      args.inspect?.({operation:mode,api:'Local REST',model:trial.model,elapsedMs:Math.round(performance.now()-start),
         request,status:200,response:localJSON({submission:job,result:value},session)});
       return trial;
     }
   } catch (error) {
     if(!signal.aborted) {
       const status=error instanceof Error && /^\d{3}$/.test(error.message)?Number(error.message):undefined;
-      args.inspect?.({operation:mode,api:'Local REST',model:trial.model,request,status,
+      args.inspect?.({operation:mode,api:'Local REST',model:trial.model,elapsedMs:Math.round(performance.now()-start),request,status,
         response:JSON.stringify({status,error:status?'request_rejected':'connection_failed'})});
     }
     if (path) await localRequest(session,path,{method:'DELETE'}).catch(()=>undefined);

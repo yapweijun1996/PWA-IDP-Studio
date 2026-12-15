@@ -66,3 +66,10 @@ export function validLayouts(value: unknown, pageCount: number): value is Record
         cuts.every((n:number,i:number)=>Number.isInteger(n) && n>(i ? cuts[i-1] : 0) && n<100)));
   });
 }
+
+export function groupLabels(groups:number[][],parts:Part[]) {
+  return groups.map(group=>group.map(n=>{
+    const part=parts[n-1];
+    return part.original+(part.count>1?'.'+part.part:'');
+  }).join(', '));
+}

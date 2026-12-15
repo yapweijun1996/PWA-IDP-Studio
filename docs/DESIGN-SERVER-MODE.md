@@ -1,6 +1,6 @@
 # Local extraction API and ERP integration
 
-**Local preview, 2026-12-14.** This service targets one trusted integration on the same machine. The process binds to loopback and supports an optional REST draft endpoint. It has no webhook or automatic posting. The [task list](../task.md) records verification and remaining deployment decisions.
+**Local preview, 2026-12-15.** This service targets one trusted integration on the same machine. The native process binds to loopback and supports an optional REST draft endpoint. Docker publishes on loopback with ERP delivery disabled. It has no webhook or automatic posting. The [task list](../task.md) records verification and remaining deployment decisions.
 
 ## Integration boundary
 
@@ -21,7 +21,15 @@ The server owns extraction and result delivery. A local operator can open **More
 | What it is | A Node service that reuses the app's extraction engine and exposes it over HTTP, so other systems (ERP) can send a file and get the result. |
 | Protection | API key in a header, plus a request queue. |
 | Provider key | Normally held on the server; a caller may also send its own provider key for one request. |
-| Deployment | Local Node process for this preview. Remote access requires a separate deployment review. |
+| Deployment | Local Node process or standalone Docker Compose service. Remote access requires a separate deployment review. |
+
+## Docker isolation
+
+The [Compose service](../compose.yaml) runs the Node service without Vite. The container entry point listens on its own network interface on 8787. The host maps only `127.0.0.1:8788`. Keep it on its dedicated network. Avoid host networking, public port forwarding and attaching untrusted containers. Run one writer per jobs volume.
+
+The service reads the private `.env` through a read-only Compose file secret at startup. The build context excludes environment files. Use a project-specific file without unrelated secrets. Recreate the service after credential changes. The runtime runs as the node user with a read-only root filesystem, a temporary directory and a writable named volume at `/data`. The volume is separate from the native service, stores plaintext records and survives normal restarts. Host provider credentials enable outbound model calls. Container startup clears ERP settings even when the file configures a native ERP connector.
+
+The test profile has no external network, credential mount or jobs volume. It runs the server tests with simulated providers and a loopback draft receiver, including lost acknowledgments, idempotency and review exclusions. See the [startup and verification commands](../README.md#standalone-docker-service).
 
 ## Architecture gate
 The application and HTTP service share one extraction path.
@@ -135,8 +143,10 @@ Use `mode=ocr` for a single JPEG page with no template or layout. The finished j
 
 Playground reads the active mapping over the authenticated capabilities route. The same mapping function computes its local preview and the server's pending payload. A field may be a name string or an object such as `{"name":"posted","transform":"date_compact"}`. Available transforms are `keep`, `trim`, `upper`, `lower`, `date_compact` (ISO date to YYYYMMDD) and `decimal_text` (two decimal places without rounding). Invalid values stop preview or delivery with 422. Identity and line collection keys can only be renamed. Optional header sources are `supplier_invoice_no`, `due_date`, `address`, `bill_to`, `ship_to` and `payment_terms`. Optional line sources are `row_no` and `stock_description`. They are included only when mapped.
 
+To opt in a custom scalar, use an explicit rule such as `{"header":{"site_code":{"custom":true,"name":"warehouse","transform":"upper"}},"line":{"bin_code":{"custom":true,"name":"bin","transform":"keep"}}}`. Custom source keys use lowercase snake_case beginning with a letter, up to 64 characters. Reserved names, prototype properties, built-in fields marked custom and nested values are rejected. Absent or null values are skipped. These mappings do not change transaction eligibility. The standalone Compose service ignores live ERP configuration, including the mapping path.
+
 1. Provide a dedicated **draft-only** POST URL in `IDP_ERP_URL` and a limited bearer token in `IDP_ERP_TOKEN`. Require HTTPS except for a loopback simulator. Credentials in URLs, query parameters and redirects are rejected. Confirm the receiver's contract before enabling transfers.
-2. Review [the allowed fields](../server/erp.mapping.json). Optional overrides rename header and line properties. For example, the following file uses the receiving system's names for four fields. Unspecified names retain their defaults. Absent values are omitted and decimal strings stay strings. Unknown sources, duplicate destinations in a section and invalid names prevent startup.
+2. Review [the allowed fields](../server/erp.mapping.json). Optional overrides rename header and line properties. For example, the following file uses the receiving system's names for four fields. Unspecified names retain their defaults. Absent values are omitted and decimal strings stay strings. Unknown sources without explicit custom rules, duplicate destinations in a section and invalid names prevent startup.
 
 ```json
 {

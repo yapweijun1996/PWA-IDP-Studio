@@ -14,7 +14,7 @@ export function LocalLogin({connect}:Connection) {
   const [error,fail]=useState(false);
   return <Card className="pg-stack">
     <strong>{t('Connect to the local server','连接本机服务')}</strong>
-    <small>{t('Start npm run server. Use IDP_API_KEY from .env. This tab shares the connection with Backend jobs until disconnect or reload.','运行 npm run server。使用 .env 中的 IDP_API_KEY。本标签页与后台任务共享连接，断开或刷新后清除。')}</small>
+    <small>{t('Use Docker on port 8788 or npm run server on 8787. Use IDP_API_KEY from .env. This tab shares the connection with Backend jobs until disconnect or reload.','Docker 使用端口 8788，npm run server 使用 8787。使用 .env 中的 IDP_API_KEY。本标签页与后台任务共享连接，断开或刷新后清除。')}</small>
     <form className="ds-row job-login" onSubmit={async e=>{
       e.preventDefault();setBusy(true);fail(false);
       const session={token:token.trim(),port:Number(port)};

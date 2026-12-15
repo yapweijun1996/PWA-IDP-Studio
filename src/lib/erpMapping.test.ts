@@ -27,3 +27,23 @@ it('requires explicit mapping for additional fields and preserves current payloa
   expect(mapInvoice(erpMapping({header:{ship_to:'destination'},line:{row_no:'position'}}),draft))
     .toEqual({destination:'Warehouse',line_items:[{position:1}]});
 });
+
+it('only projects explicitly selected scalar custom fields on headers and rows',()=>{
+  const draft={site_code:' west ',memo:'private',line_items:[{bin_code:'0007',memo:'private'}]};
+  expect(mapInvoice(erpMapping(),draft)).toEqual({line_items:[{}]});
+  const mapping=erpMapping({header:{site_code:{custom:true,name:'site',transform:'upper'}},
+    line:{bin_code:{custom:true,name:'bin',transform:'keep'}}});
+  expect(mapInvoice(mapping,draft)).toEqual({site:'WEST',line_items:[{bin:'0007'}]});
+  expect(()=>mapInvoice(mapping,{site_code:{nested:true}})).toThrow();
+  expect(()=>mapInvoice(mapping,{line_items:[{bin_code:[1]}]})).toThrow();
+  expect(mapInvoice(mapping,Object.create({site_code:'inherited'}))).toEqual({});
+});
+
+it('rejects reserved and implicit custom sources',()=>{
+  const rule={custom:true,name:'code',transform:'keep'};
+  for(const key of ['constructor','__proto__','prototype','external_id','line_items','document_type','a.b','a'.repeat(65),'invoice_no']){
+    expect(()=>erpMapping({header:{[key]:rule}})).toThrow();
+  }
+  expect(()=>erpMapping({header:{site_code:'site'}})).toThrow();
+  expect(()=>erpMapping({header:{site_code:{...rule,name:'invoice_no'}}})).toThrow();
+});

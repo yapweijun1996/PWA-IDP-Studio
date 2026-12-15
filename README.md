@@ -36,7 +36,7 @@ Open **Try split deliveries and invoices** (`#/demo/split`) from the sample work
 
 Open **More tools → Developer Playground** (`#/playground`) to try a PDF or image without adding it to Documents. Choose **Browser** to use the provider from Settings. Choose **Local server** to use OpenAI or Anthropic configured in the server's private environment.
 
-For the local path, run `npm run server` and enter only the separate service credential `IDP_API_KEY` and port in the connection form. This tab shares the connection with Backend jobs until disconnect, reload or clearing local data. No provider keys are copied into the PWA. Server jobs retain results under the server's retention policy. Local mode supports single extraction, page OCR, comparison, batch tests and page layouts. The inspector shows a redacted request summary and job response in this mode.
+For the local path, start the [Docker service](#standalone-docker-service) on port 8788 or run `npm run server` on port 8787. Enter only the separate service credential `IDP_API_KEY` and port in the connection form. This tab shares the connection with Backend jobs until disconnect, reload or clearing local data. No provider keys are copied into the PWA. Server jobs retain results under the server's retention policy. Local mode supports single extraction, page OCR, comparison, batch tests and page layouts. The inspector shows a redacted request summary and job response in this mode.
 
 ### First run
 
@@ -45,9 +45,15 @@ For the local path, run `npm run server` and enter only the separate service cre
 3. Open **Results → Edit detected schema** to start an editable draft for the selected document type. It collects fields and row columns across transactions of that type and groups totals separately. No second model call is needed. Check any skipped names, edit the draft and choose **Save a copy** to keep it. Rerunning with the draft is a separate extraction.
 4. For a keyless example open **Accuracy → Try two sample errors**. For business data choose a verified JSON file and a result JSON file up to 5 MB each, or reuse the current extraction. This comparison stays in the browser and does not update routing scores. It compares the supplied values and array sizes in order. Missing values, differences and transaction counts are shown separately. The optional report includes field values and should be treated as private.
 
+Auto asks for labeled values and repeating columns even on forms outside the built-in document types. Those forms use `unknown`. **Results → Data** groups distinct tables by the model's `table_name` and collects columns across sparse rows. The JSON keeps one ordered `line_items` array with row-level table names for multiple tables. The template editor uses a shared set of up to 30 unique field and column keys. Check missing columns, repeated headings and inferred types against the original. Unreadable labels or inconsistent table names can lead to incomplete or merged tables.
+
 ### API sandbox
 
-Choose **Local server**, connect and open **API** (or **Open API sandbox** before choosing a file). Inspect health or model capabilities with a GET request. Choose **POST /v1/extract** to preview the current file metadata, field selection, page layout, routing and policy. Change the template, page controls or model settings to change the request. **Send extraction request** submits the file once, polls the job and makes its result available under Results. A new submission can cost money. The sandbox uses the connected loopback service and does not offer ERP writes. Request and response previews can include document data. Displayed payloads are redacted and capped at 128,000 characters.
+Choose **Local server**, connect and open **API** (or **Open API sandbox** before choosing a file). Inspect health, model capabilities or a job by UUID with a GET request. Choose **POST /v1/extract** to preview the current file metadata, field selection, page layout, routing and policy. Select a configured provider and edit **Request body** as JSON. Use `mode` (auto or targeted), `retries` (0–2), optional `budget_usd`, optional `layout` and a `profile` for targeted mode. **Format JSON** and **Reset request** work locally. **Apply changes** updates the Playground controls without sending a file. Check the resulting provider, budget and layout before sending. The client creates multipart form data and attaches the original file and a fresh idempotency key. **Send extraction request** submits the file once, polls the job and makes its result available under Results. A new submission can cost money. The sandbox uses the connected loopback service and does not offer ERP writes. Request and response previews can include document data. Displayed payloads are redacted and capped at 128,000 characters.
+
+Use **Save favorite** after applying edits. Open **Saved requests** to load a favorite or one of the last 20 sandbox sends. Loading only fills in settings. Check the current file and click Send to run a new request. A job lookup needs its ID again. A POST needs the same model, a matching template when used, and compatible pages and budget. Load the original template first if it was unsaved.
+
+This browser stores up to 20 distinct favorites and 20 recent sends, including the endpoint, provider, settings, split positions and fingerprints of the model and template. It excludes files, file names, raw bodies, responses, job IDs and credentials. **Remove** deletes an entry. Clearing local data removes both lists.
 
 ### Model selection
 
@@ -64,7 +70,7 @@ Choose **Local server**, connect and open **API** (or **Open API sandbox** befor
 
 ### ERP mapping preview
 
-Choose **Results → ERP** to rename header fields and line columns and apply a conversion. The payload preview updates while you edit. **Save mapping version** keeps up to 20 mappings in this browser. Pick a prior version to preview it and **Restore mapping as new version** to append a revision. New previews start with the latest saved mapping. **Reset mapping** loads the current server or built-in defaults into the editor. Saving and restoring affect local previews only. Download `erp.mapping.json`, set `IDP_ERP_MAPPING` to its path and restart the service to activate the rules. Previewing a transaction never sends it. Only eligible purchase invoices can be sent, through the existing explicit draft confirmation in Backend jobs.
+Choose **Results → ERP** to rename header fields and line columns and apply a conversion. Compare the source and converted example side by side. Select **Line items** and switch example rows to check multiple values. Use **Show all fields** for absent defaults. Optional and custom fields start excluded unless already mapped. Select a field and enable **Include this field** to add it. The payload preview updates while you edit. **Save mapping version** keeps up to 20 mappings in this browser. Pick a prior version to preview it and **Restore mapping as new version** to append a revision. New previews start with the latest saved mapping. **Reset mapping** loads the current server or built-in defaults into the editor. Saving and restoring affect local previews only. Download `erp.mapping.json`, set `IDP_ERP_MAPPING` to its path and restart the service to activate the rules. Previewing a transaction never sends it. Only eligible purchase invoices can be sent, through the existing explicit draft confirmation in Backend jobs.
 
 ### Batch tests and history
 
@@ -72,7 +78,9 @@ Select **Batch tests** in the Playground. Load three fictional PDFs, three synth
 
 **Batch budget (USD)** optionally caps estimated spending across the current sequential run in either processing mode. Each job uses the smaller of the remaining batch budget and any applicable job limit. A call requires a full reserve, even if previous calls were cheaper. Each new Run starts a new budget. No other tab, batch or job shares it.
 
-**Run batch** sends documents sequentially to the provider shown for each file using the template from **Single file** and automatic grouping. Only documents are sent. The local report counts checks across all supplied answers, shows missed fields and flags unexpected transaction counts separately. Failed reads count as misses for their supplied checks. Files without answers stay unscored. Cancel to keep completed results. Download the JSON report before leaving the page.
+Under **Split documents**, pick a file and keep automatic grouping or enable **Manual split**. Mark the first page of each new document or divide a single sheet horizontally or vertically. Move the divider with its slider. Page 2 part 1 appears as `2.1`. The file list retains each plan separately until replaced or cleared. Switching off manual splitting clears that file’s plan. Changing a plan clears the previous report.
+
+**Run batch** sends each document sequentially using its page plan, displayed provider and the template from **Single file**. Reference answers stay local. Select a file after extraction to see transaction references and jump to the source pages. A document can contain more than one transaction. The local report counts checks across all supplied answers, shows missed fields and flags unexpected transaction counts separately. Failed reads count as misses for their supplied checks. Files without answers stay unscored. Cancel to keep completed results. Download the JSON report before leaving the page.
 
 **History** groups known estimated costs, file counts and provider calls by model. Reports flag files with incomplete prices or usage. Standalone OCR, unrelated jobs and in-flight cancelled files are excluded. History keeps the latest 30 model summaries in this browser, excluding file names, originals and extracted values. Delete individual summaries or export them as JSON. For custom templates, use **Save new version** and select an earlier version to review it. **Restore as new version** creates a fresh revision. **Save a copy** creates an independent template. Each custom template retains up to 20 revisions. Deleting a template also deletes its revisions.
 
@@ -108,6 +116,20 @@ Install dependencies with `npm ci`. For a new installation, copy [.env.example](
 Open **More tools → Backend jobs** (`#/jobs`) on the local PWA. Connect with `IDP_API_KEY` to inspect results, cancel active jobs and preview mapped purchase invoices. A configured [ERP draft endpoint](docs/DESIGN-SERVER-MODE.md#rest-draft-connector) and explicit confirmation are required to send drafts. The ERP owns accounting approval and posting.
 
 Run `npm run server:test` for offline integration tests. The optional `npm run server:live` sends the bundled fictional invoice to both providers using real credentials and may incur charges. It uses temporary job storage and never dispatches ERP drafts.
+
+### Standalone Docker service
+
+With the same private `.env` prepared, run the following from the repository root. Docker Compose builds the engine inside the image.
+
+```sh
+docker compose up -d --build --wait api
+docker compose port api 8787
+curl -fsS http://127.0.0.1:8788/v1/health
+```
+
+Connect in **Developer Playground → Local server** with port **8788** and the local service key. The host publishes the API only on IPv4 loopback. This service ignores live ERP configuration. Provider calls still use the configured external models when you explicitly run extraction. The named volume contains private job data. Stop with `docker compose down` to keep it.
+
+Run the separate offline test container with `docker compose --profile test run --rm --build --no-deps verify`. Its simulated ERP and model tests use temporary storage with no host secrets or external network. See [server isolation](docs/DESIGN-SERVER-MODE.md#docker-isolation) for operational details.
 
 ## Design and delivery
 

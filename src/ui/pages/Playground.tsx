@@ -24,7 +24,7 @@ import { createPageSource } from '../../lib/agent/pageSource';
 import { loadAgentConfig } from '../../lib/agentConfig';
 import { pageManifest, SUPPORTED, type RenderedPage } from '../../lib/pdf';
 import { inspectStream, transcribe, type Exchange } from '../../lib/playgroundApi';
-import { dividePages, type Layout } from '../../lib/playgroundPages';
+import { dividePages, groupLabels, type Layout } from '../../lib/playgroundPages';
 import { loadProfiles, profileVersions, parseProfileImport, saveProfiles, uniqueProfileName, validateProfile } from '../../lib/profiles';
 import { recipientFor, setupProblem } from '../../lib/providers';
 import { modelFor, type Settings } from '../../lib/settings';
@@ -165,7 +165,7 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
     list(loadProfiles());
     report(t('Version saved','版本已保存'));
   }
-  async function runBatch(items:TestInput[], update:(rows:TestResult[])=>void, batchLimit?:number) {
+  async function runBatch(items:TestInput[], update:(rows:TestResult[],batch?:Batch)=>void, batchLimit?:number) {
     if (active.current || !items.length || !ready) return;
     const ctrl=new AbortController();
     active.current=ctrl; setBusy(true); fail('');
@@ -183,11 +183,11 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
           break;
         }
         const budget=remaining===undefined ? options.budget : String(Math.min(remaining,cap??Infinity));
-        const trial=local ? await localTrial(session!,item.file,choice!,{...options,selection:choice!.provider,budget},ctrl.signal,{profile})
-          : await extractTrial(item.file,settings,ctrl.signal,{profile,budget:remaining});
+        const trial=local ? await localTrial(session!,item.file,choice!,{...options,selection:choice!.provider,budget},ctrl.signal,{profile,layouts:item.layouts})
+          : await extractTrial(item.file,settings,ctrl.signal,{profile,layouts:item.layouts,budget:remaining});
         ctrl.signal.throwIfAborted();
         rows.push(testResult(item.file.name,trial,item.reference,item.expectedCount,type));
-        update([...rows]);
+        update([...rows],trial.batch);
       }
     } catch { fail(ctrl.signal.aborted ? t('Batch stopped. Completed results are available.','批量测试已停止，可查看已完成结果。') : t('Batch interrupted','批量测试中断')); }
     finally {
@@ -289,7 +289,7 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
       <SchemaBuilder key={profile.id} profile={profile} change={change}/>
       {errors.length>0 && <small className="ds-tone-warning">{errors.join(' ')}</small>}
     </> : <>
-      <p>{t('Auto finds document fields, line items and totals. Edit the detected schema after extraction.','自动识别单据资料、明细行和合计。提取后可以直接编辑识别出的结构。')}</p>
+      <p>{t('Auto reads labeled fields, table columns and totals, including unfamiliar forms. Check the detected schema after extraction.','自动识别表单字段、表格列和合计，也支持未预设的单据。提取后可检查并编辑识别出的结构。')}</p>
       <div className="pg-example">
         <strong>{t('Developer invoice','开发者发票示例')}</strong>
         <p>{t('11 document fields · 12 line columns · 5 totals','11 个单据字段 · 12 个明细列 · 5 个合计字段')}</p>
@@ -338,7 +338,7 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
     {mode==='history' && <History entries={entries} profiles={profiles} forget={id=>updateHistory(entries.filter(e=>e.id!==id))}/>}
     <div hidden={mode!=='batch'}>
       {profile && !!validateProfile(profile).length && <Notice tone="warning">{t('Check the template under Single file.','请先在单文件下检查模板。')}</Notice>}
-      <BatchTests busy={busy} modelForItem={item=>{
+      <BatchTests visible={mode==='batch'} busy={busy} modelForItem={item=>{
         const model=local ? batchRoute(item).choice : {provider:settings.provider,model:modelFor(settings,settings.provider)};
         return model && model.provider+' · '+model.model;
       }} ready={ready && (!profile || !validateProfile(profile).length)}
@@ -349,7 +349,7 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
       <Card className="pg-original">
         {file ? <Source key={page} profile={profile} change={change} name={file.file.name} image={preview?.image} page={page} go={go} length={file.pages.length} clear={reset}
           manual={manual} toggle={v=>{invalidate();toggle(v);}} layout={layouts[page] ?? {}} update={v=>{invalidate();setLayouts({...layouts,[page]:v});}}
-          groups={groups.map(g=>g.map(n=>{const p=parts[n-1];return p.original+(p.count>1?'.'+p.part:'');}).join(', '))}/> :
+          groups={groupLabels(groups,parts)}/> :
           <div className="pg-stack"><Dropzone label={t('Choose a test document','选择测试单据')} accept={SUPPORTED.join(',')} hint={t('PDF, PNG, JPG or WebP · Local preview','PDF、PNG、JPG 或 WebP · 本地预览')} onFiles={files=>{if (!busy) void open(files[0]);}}/>
           <Button onClick={()=>void open(new File([sample],'INV-1048.pdf',{type:'application/pdf'}),true)}>{t('Try sample with answers','使用带标准答案的发票示例')}</Button></div>}
       </Card>
@@ -368,6 +368,18 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
             ready={canRun && !errors.length} compare={()=>void run(false,true)} trials={trials} view={view} reference={reference} setReference={setReference}/>},
           {id:'code',label:t('Code','代码'),content:<Integration policy={local && session ? {...policy,port:session.port} : undefined} mime={file?.file.type} provider={settings.provider} model={modelFor(settings,settings.provider)} profile={profile} layout={manual ? layouts : undefined} invalid={!!errors.length || limit}/>},
           {id:'api',label:'API'+(calls.length?' · '+calls.length:''),content:<Sandbox key={local && session?session.port:'browser'} session={local?session:undefined} calls={calls}
+            profiles={profile?[profile,...templates]:templates}
+            replay={draft=>{
+              invalidate();log([]);setOptions(draft.options);setProfile(draft.profile);
+              toggle(!!draft.layouts);setLayouts(draft.layouts??{});
+            }}
+            models={caps?.models??[]} pages={file?.pages.length??0}
+            apply={draft=>{
+              invalidate();log([]);
+              setOptions({...draft.options,selection:draft.options.selection===policy.selection ? options.selection : draft.options.selection});
+              if(JSON.stringify(profile)!==JSON.stringify(draft.profile)) setProfile(draft.profile && {...draft.profile,id:'new'});
+              toggle(!!draft.layouts);setLayouts(draft.layouts??{});
+            }}
             payload={file && local && selected ? localPayload(file.file,selected,policy,{profile,layouts:manual?layouts:undefined}):undefined}
             connect={()=>{setLocal(true);log([]);document.querySelector('.pg-toolbar')?.scrollIntoView({block:'center'});}}
             ready={canRun && !errors.length} send={()=>void run(false,false,true)}/>},

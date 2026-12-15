@@ -411,6 +411,14 @@ export const scenarios = [
     await b.wait('document.querySelectorAll(".pg-controls select")[1].value==="3"','template v3');
     await radio(b,'Test mode','batch'); await click(b,'Load 3 sample PDFs');
     await text(b,'two-invoices.pdf'); await text(b,'24 checks');
+    await click(b,'two-invoices.pdf');await text(b,'Manual split');
+    await click(b,'Manual split','label'); await click(b,'Next page');
+    await click(b,'Start a new document here','label');await text(b,'Planned documents · 2');
+    await click(b,'charges.pdf');await text(b,'Automatic grouping');
+    await click(b,'Manual split','label');await click(b,'Split this page');await text(b,'1.1 | 1.2');
+    await b.wait('!!document.querySelector(".pg-split .pg-cut-y")','batch divider');
+    await click(b,'two-invoices.pdf');await text(b,'Planned documents · 2');
+    await text(b,'Document 2 · p2');assert.equal(posts(mocks).length,0);
     await radio(b,'Test mode','single');
     await setProfile(b,'phone'); await settled(b); await overflow(b);
     await drop(b,'sample.png',undefined,opts);
