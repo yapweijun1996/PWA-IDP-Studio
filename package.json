@@ -5,6 +5,13 @@
   "type": "module",
   "scripts": {
     "e2e": "node scripts/e2e.mjs",
+    "fixtures:vendors": "node scripts/playground-vendors.mjs",
+    "fixtures:scans": "node scripts/playground-scans.mjs",
+    "test:playground:server": "npm run build && npm run server:build && node scripts/e2e/playground-server.mjs",
+    "fixtures:playground": "node scripts/playground-fixtures.mjs",
+    "benchmark:playground:live": "npm run server:build && node scripts/playground-benchmark.mjs",
+    "test:clients": "npm run server:build && node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/check-playground-clients.mjs",
+    "e2e:playground:live": "npm run build && node scripts/e2e/playground-live.mjs",
     "e2e:real": "node scripts/e2e.mjs --real",
     "synth": "node scripts/synth/generate.mjs",
     "eval": "node --disable-warning=ExperimentalWarning scripts/eval/run.mjs",

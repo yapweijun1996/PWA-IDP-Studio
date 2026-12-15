@@ -1,0 +1,90 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 2 /Kids [4 0 R 6 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 1176 >>
+stream
+BT /F1 22 Tf 42 765 Td (PURCHASE INVOICE) Tj ET
+BT /F1 13 Tf 438 765 Td (Page 1 of 2) Tj ET
+42 750 m 550 750 l S
+BT /F1 13 Tf 42 714 Td (Supplier: Maple Sample Supply) Tj ET
+BT /F1 13 Tf 350 714 Td (Invoice no: PI-702) Tj ET
+BT /F1 13 Tf 42 686 Td (Bill to: Paper Mill Demo) Tj ET
+BT /F1 13 Tf 350 686 Td (Invoice date: 2026-10-26) Tj ET
+BT /F1 13 Tf 350 658 Td (Currency: MYR) Tj ET
+BT /F1 13 Tf 42 597 Td (Description) Tj ET
+BT /F1 13 Tf 275 597 Td (Quantity) Tj ET
+BT /F1 13 Tf 360 597 Td (Unit price) Tj ET
+BT /F1 13 Tf 470 597 Td (Amount) Tj ET
+42 584 m 550 584 l S
+BT /F1 13 Tf 42 550 Td (Shelf) Tj ET
+BT /F1 13 Tf 275 550 Td (2) Tj ET
+BT /F1 13 Tf 360 550 Td (120.00) Tj ET
+BT /F1 13 Tf 470 550 Td (240.00) Tj ET
+BT /F1 13 Tf 42 514 Td (Cable tray) Tj ET
+BT /F1 13 Tf 275 514 Td (1) Tj ET
+BT /F1 13 Tf 360 514 Td (20.00) Tj ET
+BT /F1 13 Tf 470 514 Td (20.00) Tj ET
+BT /F1 13 Tf 42 478 Td (Storage box) Tj ET
+BT /F1 13 Tf 275 478 Td (3) Tj ET
+BT /F1 13 Tf 360 478 Td (10.00) Tj ET
+BT /F1 13 Tf 470 478 Td (30.00) Tj ET
+42 444 m 550 444 l S
+BT /F1 13 Tf 42 404 Td (Invoice continues on next page) Tj ET
+BT /F1 10 Tf 42 48 Td (Synthetic document for software tests) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 899 >>
+stream
+BT /F1 22 Tf 42 765 Td (PURCHASE INVOICE) Tj ET
+BT /F1 13 Tf 438 765 Td (Page 2 of 2) Tj ET
+42 750 m 550 750 l S
+BT /F1 13 Tf 42 714 Td (Supplier: Maple Sample Supply) Tj ET
+BT /F1 13 Tf 350 714 Td (Invoice no: PI-702) Tj ET
+BT /F1 13 Tf 42 686 Td (Bill to: Paper Mill Demo) Tj ET
+BT /F1 13 Tf 350 686 Td (Invoice date: 2026-10-26) Tj ET
+BT /F1 13 Tf 350 658 Td (Currency: MYR) Tj ET
+BT /F1 13 Tf 42 597 Td (Description) Tj ET
+BT /F1 13 Tf 275 597 Td (Quantity) Tj ET
+BT /F1 13 Tf 360 597 Td (Unit price) Tj ET
+BT /F1 13 Tf 470 597 Td (Amount) Tj ET
+42 584 m 550 584 l S
+BT /F1 13 Tf 42 550 Td (Wall clock) Tj ET
+BT /F1 13 Tf 275 550 Td (1) Tj ET
+BT /F1 13 Tf 360 550 Td (35.00) Tj ET
+BT /F1 13 Tf 470 550 Td (35.00) Tj ET
+42 444 m 550 444 l S
+BT /F1 13 Tf 300 405 Td (Grand total MYR) Tj ET
+BT /F1 13 Tf 470 405 Td (325.00) Tj ET
+BT /F1 10 Tf 42 48 Td (Synthetic document for software tests) Tj ET
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000317 00000 n 
+0000001544 00000 n 
+0000001670 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+2619
+%%EOF

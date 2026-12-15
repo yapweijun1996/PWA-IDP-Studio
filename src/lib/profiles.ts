@@ -1,6 +1,7 @@
+import { validRegion } from './fieldRegion';
 import { DOCUMENT_TYPES } from './types';
 import { BUILTIN_PROFILES, type ExtractionMode, type ExtractionProfile } from './agent/contract';
-export const PROFILE_KEYS = ['idp-studio.profiles.v1', 'idp-studio.mode.v1', 'idp-studio.batch-modes.v1'];
+export const PROFILE_KEYS = ['idp-studio.profiles.v1', 'idp-studio.mode.v1', 'idp-studio.batch-modes.v1', 'idp-studio.profile-versions.v1'];
 const session = new Map<string, unknown>();
 function load<T>(key: string, fallback: T): T {
   if (session.has(key)) return session.get(key) as T;
@@ -17,6 +18,8 @@ export function validateProfile(profile: ExtractionProfile): string[] {
   for (const field of fields) {
     if (!field || typeof field.key !== 'string') { errors.push('Each field needs a snake_case key.'); continue; }
     if (!/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/.test(field.key)) errors.push(`Invalid snake_case key: ${field.key}`);
+    if (field.region !== undefined && !validRegion(field.region)) errors.push('Invalid field region.');
+    if (field.formatHint !== undefined && (typeof field.formatHint !== 'string' || !field.formatHint.trim() || field.formatHint.length > 120)) errors.push('Custom format must contain 1–120 characters.');
     if (seen.has(field.key)) errors.push(`Duplicate key: ${field.key}`);
     seen.add(field.key);
     if (typeof field.label !== 'string' || !field.label.trim()) errors.push(`Enter a label for ${field.key || 'each field'}.`);
@@ -66,7 +69,30 @@ export function loadProfiles(): ExtractionProfile[] {
   const users = Array.isArray(stored) ? stored.filter((p): p is ExtractionProfile => !!p && typeof p.id === 'string' && Array.isArray(p.fields) && Array.isArray(p.rowFields) && !BUILTIN_PROFILES.some(b => b.id === p.id) && validateProfile(p).length === 0) : [];
   return [...structuredClone(BUILTIN_PROFILES), ...users.map(p => ({ ...p, builtin: false }))];
 }
-export function saveProfiles(profiles: ExtractionProfile[]): void { save(PROFILE_KEYS[0], profiles.filter(p => !p.builtin && !BUILTIN_PROFILES.some(b => b.id === p.id) && !validateProfile(p).length)); }
+export interface ProfileVersion { number:number; at:number; profile:ExtractionProfile }
+export function profileVersions(id:string):ProfileVersion[] {
+  const all=load<Record<string,ProfileVersion[]>>(PROFILE_KEYS[3],{});
+  const saved=all?.[id];
+  return Array.isArray(saved) ? saved.filter(v=>v?.profile?.id===id && !validateProfile(v.profile).length) : [];
+}
+export function saveProfiles(profiles: ExtractionProfile[]): void {
+  const users=profiles.filter(p=>!p.builtin && !BUILTIN_PROFILES.some(b=>b.id===p.id) && !validateProfile(p).length);
+  const previous=loadProfiles();
+  const versions=Object.fromEntries(users.map(p=>{
+    const list=profileVersions(p.id);
+    const old=previous.find(v=>v.id===p.id);
+    const append=(value:ExtractionProfile)=>{
+      const profile={...value,builtin:false};
+      if (JSON.stringify(list[0]?.profile)===JSON.stringify(profile)) return;
+      list.unshift({number:(list[0]?.number??0)+1, at:Date.now(), profile:structuredClone(profile)});
+    };
+    if (old) append(old);
+    append(p);
+    return [p.id,list.slice(0,20)];
+  }));
+  save(PROFILE_KEYS[0],structuredClone(users));
+  save(PROFILE_KEYS[3],versions);
+}
 export function loadMode(): ExtractionMode {
   const mode = load<ExtractionMode>(PROFILE_KEYS[1], { kind: 'auto' });
   return mode?.kind === 'targeted' && loadProfiles().some(p => p.id === mode.profileId) ? mode : { kind: 'auto' };
@@ -95,7 +121,7 @@ export function parseProfileImport(text: string): { profiles: ExtractionProfile[
     if (!object(p) || Object.keys(p).some(k => !['id', 'name', 'fields', 'rowFields', 'rowsAsTransactions', 'builtin', 'match'].includes(k)) || typeof p.id !== 'string' || !p.id.trim() || typeof p.name !== 'string' || !Array.isArray(p.fields) || !Array.isArray(p.rowFields) || (p.builtin !== undefined && typeof p.builtin !== 'boolean')) {
       errors.push(`${prefix}Expected id, name, header fields and row columns.`); return;
     }
-    if ([...p.fields, ...p.rowFields].some(f => !object(f) || Object.keys(f).some(k => !['key', 'label', 'type', 'required', 'section'].includes(k)) || (f.required !== undefined && typeof f.required !== 'boolean'))) {
+    if ([...p.fields, ...p.rowFields].some(f => !object(f) || Object.keys(f).some(k => !['key', 'label', 'type', 'required', 'section', 'formatHint', 'region'].includes(k)) || (f.required !== undefined && typeof f.required !== 'boolean'))) {
       errors.push(`${prefix}Unknown field shape or invalid required mark.`); return;
     }
     const profile = p as unknown as ExtractionProfile;

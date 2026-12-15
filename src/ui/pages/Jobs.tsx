@@ -1,6 +1,8 @@
+import { LocalLogin } from '../playground/LocalConnection';
+import { localRequest, type Connection, type Session } from '../../lib/localApi';
 import { useEffect, useState } from 'react';
 import type { Batch } from '../../contract/types';
-import { Badge, Button, Card, Dialog, Disclosure, Field, Input, Notice, PageHeader } from '../../ds';
+import { Badge, Button, Card, Dialog, Disclosure, Notice, PageHeader } from '../../ds';
 import { useLocale } from '../../ds/locale';
 import { displayName, ruleName } from '../labels';
 
@@ -10,45 +12,25 @@ type Job = {
   progress?: { done: number; total: number }; error?: string;
 };
 type Listing = { counts: { running: number; queued: number }; jobs: Job[]; total: number };
-type Result = Job & { batch?: Batch; eligible_transaction_ids?: string[] };
+type Result = Job & { ocr?:string;metrics?:{model:string;retries:number;usd:number|null;usage:{requests:number}}; batch?: Batch; eligible_transaction_ids?: string[] };
 type Preview = {
   configured: boolean; changed: boolean; destination: string | null; preview_id: string;
   drafts: { external_id: string; payload: unknown }[]; review: string[]; sent: string[];
 };
-type Session = { token: string; port: number };
+
 
 async function request<T>(session: Session, path: string, method = 'GET', preview?: string): Promise<T> {
-  const response = await fetch('http://127.0.0.1:' + session.port + '/v1/jobs' + path, {
-    method, redirect: 'error', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
-    signal: AbortSignal.timeout(method === 'POST' ? 60000 : 10000),
-    headers: { Authorization: 'Bearer ' + session.token, ...(preview ? { 'If-Match': '"' + preview + '"' } : {}) },
-  });
-  if (!response.ok) throw new Error(String(response.status));
-  return response.json();
+  return localRequest<T>(session,'jobs'+path,{method,headers:preview ? {'If-Match':'"'+preview+'"'} : {}});
 }
 
-export function Jobs() {
+export function Jobs({session,connect}:Connection) {
   const { t } = useLocale();
-  const [session, setSession] = useState<Session>();
-  const [port, setPort] = useState('8787');
-  const [token, setToken] = useState('');
   return <section className="studio-page ds-sheet">
     <PageHeader title={t('Backend jobs','后台任务')} breadcrumb={<a href="#/tools">← {t('More tools','更多工具')}</a>}
       description={t('These jobs come from the local API. Files in this browser stay separate.','这里显示本机 API 收到的任务。浏览器文件库中的文件会单独保存。')}
-      actions={session && <Button onClick={() => setSession(undefined)}>{t('Disconnect','断开连接')}</Button>} />
+      actions={session && <Button onClick={() => connect(undefined)}>{t('Disconnect','断开连接')}</Button>} />
     {session ? <Queue session={session} /> :
-      <Card className="ds-sheet">
-        <h2>{t('Connect to the local server','连接本机服务')}</h2>
-        <p>{t('Run','在项目目录运行')} <code>npm run server</code> {t('in the project folder. Enter IDP_API_KEY from .env.','，填写 .env 中的 IDP_API_KEY。')}</p>
-        <form className="ds-row job-login" onSubmit={e => {
-          e.preventDefault(); setSession({ token: token.trim(), port: Number(port) }); setToken('');
-        }}>
-          <Field label={t('Local API key','本机 API 密钥')}><Input type="password" autoComplete="off" required value={token} onChange={e => setToken(e.target.value)} /></Field>
-          <Field label={t('Port','端口')}><Input type="number" min={1} max={65535} required value={port} onChange={e => setPort(e.target.value)} /></Field>
-          <Button variant="primary" type="submit" disabled={!token.trim()}>{t('Connect','连接')}</Button>
-        </form>
-        <small>{t('The key stays in memory until you leave this page. Do not enter an OpenAI or Anthropic key.','密钥只在本页内存中使用。请勿填写 OpenAI 或 Anthropic 密钥。')}</small>
-      </Card>}
+      <LocalLogin connect={connect}/>}
   </section>;
 }
 
@@ -137,6 +119,8 @@ function JobDetails({ session, job, refresh }: { session: Session; job: Job; ref
     {job.error && <Notice tone="error">{job.error}</Notice>}
     {job.progress && <span>{t('Progress','进度')} · {job.progress.done} / {job.progress.total}</span>}
     {['queued','running'].includes(job.status) && <Button disabled={busy} onClick={() => setConfirm('cancel')}>{cancel}</Button>}
+    {result?.metrics && <small>{result.metrics.model} · {result.metrics.usage.requests} {t('calls','次调用')} · {result.metrics.retries} {t('retries','次重试')} · {t('Est. USD','预估美元')} {result.metrics.usd?.toFixed(6)??'—'}</small>}
+    {result?.ocr && <pre>{result.ocr}</pre>}
     {result?.batch && <>
       {result.batch.transactions.map(tx => <div key={tx.transaction_id}>
         <div className="ds-row ds-row-between"><strong>{displayName(tx.transaction_type, zh)} · {String(tx.data.invoice_no ?? tx.transaction_id)}</strong>

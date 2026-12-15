@@ -50,6 +50,26 @@ window after the prompt appears before accepting the update.
 
 Offline contract: once cached, the app shell and stored documents remain available offline, including review, editing, approval and export of stored batches (subject to existing validation gates). Uploads and AI extraction require a connection: each offline drop is refused before storage or processing, with no batch creation, provider request or queue. Home shows a persistent warning that clears when the connection returns or a subsequent upload succeeds.
 
+## Playground
+
+Run `npm run e2e -- --only=playground` with the local Chrome harness. It edits and saves a template, verifies a local preview makes no provider request, runs mocked extraction and OCR, inspects sanitized model calls, checks phone layout, and splits a synthetic three-page PDF using both page and region boundaries. It checks that no document was added to IndexedDB. The tests in `src/lib/playground.test.ts` and `src/lib/windowed.regression.test.ts` cover region isolation, invalid groups and optional columns on later pages.
+
+The same Chrome scenario draws a box with pointer events, switches to generated Python code for an image, and verifies that manual splitting includes the layout download. It also loads the built-in suite, pairs two files with one reference, checks the accuracy denominator, reloads history and restores an old template as a new version. `src/lib/playgroundCompare.test.ts` covers coordinate mapping, reference scoring, statement entries and generated identifiers.
+
+- The browser scenario checks that an insufficient batch cap sends zero requests. The connected server scenario exercises read-only API checks, an extraction submission and polling, request inspection, schema editing without a new model call, a partial budget stop, cost overview, accuracy routing and ERP mapping rollback in an isolated Chrome profile. Run it with `npm run test:playground:server`.
+- `npm run fixtures:vendors` builds three fictional supplier layouts. `npm run benchmark:playground:live -- --vendors` checks both providers against 46 reference values per provider and incurs API charges.
+- `npm run test:clients` runs the generated cURL, Python and JavaScript clients against a disposable loopback server with a simulated provider. Both PDF and PNG run in Auto and Targeted mode with default and explicit grouping (24 combinations). It requires Node.js 23+, sh, curl, jq and Python 3.9+.
+- `npm run e2e:playground:live` is an opt-in **billable** check. It builds the app, uses a temporary Chrome profile with both provider credentials from the ignored `.env`, opens the bundled fictional PDF, applies a field location and runs Compare. It expects one transaction and 15 passing checks per model, inspects the displayed API panel and checks that no batch was saved. The browser profile is discarded. This command is excluded from regular checks.
+
+- `npm run fixtures:playground` regenerates three small fictional PDFs with independent reference totals and source hashes in `public/playground`. The immutable 72-case evaluation set is unchanged.
+- `npm run benchmark:playground:live` is a separate **billable** check. It runs the three PDFs through the server extraction engine in Auto mode using OpenAI and Anthropic. It prints counts, missed paths, timing and usage. It exits nonzero for extraction errors, missed checks or unexpected transaction counts. Neither live check runs during `npm run check`.
+
+### Connected Playground
+
+- `npm run test:playground:server` builds the PWA and a disposable authenticated loopback API. Chrome exercises budget rejection, extraction, editing a mapped field, duplicate protection, JPEG batches, phone width, queue access, disconnect on reload and credential isolation. Model responses are simulated.
+- `node scripts/e2e/playground-server.mjs --live` uses the current build and is billable. It reads provider settings only in Node, issues an ephemeral service token and tests one bundled fictional invoice. The temporary server has no ERP connection.
+- `npm run benchmark:playground:live -- --scans` runs both providers on three generated JPEGs. The [benchmark report](PLAYGROUND-BENCHMARK.md) describes the checks. Regenerate only with `npm run fixtures:scans` using the macOS STHeiti font or a suitable CJK font file specified by `IDP_FIXTURE_FONT`.
+
 ## Invoice regression suite
 
 `npm run test:invoices` runs the focused contract and review tests, then 19 local Chrome scenarios via `--invoices`. The runner refuses to combine that flag with `--base-url`, `--only` or `--real`. Provider calls are intercepted. The suite requires no API keys or private invoice files.

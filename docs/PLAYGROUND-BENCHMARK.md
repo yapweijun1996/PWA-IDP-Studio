@@ -1,0 +1,59 @@
+# Playground benchmark · 2026-12-15
+
+Both providers returned the expected four transactions across three synthetic PDFs. Each matched all 68 reference checks. This is one run per provider on a small, clean, English-language corpus. It does not estimate production accuracy or typical latency.
+
+## Results
+
+| PDF | Expected transactions | OpenAI checks | OpenAI seconds | Anthropic checks | Anthropic seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Charges](../public/playground/charges.pdf) | 1 | 22/22 | 11.673 | 22/22 | 3.045 |
+| [Continued rows](../public/playground/continuation.pdf) | 1 | 22/22 | 8.942 | 22/22 | 5.041 |
+| [Two invoices](../public/playground/two-invoices.pdf) | 2 | 24/24 | 8.158 | 24/24 | 5.692 |
+| **Total** | **4** | **68/68** | **28.773** | **68/68** | **13.778** |
+
+| Model | Calls | Input tokens | Output tokens | Estimated USD |
+| --- | ---: | ---: | ---: | ---: |
+| OpenAI gpt-6-luna | 9 | 42,953 | 2,145 | 0.005368 |
+| Anthropic claude-haiku-5-5 | 6 | 30,706 | 2,848 | 0.004495 |
+
+Estimates use the [local project rates](../src/lib/eval/pricing.ts), including cached tokens at input rates. Actual charges may differ.
+
+## What was verified
+
+- The first invoice has a subtotal of MYR 1,000, tax of 80, shipping of 25 and a discount of 50. The expected total is 1,055.
+- A two-page invoice has four rows, with its last row and total on the second page.
+- Two independent invoices share one PDF. They have distinct invoice numbers and totals of MYR 90 and 32.
+
+The server extraction engine used Auto mode with automatic page grouping. The [reference values](../public/playground/suite.json) stayed local. Each supplied scalar and row count contributes one check. The shared scorer normalizes numeric values and accepts partial descriptions. Transaction counts are checked separately. Neither extra fields nor variation in unscored values lowers the field score. The run did not evaluate scanned photos, manual splitting, ERP posting or the wider 72-case suite.
+
+Run `npm run benchmark:playground:live` with both provider credentials to repeat this billable test. Use `npm run test:clients` for local API coverage with simulated provider responses.
+
+## Synthetic image tests · 2026-12-15
+
+Each JPEG contains one fictional invoice. The checks cover five header and total values, the row count, and eight cells from two line items. The bilingual case includes Chinese product descriptions. All six runs returned one transaction. Descriptions use the existing scorer's partial matching rule. The score does not measure character-level OCR accuracy.
+
+| Fixture | OpenAI checks | Seconds | Anthropic checks | Seconds |
+| --- | ---: | ---: | ---: | ---: |
+| [Scan with noise](../public/playground/scans/scan.jpg) | 14/14 | 9.244 | 14/14 | 5.504 |
+| [Tilted and blurred image](../public/playground/scans/blur.jpg) | 14/14 | 2.537 | 14/14 | 2.100 |
+| [Chinese and English](../public/playground/scans/bilingual.jpg) | 14/14 | 6.963 | 14/14 | 2.033 |
+| **Total** | **42/42** | **18.744** | **42/42** | **9.637** |
+
+OpenAI gpt-6-luna used 5 requests, 25,360 input tokens and 1,455 output tokens. Anthropic claude-haiku-5-5 used 4 requests, 26,490 input tokens and 1,689 output tokens. Each file ran once per provider through the Node extraction engine. The JPEGs use generated text and controlled distortion. Real mobile photos, handwriting and varied suppliers remain unmeasured. Run `npm run benchmark:playground:live -- --scans` to repeat the billable check.
+
+A separate live Chrome check submitted the bundled INV-1048 PDF to an isolated local server. The provider identified it as a sales invoice. The local mapping editor allowed inspection without changing that classification or sending any draft. Only eligible purchase invoices can be dispatched.
+
+## Supplier layout tests · 2026-12-15
+
+Each provider handled three synthetic purchase invoices, one transaction per image. Each response returned the expected transaction count. Each score includes five header and total values, one line count and four cells per line. The scorer permits partial description matches. These fixtures test column order and image quality under controlled conditions. They do not measure recognition on real supplier documents.
+
+| Fixture | Capture | OpenAI checks | Seconds | Anthropic checks | Seconds |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [Harbor Paper](../public/playground/vendors/harbor.jpg) | Price before quantity, 840 px wide | 14/14 | 8.496 | 14/14 | 2.988 |
+| [Cedar Tools](../public/playground/vendors/cedar.jpg) | Narrow receipt, 380 px wide | 18/18 | 3.353 | 18/18 | 2.228 |
+| [Orchid Lighting](../public/playground/vendors/orchid.jpg) | Compressed cards, 460 px wide | 14/14 | 3.071 | 14/14 | 2.152 |
+| **Total** | | **46/46** | **14.920** | **46/46** | **7.368** |
+
+OpenAI gpt-6-luna used 13,069 input and 1,082 output tokens. Anthropic claude-haiku-5-5 used 17,406 input and 1,416 output tokens. Each provider made three requests. These are single measurements. The CLI does not populate browser routing history.
+
+Regenerate the vendor set with `npm run fixtures:vendors`. Run `npm run benchmark:playground:live -- --vendors` for an opt-in billable benchmark. The script checks the fixture names and SHA-256 values before submitting images. Only the images leave the machine.

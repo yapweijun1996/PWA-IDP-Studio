@@ -45,6 +45,23 @@ Use the acceptance checks in the [usability review](docs/PWA-USABILITY.md). Pres
 - [x] **PWA-21 · Invoice reconciliation.** Distinguish tax-inclusive rows from a pre-tax subtotal, show the gap, request printed charges and allow audited local completion of missing shipping and discount fields in Auto invoices.
 - [x] **PWA-22 · Developer invoice.** Provide an editable 28-field template, direct selection from the library, grouped output and coverage for multi-page documents and statement entries.
 - [x] **PWA-23 · Invoice checks.** Show signed adjustments and the difference in a vertical ledger. Check row prices, tax and SKU consistency. Cover review and export gates with `npm run test:invoices`.
+- [x] **PWA-24 · Developer Playground.** Test an image or PDF in memory, edit a grouped schema, save a copy, inspect OCR and redacted SDK calls, and export eligible transactions.
+- [x] **PWA-25 · Manual document boundaries.** Group pages and split a physical page into adjustable horizontal or vertical regions. Isolate agent tools to each region and preserve the source mapping.
+- [x] **PWA-26 · Field locations.** Draw or enter field regions, validate and save them with templates, and map them to split pages.
+- [x] **PWA-27 · Integration examples.** Generate a REST outline and runnable cURL, Python and JavaScript clients with separate template downloads.
+- [x] **PWA-28 · Model comparison.** Compare two configured providers, local reference checks, differences, latency, requests, usage and estimated cost. Include an opt-in live browser test.
+- [x] **PWA-29 · Batch testing.** Add three synthetic PDFs, reference checks, per-file diagnostics, cancellation and a downloadable report.
+- [x] **PWA-30 · History and template versions.** Keep local model summaries, support deletion and export, and restore template revisions without replacing history.
+- [x] **PWA-31 · Connected Playground.** Share one in-memory local API connection with Backend jobs for extraction, OCR, batches and model comparison.
+- [x] **PWA-32 · Image tests and mapping.** Add three generated JPEG cases and provide a local ERP mapping editor with the server's conversion rules.
+- [x] **PWA-33 · Supplier layout regression.** Add a table with reordered columns, a narrow receipt and a compressed card layout. See [measured results](docs/PLAYGROUND-BENCHMARK.md#supplier-layout-tests--2026-12-15).
+- [x] **PWA-34 · Batch budgets and cost overview.** Reserve before each call, enforce the remaining run budget and distinguish unknown usage from known model costs.
+- [x] **PWA-35 · ERP mapping revisions.** Keep 20 validated local snapshots and restore by appending a version without deploying it.
+- [x] **PWA-36 · Model selection.** Use per-type reference scores for Playground Auto and retain deterministic price ordering as fallback.
+- [x] **PWA-37 · First run.** Start with a local file or example, simplify the empty state and reveal inspection tools after file selection.
+- [x] **PWA-38 · Schema discovery.** Build editable document, row and total groups from an Auto result. Reuse the selected type and list any omitted fields.
+- [x] **PWA-39 · API sandbox.** Inspect health and capabilities, preview and submit a configured extraction and view the redacted response.
+- [x] **PWA-40 · Private accuracy review.** Compare verified and extracted JSON locally with missing fields, value differences, group scores and a private report download.
 - [ ] Complete localization of technical diagnostics, raw rule descriptions and remaining specialist labels. Verify terminology and keyboard access with reviewers.
 
 The [implementation follow-up](docs/PWA-USABILITY.md#implementation-follow-up) maps the original findings to regression coverage.
@@ -55,6 +72,20 @@ The gallery and mock examples are design references. The main library and queue 
 The production build and `npm run check` passed with 1,217 Vitest cases and seven Node integration tests. The final build passed 13 focused Chrome scenarios including `invoice-adjustments`, `footer-lines`, `demo-invoice`, `split-demo`, `server-parity` and `tools-zh`. The bilingual adjustment check caught a spacing discrepancy and passed on the corrected build. A separate mock dashboard run verified local login, result inspection, ERP preview and confirmation, cancellation, mobile layout and disconnect.
 
 A private, local arithmetic check exercised six rows with and without separate row tax values. The contradictory subtotal remained blocked. The matching subtotal passed after shipping and the signed discount were supplied. This initial arithmetic check used only local inputs. These checks verify calculations on supplied values, not extraction accuracy.
+
+### Playground verification · 2026-12-15
+
+Chrome checks covered first use at 1440, 768 and 390 CSS pixels, the narrow accuracy report at multiple scroll positions and modal focus and dismissal. The connected mock exercised health, capabilities, a single extraction submission, polling, redacted routing details and schema editing without a second provider request. The separate offline check compared six manually transcribed visible values against two reference documents. All six agreed. This limited check does not measure full-document OCR accuracy. No source documents or private results are in the repository.
+
+The three additional vendor layouts passed 46/46 checks per provider with live calls. An isolated Chrome run with simulated providers verified one-file budget cutoff, mapping restore from v1 to v3, a cost overview on mobile and routing to the higher-scoring model after testing both providers. Clearing local data removes both histories.
+
+The synthetic JPEG suite passed 42/42 reference checks per provider using real OpenAI and Anthropic calls. A separate Chrome session exercised live extraction through a temporary authenticated API, preview-only sales invoice mapping, queue access and session clearing on reload. A simulated Chrome run verified batch JPEG processing. Mocked provider failures verified retry limits, no auth retry and budget rejection before calls. All 24 generated client checks passed, including automatic model routing with manual page grouping. See [measured results and limits](docs/PLAYGROUND-BENCHMARK.md#synthetic-image-tests--2026-12-15).
+
+The full check passed 1,262 Vitest cases across 81 files and twelve Node tests. The focused production Chrome scenario passed with simulated responses on desktop and phone layouts. Coverage includes saving templates, drawing field regions, local preview, OCR, inspecting redacted model calls, generating code and splitting a three-page PDF. All 24 generated client checks passed against the loopback API with a simulated model across PDF and PNG, Auto and Targeted, automatic and manual grouping, and cURL, Python and JavaScript. The Chrome scenario also verified the three fixtures load, mixed labelled and unlabelled files, a 1/2 field score, summary persistence after reload and a v1 to v2 to restored v3 template.
+
+The [expanded live benchmark](docs/PLAYGROUND-BENCHMARK.md) used three fictional PDFs. Each provider passed 68/68 reference checks and returned the expected transaction counts of 1, 1 and 2. This run used the server engine with automatic grouping. Manual splitting used simulated model responses.
+
+A separate live Chrome run used the bundled fictional INV-1048 PDF, the Developer invoice profile and an invoice number location hint. OpenAI gpt-6-luna passed 15/15 checks in 13.57 s (1 call, 6,033 input and 1,376 output tokens). Anthropic claude-haiku-5-5 passed 15/15 in 15.17 s (2 calls, 17,282 input and 3,865 output tokens). Project rate estimates were USD 0.001291 and 0.003661 respectively. These checks cover six document values, the item count and eight line values on one sample. They do not establish general accuracy or actual charges. No user invoices or live ERP writes were involved.
 
 ### Invoice extraction checks · 2026-12-15
 
@@ -102,5 +133,8 @@ Follow the [server design and acceptance checks](docs/DESIGN-SERVER-MODE.md). Th
 - [x] **API-06 · Server configuration.** Read server-only keys from the private root environment file. Test OpenAI and Anthropic on the bundled synthetic invoice with explicit consent.
 - [x] **API-07 · Job management.** Return bounded authenticated summaries, restrict browser origins and retain job metadata separately from extracted content.
 - [x] **API-08 · REST draft connector.** Support a private ERP, field renaming and explicit confirmation. Test mapping, blocked documents, stale previews, concurrent attempts, uncertain acknowledgments, retries and restart against a loopback receiver.
+- [x] **API-09 · Explicit page grouping.** Validate manual layouts and region hints, preserve source maps across restarts, distinguish retries and generate layout-aware clients.
+- [x] **API-10 · Model policy.** Authenticated capabilities, single-recipient routing, bounded transient retries, usage and estimated job budgets.
+- [x] **API-11 · ERP conversion.** Validate field rules and conversion values before confirmed draft transfer. Preserve eligibility, stable identity and preview fingerprints.
 - [ ] Compare real model quality on the six-case baseline. Add a server-backed Evaluation runner if required.
 - [ ] Before deployment, confirm the private ERP draft endpoint, receipt schema, mapping and unique keys, provision protected storage, choose retention and review access, HTTPS, rate limits and callback policy. Container deployment and live ERP writes are outside the local preview.

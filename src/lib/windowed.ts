@@ -15,7 +15,7 @@ export { BOUNDARY_MIN_CONFIDENCE } from './agent/segment';
 export type { Segment, SegmentPlan } from './agent/segment';
 export interface SegmentResult { pages: number[]; output: ModelOutput | null; error?: string }
 export interface WindowedProgress { phase: 'segmenting' | 'extracting'; done: number; total: number; batch: Batch; plan: SegmentPlan; results: SegmentResult[] }
-export type WindowedOptions = Omit<ExtractOptions, 'pages'> & { plan?: SegmentPlan; results?: SegmentResult[]; onProgress?: (progress: WindowedProgress) => void };
+export type WindowedOptions = Omit<ExtractOptions, 'pages'> & { pageGroups?: number[][]; plan?: SegmentPlan; results?: SegmentResult[]; onProgress?: (progress: WindowedProgress) => void };
 
 const isEmpty = (value: unknown) => value === null || value === undefined || value === '';
 
@@ -48,6 +48,11 @@ export async function runWindowedExtraction(opts: WindowedOptions): Promise<{ ba
   const blob = opts.blob ?? (!opts.pageSource ? await getFileByFileId(opts.file.file_id) : undefined);
   if (!opts.pageSource && !blob) throw new Error('Original file unavailable');
   const pageCount = Math.min(opts.manifest.length, opts.settings.maxPages);
+  const groups = opts.pageGroups;
+  if (groups && (opts.plan || opts.results || !groups.length || groups.some(group => !group.length)
+      || groups.flat().length !== pageCount || groups.flat().some((page, i) => page !== i + 1))) {
+    throw new Error('Page groups must cover every available page once in order on a fresh run');
+  }
   const source = opts.pageSource ?? await createPageSource(blob!, { maxPages: pageCount });
   const limits = imageLimits(opts.settings.provider);
   let plan: SegmentPlan = opts.plan?.window === limits.window ? structuredClone(opts.plan) : { pageCount, window: limits.window, windows: [], segments: [], failed: [], unassigned: [] };
@@ -72,7 +77,7 @@ export async function runWindowedExtraction(opts: WindowedOptions): Promise<{ ba
     opts.onProgress?.({ phase, done, total, batch: build(), plan: structuredClone(plan), results: structuredClone(results) });
   };
   try {
-    if (opts.manifest.length <= limits.singlePassPages) {
+    if (!groups && opts.manifest.length <= limits.singlePassPages) {
       if (results[0]?.output && results[0].pages.length === pageCount) { progress('extracting', 1, 1); return { batch: build(), plan, results }; }
       const pages = [];
       try {
@@ -85,7 +90,9 @@ export async function runWindowedExtraction(opts: WindowedOptions): Promise<{ ba
         return { batch, plan, results };
       } finally { await releasePageImages(source, pages); }
     }
-    plan = await segmentPages({ ...opts, source, plan, onWindow: current => { plan = current; progress('segmenting', plan.windows.length, Math.max(1, Math.ceil((plan.pageCount - 1) / (limits.window - 1)))); } });
+    if (groups) {
+      plan.segments = groups.map(pages => ({ pages, document_type: 'unknown', boundary_status: 'confirmed', confidence: 1 }));
+    } else plan = await segmentPages({ ...opts, source, plan, onWindow: current => { plan = current; progress('segmenting', plan.windows.length, Math.max(1, Math.ceil((plan.pageCount - 1) / (limits.window - 1)))); } });
     pruneResults();
     for (const [index, segment] of plan.segments.entries()) {
       opts.signal?.throwIfAborted();
@@ -116,6 +123,7 @@ export async function runWindowedExtraction(opts: WindowedOptions): Promise<{ ba
           } finally { await releasePageImages(source, pages); }
         }
         result.output = merged!;
+        if (groups) segment.document_type = merged!.document_type;
       } catch (error) {
         opts.signal?.throwIfAborted();
         if ((error as { name?: string })?.name === 'AbortError') throw error;

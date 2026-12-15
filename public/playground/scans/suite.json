@@ -1,0 +1,83 @@
+[
+  {
+    "name": "scan",
+    "sha256": "4c0fc5652fd0b74f41fc66c372ac0b3d645303b8c03b238bce6de356e6b510eb",
+    "answers": [
+      {
+        "invoice_no": "PI-801",
+        "invoice_date": "2026-10-26",
+        "currency": "MYR",
+        "supplier_name": "Maple Sample Supply",
+        "total_amount": 100,
+        "line_items": [
+          {
+            "description": "Desk lamp",
+            "quantity": 2,
+            "unit_price": 40,
+            "amount": 80
+          },
+          {
+            "description": "Folder",
+            "quantity": 4,
+            "unit_price": 5,
+            "amount": 20
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "blur",
+    "sha256": "b126dc735afd013b1cb01002190525a91db67f94e2f5d175f9c1e1f16730da5b",
+    "answers": [
+      {
+        "invoice_no": "PI-802",
+        "invoice_date": "2026-10-26",
+        "currency": "MYR",
+        "supplier_name": "Maple Sample Supply",
+        "total_amount": 100,
+        "line_items": [
+          {
+            "description": "Desk lamp",
+            "quantity": 2,
+            "unit_price": 40,
+            "amount": 80
+          },
+          {
+            "description": "Folder",
+            "quantity": 4,
+            "unit_price": 5,
+            "amount": 20
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bilingual",
+    "sha256": "33bc984a22827007cfc656a753303f832387b8043cbd3e4eae5f0bb0df777ad7",
+    "answers": [
+      {
+        "invoice_no": "PI-803",
+        "invoice_date": "2026-10-26",
+        "currency": "MYR",
+        "supplier_name": "Maple Sample Supply",
+        "total_amount": 100,
+        "line_items": [
+          {
+            "description": "台灯",
+            "quantity": 2,
+            "unit_price": 40,
+            "amount": 80
+          },
+          {
+            "description": "文件夹",
+            "quantity": 4,
+            "unit_price": 5,
+            "amount": 20
+          }
+        ]
+      }
+    ]
+  }
+]

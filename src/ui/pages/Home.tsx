@@ -64,6 +64,7 @@ export function Home({ docs, reviewCount = reviewRows(docs).length, pendingFiles
         <p id={descriptionId} className="ds-muted">{modeDescription}</p>
         {!profile && <a href="#/templates">{t('Choose or customize document fields','选择或自定义提取字段')} →</a>}
         {profile && <Card><Field label={t('Extraction template','提取模板')}><Select value={profile.id} onChange={e => { const next = { kind: 'targeted' as const, profileId: e.target.value }; setMode(next); saveMode(next); }}>{profiles.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</Select></Field><p>{profile.fields.map(f => f.label).join(', ')}{profile.rowFields.length ? t(` + ${profile.rowFields.length} row columns`,`，另有 ${profile.rowFields.length} 个明细列`) : ''}</p><a href="#/templates">{t('Edit templates','编辑模板')}</a></Card>}
+        <a href="#/playground">{t('Developer Playground','开发者试验台')} →</a>
         </Disclosure>
       </Card>
     </div>

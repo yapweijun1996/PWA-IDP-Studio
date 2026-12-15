@@ -8,12 +8,17 @@ import type { DocumentType } from '../types';
 
 export type FieldType = 'text' | 'date' | 'amount' | 'quantity' | 'integer' | 'code';
 
+export interface Region { page:number; bbox:[number,number,number,number] }
+
 export interface ProfileField {
+  region?: Region;
   /** snake_case key used in the output JSON */
   key: string;
   /** human label shown in UI and given to the model */
   label: string;
   type: FieldType;
+  /** Optional domain type for the model. Storage and validation use the base type. */
+  formatHint?: string;
   required?: boolean;
   /**
    * Which block of the document a header field belongs to: the document info at the top or the footer totals at the bottom.

@@ -393,6 +393,89 @@ export const scenarios = [
     assert.equal(output.line_items[0].warehouse, 'West');
     assert.deepEqual(Object.keys(output.line_items[0]).sort(), ['row_no','stock_code','stock_description','quantity','uom','unit_price','line_subtotal','warehouse'].sort());
   } },
+  { name: 'playground', async run({b,mocks}) {
+    await route(b,'#/playground','Developer Playground');
+    const opts = {expectProcessed:false, zoneLabel:'Choose a test document'};
+    await click(b,'Edit invoice example');
+    await click(b,'Move down invoice_no');
+    assert.equal(await b.eval('document.querySelector(".pg-field code").textContent'),'invoice_date');
+    await click(b,'Add field');
+    await field(b,'Label','Branch name');
+    await field(b,'Custom type hint','Branch code');
+    await click(b,'Apply field'); await text(b,'branch_name');
+    await click(b,'Save a copy'); await text(b,'Saved in Templates');
+    await field(b,'Template name','Revision 2');
+    await click(b,'Save new version'); await text(b,'Version saved');
+    await b.eval(`(()=>{const version=document.querySelectorAll(".pg-controls select")[1];version.value="1";version.dispatchEvent(new Event("change",{bubbles:true}));})()`);
+    await click(b,'Restore as new version');
+    await b.wait('document.querySelectorAll(".pg-controls select")[1].value==="3"','template v3');
+    await radio(b,'Test mode','batch'); await click(b,'Load 3 sample PDFs');
+    await text(b,'two-invoices.pdf'); await text(b,'24 checks');
+    await radio(b,'Test mode','single');
+    await setProfile(b,'phone'); await settled(b); await overflow(b);
+    await drop(b,'sample.png',undefined,opts);
+    await b.wait('!!document.querySelector(".pg-paper img")','image preview');
+    assert.equal(posts(mocks).length,0);
+    await b.eval('const box=document.querySelector(".pg-original select");box.value="invoice_no";box.dispatchEvent(new Event("change",{bubbles:true}))');
+    await b.wait('!!document.querySelector(".pg-draw")','ready to draw');
+    const rect=await b.eval(`(()=>{
+      const el=document.querySelector(".pg-paper img");
+      el.scrollIntoView({block:"center"});
+      const r=el.getBoundingClientRect();
+      return {x:r.x+r.width*.25,y:r.y+r.height*.35,dx:r.width*.45,dy:r.height*.2};
+    })()`);
+    for (const type of ['mousePressed','mouseMoved','mouseReleased']) {
+      const start=type==='mousePressed';
+      await b.send('Input.dispatchMouseEvent',{type,x:rect.x+(start?0:rect.dx),y:rect.y+(start?0:rect.dy),
+        button:'left',buttons:type==='mouseReleased'?0:1,clickCount:1});
+    }
+    await b.wait('!!document.querySelector(".pg-box")','field drawn');
+    await click(b,'Code'); await text(b,'Download profile.json');
+    await text(b,'POST http://127.0.0.1:8787/v1/extract'); await text(b,'invoice.png');
+    await radio(b,'Language','Python'); await text(b,'http.client'); await overflow(b);
+    await click(b,'Fields');
+    await b.eval('document.querySelector(".pg-controls select").value=""; document.querySelector(".pg-controls select").dispatchEvent(new Event("change",{bubbles:true}))');
+    await click(b,'Run extraction'); await text(b,'INV-E2E-001');
+    await overflow(b);
+    await radio(b,'Results','records'); await text(b,'E2E service'); await overflow(b);
+    await click(b,'API · 1'); await text(b,'Raw AI output'); await text(b,'INV-E2E-001');
+    await radio(b,'API','request'); await text(b,'[image]');
+    assert.equal(await b.eval('document.body.innerText.includes('+js(TEST_KEY)+')'),false);
+    await radio(b,'API','response'); await text(b,'stopReason');
+    await click(b,'Text / OCR'); await click(b,'Run OCR for this page'); await text(b,'API · 2');
+    await click(b,'Remove file'); await text(b,'Choose a test document');
+    assert.equal(await b.eval('document.body.innerText.includes("INV-E2E-001")'),false);
+    await radio(b,'Test mode','batch');
+    await b.eval(`(()=>{
+      const input=document.querySelector('input[type=file][multiple][accept*="json"]');
+      const data=new DataTransfer();
+      for (const name of ['one.pdf','two.pdf']) data.items.add(new File([Uint8Array.from(atob('${makePDF(1).toString('base64')}'),c=>c.charCodeAt(0))],name,{type:'application/pdf'}));
+      data.items.add(new File([JSON.stringify({invoice_no:'INV-E2E-001',total_amount:11})],'one.json',{type:'application/json'}));
+      input.files=data.files;input.dispatchEvent(new Event('change',{bubbles:true}));
+    })()`);
+    await text(b,'Run batch · 2');
+    const beforeBudget=posts(mocks).length;
+    await field(b,'Batch budget (USD)','0.001');await click(b,'Run batch · 2');
+    await text(b,'Batch budget cannot cover the next call');assert.equal(posts(mocks).length,beforeBudget);
+    await field(b,'Batch budget (USD)','0.03');await click(b,'Run batch · 2');
+    await text(b,'Files scored 1/2'); await text(b,'1/2 · 50.0%'); await text(b,'[1].total_amount'); await overflow(b);
+    await radio(b,'Test mode','history'); await text(b,'Test history'); await text(b,'Files scored 1/2');
+    assert.equal(await b.eval('localStorage.getItem("idp-studio.playground-history.v1").includes("one.pdf")'),false);
+    await reload(b); await radio(b,'Test mode','history'); await text(b,'Files scored 1/2'); await overflow(b);
+    await radio(b,'Test mode','single');
+    await setProfile(b,'desktop');
+    await drop(b,'bundle.pdf',makePDF(3).toString('base64'),opts);
+    await b.wait('!!document.querySelector(".pg-paper img")','PDF preview');
+    await click(b,'Manual split','label');
+    await click(b,'Next page'); await click(b,'Start a new document here','label');
+    await click(b,'Split this page'); await text(b,'2.1');
+    await click(b,'Code'); await text(b,'Download layout.json'); await radio(b,'Language','REST'); await text(b,'contents of layout.json');
+    mocks.setVariant('windowed');
+    await click(b,'Run extraction'); await text(b,'Transactions 3');
+    assert.deepEqual(mocks.extractionPages.slice(-3),[1,2,3]);
+    assert.deepEqual(await batches(b),[]);
+    await overflow(b);
+  } },
   { name: 'developer-invoice', async run({b,mocks}) {
     const cell = value => ({ value, page: 1, bbox: [80, 120, 110, 260], confidence: 1 });
     mocks.setVariant(() => ({

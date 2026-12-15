@@ -1,6 +1,7 @@
 import type { Batch } from '../contract/types';
 import { transactionView } from '../contract/view';
 import { loadBatchMode } from './profiles';
+import type { ExtractionProfile } from './agent/contract';
 import { sectionOf } from './sections';
 
 /** Preserve contract insertion order, including profile field order, in every export. */
@@ -15,10 +16,9 @@ export function transactionJSONValue(batch: Batch, id: string) {
  * (totals and charges). The flat clean JSON stays the stable contract for an ERP or API; this is an optional view of it. Field
  * values are the ones in the clean JSON, and an Auto result keeps its leading `document_type`.
  */
-export function groupedJSONValue(batch: Batch, id: string) {
+export function groupedJSONValue(batch: Batch, id: string, profile: ExtractionProfile | undefined = loadBatchMode(batch.batch.batch_id)?.profile) {
   const tx = batch.transactions.find(t => t.transaction_id === id);
   if (!tx) throw new Error('Unknown transaction');
-  const profile = loadBatchMode(batch.batch.batch_id)?.profile;
   const { line_items, ...header } = tx.data;
   const entries = Object.entries(header);
   const inSection = (section: 'info' | 'footer') => Object.fromEntries(entries.filter(([key]) => sectionOf(key, profile) === section));

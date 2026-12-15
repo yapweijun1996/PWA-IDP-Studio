@@ -246,3 +246,125 @@ test('configuration precedence, invalid mappings and unsafe ERP destinations', a
     assert.throws(() => api({ ...config, dir, erp: { mappingPath: file } }), /Invalid ERP/);
   }
 });
+
+test('manual splits preserve source regions, constrain hints, enforce limits and distinguish retries', async t => {
+  const dir = scratch(t);
+  const second = invoice();
+  second.fields.forEach(f=>{f.page=2; if(f.key==='invoice_no') f.value='INV-E2E-002';});
+  const options = {dir,run: input=>extract({...input,streamFn:fakeStream([JSON.stringify(invoice()),JSON.stringify(second)])})};
+  const client = await start(t, options);
+  const headers = {'Idempotency-Key':randomUUID()};
+  const submit = (layout, status=202, headers={}, box) => {
+    const body = new FormData();
+    body.set('file',new Blob([pdf],{type:'application/pdf'}),'test.pdf');
+    body.set('layout',JSON.stringify(layout));
+    if (box) {
+      body.set('mode','targeted');
+      body.set('profile',JSON.stringify({id:'test',name:'Example',fields:[
+        {key:'invoice_no',type:'code',label:'Invoice',region:{page:1,bbox:box}}],rowFields:[]}));
+    }
+    return client.request('extract',{method:'POST',body,headers},status);
+  };
+  for (const bad of [null,[],{0:{}},{1:{start:'true'}},{1:{axis:'z'}},{1:{cuts:[50,20]}},{1:{cuts:[0]}},{1:{extra:1}}]) {
+    assert.equal((await submit(bad,400)).error,'invalid_layout');
+  }
+  const layout={1:{axis:'x',cuts:[50]}};
+  const {job_id}=await submit(layout,202,headers);
+  assert.equal((await submit(layout,202,headers)).job_id,job_id);
+  await submit({},409,headers);
+  const result=await client.result(job_id);
+  assert.equal(result.status,'done');
+  assert.equal(result.batch.transactions.length,2);
+  assert.deepEqual(result.source_parts.map(p=>[p.original,p.part,p.crop.x,p.crop.width]),[[1,1,0,0.5],[1,2,0.5,0.5]]);
+  assert.equal((await client.result((await submit({2:{start:true}})).job_id)).error,'invalid_layout');
+  assert.equal((await client.result((await submit({1:{cuts:[10,20,30,40,50]}})).job_id)).error,'page_limit');
+  assert.equal((await client.result((await submit(layout,202,{},[100,400,200,600])).job_id)).error,'invalid_field_region');
+  await client.close();
+  assert.deepEqual((await (await start(t,options)).result(job_id)).source_parts,result.source_parts);
+});
+
+test('Playground capabilities, allowed origins, automatic routing, shared retries and budget gate',async t=>{
+  let calls=0;
+  const client=await start(t,{dir:scratch(t),jobBudget:0.05,sendModel:async(...args)=>{
+    calls++;
+    if(calls===1) throw Object.assign(new Error('temporary'),{status:429});
+    return fakeStream([JSON.stringify(invoice())])(...args);
+  }});
+  const origin='http://localhost:5173';
+  await client.request('capabilities',{headers:{authorization:''}},401);
+  await client.request('health',{headers:{origin:'https://untrusted.invalid'}},403);
+  assert.deepEqual(await client.request('health',{headers:{origin}}),{running:0,queued:0});
+  const caps=await client.request('capabilities',{headers:{origin}});
+  assert.equal(caps.models[0].provider,'openai');
+  assert.ok(caps.models[0].reserve>0);
+  assert.equal(caps.jobBudget,0.05);
+  assert.ok(!JSON.stringify(caps).includes('fake'));
+  await client.submit('denied.pdf',{origin:'https://untrusted.invalid'},403);
+  const post=(policy,expected=202)=>{
+    const body=new FormData();
+    body.set('file',new Blob([pdf],{type:'application/pdf'}),'test.pdf');
+    for (const [key,value] of Object.entries(policy)) body.set(key,String(value));
+    return client.request('extract',{method:'POST',body,headers:{origin,'X-Provider':'auto'}},expected);
+  };
+  for (const p of [{budget_usd:-1},{retries:3},{retries:1.5},{budget_usd:'NaN'}]) await post(p,400);
+  const stopped=await client.result((await post({budget_usd:0.0001})).job_id);
+  assert.equal(stopped.error,'budget_exceeded');
+  assert.equal(calls,0);
+  const ok=await client.result((await post({retries:1,budget_usd:1})).job_id);
+  assert.equal(ok.status,'done');
+  assert.equal(ok.metrics.budget,0.05);
+  assert.equal(ok.metrics.retries,1);
+  assert.equal(ok.metrics.usage.requests,2);
+  assert.equal(ok.batch.transactions[0].data.invoice_no,'INV-E2E-001');
+  assert.equal(calls,2);
+});
+
+test('no retries on authentication failures and no ERP operation for OCR jobs',async t=>{
+  let calls=0;
+  const client=await start(t,{dir:scratch(t),sendModel:async(...args)=>{
+    calls++;
+    if(calls===1) throw Object.assign(new Error('unauthorized'),{status:401});
+    return fakeStream(['Sample text'])(...args);
+  }});
+  const body=new FormData();
+  body.set('file',new Blob([createCanvas(80,80).toBuffer('image/jpeg')],{type:'image/jpeg'}),'page.jpg');
+  body.set('mode','ocr');body.set('retries','2');
+  const ocr=async()=>client.result((await client.request('extract',{method:'POST',body},202)).job_id);
+  const denied=await ocr();
+  assert.equal(denied.status,'failed');
+  assert.equal(calls,1);
+  const job=await ocr();
+  assert.equal(job.ocr,'Sample text');
+  await client.request('jobs/'+job.job_id+'/erp',{},409);
+});
+
+test('active ERP conversions match authenticated capabilities and never change a transaction',async t=>{
+  const dir=scratch(t);
+  const mappingPath=join(dir,'mapping.json');
+  writeFileSync(mappingPath,JSON.stringify({header:{invoice_date:{name:'posted',transform:'date_compact'}},
+    line:{description:{name:'title',transform:'upper'}}}));
+  const client=await start(t,{dir,erp:{mappingPath},run:mockExtract});
+  const job=await client.result((await client.submit('mapped.pdf')).job_id);
+  const preview=await client.request('jobs/'+job.job_id+'/erp');
+  assert.equal(preview.drafts[0].payload.posted,'20261026');
+  assert.equal(preview.drafts[0].payload.line_items[0].title,'E2E SERVICE');
+  assert.equal((await client.request('capabilities')).mapping.header.invoice_date.transform,'date_compact');
+  assert.equal(job.batch.transactions[0].data.invoice_date,'2026-10-26');
+});
+
+test('a temporary failure with unknown usage consumes its reserve before retrying',async t=>{
+  let calls=0;
+  const client=await start(t,{dir:scratch(t),sendModel:async()=>{
+    calls++;
+    throw Object.assign(new Error('temporary'),{status:503});
+  }});
+  const body=new FormData();
+  body.set('file',new Blob([pdf],{type:'application/pdf'}),'test.pdf');
+  body.set('retries','1');body.set('budget_usd','0.02');
+  const {job_id}=await client.request('extract',{method:'POST',body},202);
+  const result=await client.result(job_id);
+  assert.equal(result.error,'budget_exceeded');
+  assert.equal(result.metrics.usd,null);
+  assert.equal(result.metrics.debit,0.016896);
+  assert.equal(calls,1);
+});

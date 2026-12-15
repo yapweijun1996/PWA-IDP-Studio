@@ -56,6 +56,7 @@ npm run server
 | IDP_PORT | 8787 | IPv4 loopback |
 | IDP_STORE | ~/.idp-studio/jobs | Private, single-process result directory outside the web root |
 | IDP_CONCURRENCY, IDP_QUEUE | 1, 10 | Running and waiting jobs |
+| IDP_JOB_BUDGET_USD | unset | Positive estimated USD ceiling per job, including model retries |
 | IDP_MAX_PAGES | 100 | Reject oversized PDFs before model processing, maximum 500 |
 | IDP_TIMEOUT_SECONDS | 300 | Per running job, using cooperative abort |
 | IDP_RETENTION_HOURS | 168 | Time after completion, cancellation or failure |
@@ -65,7 +66,8 @@ npm run server
 | Request | Response |
 | --- | --- |
 | GET /v1/health | Public local liveness and running/queued counts |
-| POST /v1/extract | Multipart `file`, optional `mode=auto` or `mode=targeted` with a JSON `profile` object. Returns 202 and `job_id`. |
+| GET /v1/capabilities | Authenticated model choices, estimated call reserves, page limit, optional job budget and ERP mapping |
+| POST /v1/extract | Multipart `file`, optional `mode=auto` or `mode=targeted` with a JSON `profile` object. Both accept optional `layout` JSON. Returns 202 and `job_id`. |
 | GET /v1/jobs?offset=0 | Newest 50 summaries from the requested offset, running and queued counts, and total retained jobs |
 | GET /v1/jobs/{id}/erp | Exact pending draft payloads, destination, sent and excluded IDs, and preview fingerprint |
 | POST /v1/jobs/{id}/erp | Confirm pending drafts with a quoted preview fingerprint in If-Match |
@@ -98,7 +100,7 @@ do {
 console.log(job.status, job.eligible_transaction_ids?.length);
 ```
 
-Use a stable, opaque `Idempotency-Key` for retries. For the retention period the same filename, bytes, provider, model and profile with that key return the existing job ID. Changing the work while reusing a key returns 409. Use a new key for an intentional rerun. Invalid submissions return 400, missing authentication 401, an unknown or expired job 404, excessive size 413, unsupported format 415 and saturation 429. Back off before retrying saturation.
+Use a stable, opaque `Idempotency-Key` for retries. For the retention period the same filename, bytes, provider, model, profile and layout with that key return the existing job ID. Changing the work while reusing a key returns 409. Use a new key for an intentional rerun. Invalid submissions return 400, missing authentication 401, an unknown or expired job 404, excessive size 413, unsupported format 415 and saturation 429. Back off before retrying saturation.
 
 ### How an ERP should consume a result
 
@@ -113,9 +115,25 @@ The [example consumer](../server/erp.mjs) accepts a completed response and an ER
 
 ## Local job management
 
-In the PWA open `#/jobs` and enter the separate service token and loopback port. The page keeps this token in memory until disconnect or navigation. It polls while jobs are active. Refresh to discover new submissions when idle. Select a job for status, extracted fields, open issues and eligibility. Cancellation requires confirmation. The server allows browser management requests from `http://localhost:5173`, `http://127.0.0.1:5173` and the optional trusted origin. Preflight requests carry no job data. Only a trusted operator should have this token, which also permits new extraction jobs and configured ERP transfers.
+In the PWA open `#/jobs` and enter the separate service token and loopback port. Playground and Backend jobs share this token in tab memory until disconnect, reload or clearing local data. It polls while jobs are active. Refresh to discover new submissions when idle. Select a job for status, extracted fields, open issues and eligibility. Cancellation requires confirmation. The server allows browser requests for health, capabilities, extraction and job management from `http://localhost:5173`, `http://127.0.0.1:5173` and the optional trusted origin. Preflight requests carry no job data. Only a trusted operator should have this token, which also permits new extraction jobs and configured ERP transfers.
+
+## Model selection and job budgets
+
+Use `X-Provider: auto` without model or key overrides for automatic selection among the server's configured OpenAI and Anthropic models. The server orders models by estimated maximum per-call cost, using the configured default to break ties. It picks once per job and never sends the document to another provider on retry. Explicit routing remains available. The client displays the expected recipient before submission.
+
+Playground resolves Auto in the browser using its local type scores and the configured model choices. It pins the displayed provider and model for the job. No reference answer, history or routing hint is required by the REST service. Direct REST auto keeps its price policy.
+
+Multipart `retries` is an integer from 0 to 2. The API default is zero. Playground starts with one retry. Only 429, 500, 502, 503 and 504 provider responses qualify. Backoff starts at 500 ms and doubles. The quota is shared across segmentation, tools and extraction. SDK automatic retries are disabled. Authentication errors, schema errors and ERP transfers are excluded.
+
+Optional `budget_usd` is a positive decimal per model job. The lower of this value and `IDP_JOB_BUDGET_USD` applies. With a budget, the server requires a priced configured model. Before each call it reserves the declared context window and maximum output at the project's token rates, then adjusts the reservation to reported usage. Missing usage leaves the full reservation in place. A job fails with `budget_exceeded` before another request if the remaining estimate is insufficient. Two models or three files create two or three independent jobs. This is a conservative project estimate, not a guarantee on a provider invoice. Cached tokens count as input. Check a completed job's `metrics` for provider, model, requests, token counts, retries and estimated USD. Policy changes affect idempotency.
+
+For completed jobs, `metrics.debit` is the estimate in USD including any outstanding reserves. `metrics.usd` is null when token usage or rates are missing. An unpriced model returns null for both amounts. Playground subtracts the debit before submitting another file under the same batch cap. Missing debit stops a capped batch. The server enforces each submitted job budget independently. The browser budget does not impose an account-wide quota.
+
+Use `mode=ocr` for a single JPEG page with no template or layout. The finished job contains `ocr` text and no batch. It cannot be submitted to ERP. The local inspector shows sanitized job metadata. The regular browser path continues to expose its own sanitized SDK calls.
 
 ## REST draft connector
+
+Playground reads the active mapping over the authenticated capabilities route. The same mapping function computes its local preview and the server's pending payload. A field may be a name string or an object such as `{"name":"posted","transform":"date_compact"}`. Available transforms are `keep`, `trim`, `upper`, `lower`, `date_compact` (ISO date to YYYYMMDD) and `decimal_text` (two decimal places without rounding). Invalid values stop preview or delivery with 422. Identity and line collection keys can only be renamed. Optional header sources are `supplier_invoice_no`, `due_date`, `address`, `bill_to`, `ship_to` and `payment_terms`. Optional line sources are `row_no` and `stock_description`. They are included only when mapped.
 
 1. Provide a dedicated **draft-only** POST URL in `IDP_ERP_URL` and a limited bearer token in `IDP_ERP_TOKEN`. Require HTTPS except for a loopback simulator. Credentials in URLs, query parameters and redirects are rejected. Confirm the receiver's contract before enabling transfers.
 2. Review [the allowed fields](../server/erp.mapping.json). Optional overrides rename header and line properties. For example, the following file uses the receiving system's names for four fields. Unspecified names retain their defaults. Absent values are omitted and decimal strings stay strings. Unknown sources, duplicate destinations in a section and invalid names prevent startup.
@@ -142,3 +160,20 @@ The private directory holds plaintext business data. Terminal records expire on 
 ## Verification and remaining work
 
 Run `npm run server:test` for HTTP lifecycle and mock ERP checks and `npm run e2e -- --only=server-parity` for the browser comparison. The latter compares two deterministic replies on one invoice. It does not measure model accuracy or prove equal PDF fidelity across a full evaluation corpus. The optional `npm run server:live` uses both real provider keys, processes the fictional invoice PDF through an isolated API, checks header values, line count, export eligibility and credential absence in results, and removes its temporary store. Provider charges may apply. The loopback ERP tests use synthetic data. Verification against a real ERP instance, a representative provider benchmark, server-backed Evaluation runner, release packaging and public network deployment remain separate work.
+
+## Manual page layout
+
+Omit the multipart text field `layout` for automatic grouping. Sending `{}` joins the entire file as one document. Supply a JSON object keyed by one-based physical page number for explicit boundaries, for example
+
+```json
+{
+  "2": { "start": true, "axis": "y", "cuts": [50] },
+  "3": { "axis": "x", "cuts": [30, 75] }
+}
+```
+
+Page two starts a new document and splits at half height. Page three is divided left to right. Its first region continues the previous document. Each cut starts a new document. Cuts must be strictly increasing integers from 1 to 99. Axis defaults to `y` (top to bottom). The page limit includes all regions. The API accepts only one layout per file. A different layout changes the idempotency digest.
+
+Field hints belong in the targeted profile. For example, `"region":{"page":2,"bbox":[550,100,750,400]}` describes a box on physical page two, measured in thousandths as top, left, bottom, right. It becomes a box on the lower half of page two in the example. The model still receives the whole region. Boxes crossing dividers are rejected before extraction.
+
+For a manual job, `GET /v1/jobs/{id}` returns `source_parts` alongside the batch on completion. For virtual page N use array index N minus one. Each entry has `original`, `part`, `count` and a normalized `crop` with x, y, width and height relative to the original. The batch's evidence is relative to the virtual page. Malformed layouts return 400 with `invalid_layout`. Layout pages beyond the actual file, exceeded page limits and unmappable hints fail the job with `invalid_layout`, `page_limit` or `invalid_field_region` respectively.

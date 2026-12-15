@@ -1,3 +1,5 @@
+import { MAPPING_KEY } from '../lib/mappingVersions';
+import { HISTORY_KEY } from '../lib/playgroundReports';
 import { clearProfiles } from '../lib/profiles';
 import type { Batch } from '../contract/types';
 import { open as openDb, type BatchRecord } from '../lib/db';
@@ -42,5 +44,7 @@ export function deleteLocalBatch(batch: Batch): Promise<void> {
 export async function clearLocalData(): Promise<void> {
   await mutate(tx => { for (const name of ['batches', 'files', 'documents', 'windowed', 'runs', 'evalRuns', 'evalSets']) tx.objectStore(name).clear(); });
   clearProfiles();
+  localStorage.removeItem(HISTORY_KEY);
+  localStorage.removeItem(MAPPING_KEY);
   for (const key of ['idp-studio.agent-config.v1', 'idp-studio.settings.v1', 'idp-studio.tables', 'idp-studio.display', 'idp-studio.theme', 'idp-studio.sidebar']) localStorage.removeItem(key);
 }

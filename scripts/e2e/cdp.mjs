@@ -23,12 +23,14 @@ export async function launchBrowser({ profile = 'desktop' } = {}) {
   let socket;
   const close = async () => {
     socket?.close();
-    if (child.exitCode === null && !startupError) {
+    if (child.exitCode === null && child.signalCode === null && !startupError) {
       const exited = new Promise(resolve => child.once('exit', resolve));
       child.kill('SIGTERM');
       const timer = setTimeout(() => child.kill('SIGKILL'), 2000);
       await exited; clearTimeout(timer);
     }
+    // A Chrome helper can inherit this pipe and outlive the browser process.
+    child.stderr.destroy();
     await rm(dir, { recursive: true, force: true });
   };
   try {

@@ -1,3 +1,4 @@
+import type { Session } from '../lib/localApi';
 import { loadBatchMode, saveBatchMode } from '../lib/profiles';
 import type { AgentStep, ExtractionProfile } from '../lib/agent/contract';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -17,6 +18,7 @@ import { useLocale } from '../ds/locale';
 import { DisplayControls } from './DisplayControls';
 import { Match, type MatchSelection } from './pages/Match';
 import { Jobs } from './pages/Jobs';
+import { Playground } from './pages/Playground';
 import { Tools } from './pages/Tools';
 import { Demo } from './pages/Demo';
 import { Home } from './pages/Home';
@@ -40,6 +42,7 @@ import { NotFound } from './pages/NotFound';
 
 export function App() {
   const route = useRoute();
+  const [apiSession,connect]=useState<Session>();
   const { zh, t } = useLocale();
   useEffect(() => { document.scrollingElement?.scrollTo?.({ top: 0, behavior: 'instant' }); }, [route]);
   const [settings, setSettings] = useState<Settings>(loadSettings);
@@ -254,10 +257,11 @@ export function App() {
   };
 
   let body;
-  if (route.name === 'settings') body = <SettingsPage settings={settings} onChange={setSettings} migration={migration} batchCount={docs.length} onCleared={async () => { setMatchSelection({}); setPendingFiles([]); setQueueFilters(emptyQueueFilters); setSearch(''); setCurrent(undefined); setMigration({ migrated: 0, skipped: 0 }); await refresh(); }} />;
+  if (route.name === 'settings') body = <SettingsPage settings={settings} onChange={setSettings} migration={migration} batchCount={docs.length} onCleared={async () => { connect(undefined); setMatchSelection({}); setPendingFiles([]); setQueueFilters(emptyQueueFilters); setSearch(''); setCurrent(undefined); setMigration({ migrated: 0, skipped: 0 }); await refresh(); }} />;
   else if (route.name === 'demo') return <Demo route={route} />;
   else if (route.name === 'match') body = <Match docs={docs} chosen={matchSelection} onChange={setMatchSelection} />;
-  else if (route.name === 'jobs') body = <Jobs />;
+  else if (route.name === 'jobs') body = <Jobs session={apiSession} connect={connect} />;
+  else if (route.name === 'playground') body = <Playground settings={settings} session={apiSession} connect={connect} />;
   else if (route.name === 'tools') body = <Tools />;
   else if (route.name === 'design') body = <ComponentSheet />;
   else if (route.name === 'notfound') body = <NotFound />;

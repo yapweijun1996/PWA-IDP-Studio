@@ -56,10 +56,11 @@ export function createJobs({ dir, run, concurrency = 1, waiting = 10, timeoutMs 
         ctrl.abort();
       }, timeoutMs);
       const progress = value => { job.progress = value; };
-      Promise.resolve().then(() => run({ ...input, signal: ctrl.signal, id, progress })).then(batch => {
+      const onParts = parts => { job.source_parts = parts; };
+      Promise.resolve().then(() => run({ ...input, onParts, onMetrics:metrics=>{job.metrics=metrics;}, signal: ctrl.signal, id, progress })).then(batch => {
         if (!ctrl.signal.aborted) finish(job, 'done', undefined, batch);
       }).catch(error => {
-        if (!ctrl.signal.aborted) finish(job, 'failed', error?.message === 'page_limit' ? 'page_limit' : 'extraction_failed');
+        if (!ctrl.signal.aborted) finish(job, 'failed', ['page_limit','invalid_layout','invalid_field_region','budget_exceeded'].includes(error?.message) ? error.message : 'extraction_failed');
       }).finally(() => {
         clearTimeout(timer);
         active.delete(id);
@@ -92,7 +93,7 @@ export function createJobs({ dir, run, concurrency = 1, waiting = 10, timeoutMs 
       }
       if (active.size >= concurrency && queue.length >= waiting) return { error: 'queue_full' };
       const id = randomUUID();
-      persist({ job_id: id, key, digest, status: 'queued', filename: input.filename, created_at: now(), provider: input.settings.provider });
+      persist({ job_id: id, key, digest, status: 'queued', filename: input.filename, created_at: now(), provider: input.settings.provider, ...(input.mode==='ocr' && {mode:'ocr'}) });
       queue.push({ id, input });
       pump();
       return { job_id: id };
@@ -109,10 +110,11 @@ export function createJobs({ dir, run, concurrency = 1, waiting = 10, timeoutMs 
         return this.read(id);
       }
       const { status, progress, error } = job;
-      const info = { job_id: id, status, progress, error };
+      const info = { job_id: id, status, progress, error, metrics:job.metrics };
       if (status !== 'done') return info;
       const { batch } = JSON.parse(readFileSync(path(id), 'utf8'));
-      return { ...info, ...resultFor(batch) };
+      if (job.mode==='ocr') return {...info,ocr:batch.ocr};
+      return { ...info, ...(job.source_parts && {source_parts: job.source_parts}), ...resultFor(batch) };
     },
   };
 }

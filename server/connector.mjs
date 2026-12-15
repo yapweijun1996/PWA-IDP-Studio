@@ -1,37 +1,13 @@
+import { erpMapping, mapInvoice } from './.build/engine.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { receiveInvoices } from './erp.mjs';
 
 const digest = data => createHash('sha256').update(JSON.stringify(data)).digest('hex');
-const defaults = JSON.parse(readFileSync(new URL('./erp.mapping.json', import.meta.url), 'utf8'));
-
-function mapping(path) {
-  if (!path) return defaults;
-  const overrides = JSON.parse(readFileSync(path, 'utf8'));
-  const result = structuredClone(defaults);
-  if (!overrides || typeof overrides !== 'object' || Array.isArray(overrides)) throw new Error();
-  for (const [section, fields] of Object.entries(overrides)) {
-    if (!Object.hasOwn(defaults, section) || !fields || typeof fields !== 'object' || Array.isArray(fields)) throw new Error();
-    for (const [key, name] of Object.entries(fields)) {
-      if (!Object.hasOwn(defaults[section], key) || typeof name !== 'string' ||
-          !/^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(name) || name in Object.prototype) throw new Error();
-      result[section][key] = name;
-    }
-    const names = Object.values(result[section]);
-    if (names.length !== new Set(names).size) throw new Error();
-  }
-  return result;
-}
-
-function mapFields(names, source) {
-  return Object.fromEntries(Object.entries(names).filter(([key]) => source[key] != null)
-    .map(([key, name]) => [name, source[key]]));
-}
-
 export function createConnector(jobs, { url, token, mappingPath } = {}) {
   let target, names;
   try {
-    names = mapping(mappingPath);
+    names = erpMapping(mappingPath ? JSON.parse(readFileSync(mappingPath,'utf8')) : {});
     if (url) {
       target = new URL(url);
       const local = target.protocol === 'http:' && ['localhost','127.0.0.1','[::1]'].includes(target.hostname);
@@ -44,9 +20,8 @@ export function createConnector(jobs, { url, token, mappingPath } = {}) {
   async function preview(job) {
     const drafts = [];
     const { review } = await receiveInvoices(job, draft => {
-      const line_items = draft.line_items?.map(row => mapFields(names.line, row));
-      drafts.push({ external_id: draft.external_id, payload: mapFields(names.header, { ...draft, line_items }) });
-    });
+      drafts.push({ external_id: draft.external_id, payload: mapInvoice(names,draft) });
+    },Object.keys(names.header));
     const destination = target?.href ?? null;
     const intent = digest([job.job_id, destination, drafts]);
     const ledger = jobs.ledger(job.job_id);
@@ -69,15 +44,17 @@ export function createConnector(jobs, { url, token, mappingPath } = {}) {
     if (receipt?.external_id !== external_id || receipt.status !== 'draft') throw new Error();
   }
 
-  return async function handle(id, method, ifMatch, send, fail) {
+  async function handle(id, method, ifMatch, send, fail) {
     if (busy.has(id)) return fail(409, 'erp_busy');
     const job = jobs.read(id);
     if (!job) return fail(404, 'not_found');
-    if (job.status !== 'done') return fail(409, 'job_incomplete');
+    if (job.status !== 'done' || !job.batch) return fail(409, 'job_incomplete');
     busy.add(id);
     jobs.hold(id);
     try {
-      const { view, intent, revision } = await preview(job);
+      let mapped;
+      try { mapped=await preview(job); } catch { return fail(422,'invalid_erp_value'); }
+      const {view,intent,revision}=mapped;
       if (method === 'GET') return send(200, view);
       if (!configured) return fail(409, 'erp_unconfigured');
       if (view.changed) return fail(409, 'erp_intent_changed');
@@ -95,4 +72,5 @@ export function createConnector(jobs, { url, token, mappingPath } = {}) {
       return send(200, (await preview(job)).view);
     } finally { jobs.release(id); busy.delete(id); }
   };
+  return Object.assign(handle,{mapping:names});
 }

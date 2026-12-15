@@ -32,12 +32,56 @@ The demo has its own library and queue. It never changes saved batches. Download
 
 Open **Try split deliveries and invoices** (`#/demo/split`) from the sample workspace or Three-way match. Order PO-4021 covers ten lamps. Include DO-32 to complete the 4 + 6 deliveries, then INV-52 to complete the 5 + 5 invoices. Simulate a price error to see how a two-dollar unit increase changes the total by SGD 10. Restoring the price reconciles the order. This independent exercise resets when you leave it.
 
+## Developer Playground
+
+Open **More tools → Developer Playground** (`#/playground`) to try a PDF or image without adding it to Documents. Choose **Browser** to use the provider from Settings. Choose **Local server** to use OpenAI or Anthropic configured in the server's private environment.
+
+For the local path, run `npm run server` and enter only the separate service credential `IDP_API_KEY` and port in the connection form. This tab shares the connection with Backend jobs until disconnect, reload or clearing local data. No provider keys are copied into the PWA. Server jobs retain results under the server's retention policy. Local mode supports single extraction, page OCR, comparison, batch tests and page layouts. The inspector shows a redacted request summary and job response in this mode.
+
+### First run
+
+1. Choose **Try sample with answers** or open one PDF or photo. The first screen shows the local preview and field choices. Preview does not call a model.
+2. Leave **Auto · detect fields** selected and choose **Run extraction** with a configured provider. This sends the document and may incur charges.
+3. Open **Results → Edit detected schema** to start an editable draft for the selected document type. It collects fields and row columns across transactions of that type and groups totals separately. No second model call is needed. Check any skipped names, edit the draft and choose **Save a copy** to keep it. Rerunning with the draft is a separate extraction.
+4. For a keyless example open **Accuracy → Try two sample errors**. For business data choose a verified JSON file and a result JSON file up to 5 MB each, or reuse the current extraction. This comparison stays in the browser and does not update routing scores. It compares the supplied values and array sizes in order. Missing values, differences and transaction counts are shown separately. The optional report includes field values and should be treated as private.
+
+### API sandbox
+
+Choose **Local server**, connect and open **API** (or **Open API sandbox** before choosing a file). Inspect health or model capabilities with a GET request. Choose **POST /v1/extract** to preview the current file metadata, field selection, page layout, routing and policy. Change the template, page controls or model settings to change the request. **Send extraction request** submits the file once, polls the job and makes its result available under Results. A new submission can cost money. The sandbox uses the connected loopback service and does not offer ERP writes. Request and response previews can include document data. Displayed payloads are redacted and capped at 128,000 characters.
+
+### Model selection
+
+**Auto** in Local server mode uses the recent scores in this browser. For each document type it compares configured models after each has at least two successfully extracted, scored files. The highest share of correct checks wins. For ties, unknown types or insufficient history, it uses the lowest estimated call reserve and then the server default. Select a provider to override this decision. The generated client pins the displayed model. Direct REST auto selection uses the server price order. A retry stays with that provider. The retry allowance covers all model calls of a job. Set an optional estimated USD budget per file and model, including retries. Comparing two providers consumes two separate budgets. See [server policy](docs/DESIGN-SERVER-MODE.md#model-selection-and-job-budgets) for limits.
+
+1. Drop one file. Preview and PDF text layer inspection run locally. Use **Text / OCR** for an optional vision transcription of the current full page. That action sends all regions of the displayed page to the selected provider.
+2. Keep Auto, choose a template, or edit the invoice example. Drag within a group or use the arrows to reorder fields. Select a field to edit its group, JSON key, label, type, domain hint and required flag. **Save a copy** keeps a reusable template without changing the original. Use **Each row is a transaction** for statement entries.
+3. Automatic splitting detects documents across pages. **Manual split** starts with the entire file as one document. Mark any additional starting pages, or choose **Split this page** for stacked or side-by-side documents. Adjust each divider before extraction. Page 2, part 1 appears as `2.1`. All parts count towards the page limit.
+4. **Run extraction** sends pages to the selected provider and may incur charges. Inspect the data, grouped or flat JSON and validation issues under Results. Choose a transaction to jump to its source. Download is limited to eligible transactions.
+5. In Browser mode **API** shows sanitized SDK requests, model text or tool arguments before field normalization, and response metadata. The inspector keeps up to 30 calls in memory. A new extraction starts a fresh log. Removing the file or leaving the page clears the file, OCR text and results. No ERP job is created.
+6. With a template selected, choose **Locate a field** above the original. Drag a rectangle or enter top, left, bottom and right as integers from 0 to 1000. The box guides the model. The whole page or split region is still sent. Save a copy to reuse the location.
+7. Choose **Try sample with answers** to load a fictional invoice locally. For your own file, **Compare** accepts optional expected JSON exported in flat or grouped form. Use an array for multiple transactions, in the same order as the document. **Run both models** sends the input to two configured providers in sequence. Compare values, reference checks, elapsed seconds, calls, tokens and estimated cost. Both services may charge. Answers stay local.
+8. **Code** generates a REST outline and cURL, Python and JavaScript clients for the local API. Start `npm run server` and export the server's `IDP_API_KEY` in your shell. Put the input file under the example name in the working directory and download `profile.json` for a template. Run the copied script there to submit and poll a job. The server uses its own model credentials and stores jobs. With manual splits enabled, also download `layout.json` beside the script. The [API](docs/DESIGN-SERVER-MODE.md#manual-page-layout) returns a source map for the virtual pages.
+
+### ERP mapping preview
+
+Choose **Results → ERP** to rename header fields and line columns and apply a conversion. The payload preview updates while you edit. **Save mapping version** keeps up to 20 mappings in this browser. Pick a prior version to preview it and **Restore mapping as new version** to append a revision. New previews start with the latest saved mapping. **Reset mapping** loads the current server or built-in defaults into the editor. Saving and restoring affect local previews only. Download `erp.mapping.json`, set `IDP_ERP_MAPPING` to its path and restart the service to activate the rules. Previewing a transaction never sends it. Only eligible purchase invoices can be sent, through the existing explicit draft confirmation in Backend jobs.
+
+### Batch tests and history
+
+Select **Batch tests** in the Playground. Load three fictional PDFs, three synthetic scans or three supplier layouts with reference answers or select your own documents and optional answers together. Use unique filenames, for example `order.pdf`, `order.json` and `receipt.png`. A reference is a flat or grouped object for one transaction, or an ordered array of objects. A JSON file without a matching document stops preparation. The reference limit is 1 MB per file.
+
+**Batch budget (USD)** optionally caps estimated spending across the current sequential run in either processing mode. Each job uses the smaller of the remaining batch budget and any applicable job limit. A call requires a full reserve, even if previous calls were cheaper. Each new Run starts a new budget. No other tab, batch or job shares it.
+
+**Run batch** sends documents sequentially to the provider shown for each file using the template from **Single file** and automatic grouping. Only documents are sent. The local report counts checks across all supplied answers, shows missed fields and flags unexpected transaction counts separately. Failed reads count as misses for their supplied checks. Files without answers stay unscored. Cancel to keep completed results. Download the JSON report before leaving the page.
+
+**History** groups known estimated costs, file counts and provider calls by model. Reports flag files with incomplete prices or usage. Standalone OCR, unrelated jobs and in-flight cancelled files are excluded. History keeps the latest 30 model summaries in this browser, excluding file names, originals and extracted values. Delete individual summaries or export them as JSON. For custom templates, use **Save new version** and select an earlier version to review it. **Restore as new version** creates a fresh revision. **Save a copy** creates an independent template. Each custom template retains up to 20 revisions. Deleting a template also deletes its revisions.
+
 ## Test a custom invoice in the PWA
 
 1. Configure a provider in **Settings**. The PWA uses its own browser settings. The local API keeps its server keys separate.
 2. Open **Templates → Use invoice example**. This creates an editable copy of the [Developer invoice template](examples/developer-invoice.json) and selects it for the next upload. If it already exists, select it from the library. Edit labels, field types, required flags and sections there. A template can define up to 30 fields and columns combined.
 3. Upload a PDF, PNG, JPEG or WebP on Home. Check page boundaries in multi-document PDFs. Keep **Each row is a transaction** off for invoices. Enable it for statement entries that need their own transactions. Page segmentation cannot reliably separate two invoices printed on the same page.
-4. Open **JSON → Grouped** for a transaction. Inspect the 11 document fields (including dates and addresses), 12 repeating row columns (including SKU, price, discount and tax) and five footer amounts. **Clean** keeps the flat transaction format. **Full evidence** shows the stored batch with source references, review history and issues. The app does not export the original provider response or a complete OCR transcript. Resolve blocking issues before download.
+4. Open **JSON → Grouped** for a transaction. Inspect the 11 document fields (including dates and addresses), 12 repeating row columns (including SKU, price, discount and tax) and five footer amounts. **Clean** keeps the flat transaction format. **Full evidence** shows the stored batch with source references, review history and issues. The regular workspace exports stored evidence. For model calls and page transcription, use the Developer Playground. Resolve blocking issues before download.
 
 Run `npm run test:invoices` for the [local regression suite](docs/E2E.md). It uses synthetic documents and mock provider responses.
 

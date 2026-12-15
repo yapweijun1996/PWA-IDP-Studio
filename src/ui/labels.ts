@@ -8,7 +8,7 @@ const fields: Record<string, string> = {
   discount: '折扣', rounding: '舍入调整', freight_charge: '运费', handling_charge: '手续费',
   total_amount: '总额', po_no: '采购单号', po_date: '采购日期', do_no: '送货单号', delivery_date: '送货日期', item_code: '商品编号',
   description: '商品描述', quantity: '数量', unit_price: '单价', amount: '金额', purchase_order: '采购单', delivery_order: '送货单',
-  purchase_invoice: '采购发票', sales_invoice: '销售发票', sales_order: '销售单', credit_note: '贷项通知单', bank_receipt: '银行收据',
+  quotation: '报价单', purchase_invoice: '采购发票', sales_invoice: '销售发票', sales_order: '销售单', credit_note: '贷项通知单', bank_receipt: '银行收据',
   payment_document: '付款单', packing_list: '装箱单', bill_of_lading: '提单', statement: '银行对账单', bank_statement: '银行对账单', unknown: '未分类',
   open: '待处理', confirmed: '已确认', needs_review: '待审核', classified: '已分类', blank: '空白', unassigned: '未分配',
   transaction: '交易', document: '单据', evidence: '原始依据', page: '页面', file: '文件', batch: '批次',

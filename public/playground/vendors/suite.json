@@ -1,0 +1,89 @@
+[
+  {
+    "name": "harbor",
+    "sha256": "11c5e783dc8758e0ae1a614dde81cc7d38eecc4ef9b2075e9b6b9d9e1c9df824",
+    "answers": [
+      {
+        "invoice_no": "HP-718",
+        "invoice_date": "2026-11-04",
+        "currency": "MYR",
+        "supplier_name": "Harbor Paper Sample",
+        "total_amount": 114,
+        "line_items": [
+          {
+            "description": "Paper pack",
+            "quantity": 5,
+            "unit_price": 18,
+            "amount": 90
+          },
+          {
+            "description": "Labels",
+            "quantity": 2,
+            "unit_price": 12,
+            "amount": 24
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cedar",
+    "sha256": "86b9d028834dc9b48839ce890820a0753b253a6e89dc51cb3532a0c9df029a85",
+    "answers": [
+      {
+        "invoice_no": "CT-825",
+        "invoice_date": "2026-11-04",
+        "currency": "MYR",
+        "supplier_name": "Cedar Tools Sample",
+        "total_amount": 95,
+        "line_items": [
+          {
+            "description": "Drill bit",
+            "quantity": 3,
+            "unit_price": 19,
+            "amount": 57
+          },
+          {
+            "description": "Tape",
+            "quantity": 6,
+            "unit_price": 4,
+            "amount": 24
+          },
+          {
+            "description": "Brush",
+            "quantity": 2,
+            "unit_price": 7,
+            "amount": 14
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "orchid",
+    "sha256": "9f2f6a8f2ec66e11713e6312293c14fc9b32ae7fb9bc34f47f5bffd049c56465",
+    "answers": [
+      {
+        "invoice_no": "OL-937",
+        "invoice_date": "2026-11-04",
+        "currency": "MYR",
+        "supplier_name": "Orchid Lighting Sample",
+        "total_amount": 260,
+        "line_items": [
+          {
+            "description": "LED panel",
+            "quantity": 4,
+            "unit_price": 56,
+            "amount": 224
+          },
+          {
+            "description": "Power cord",
+            "quantity": 3,
+            "unit_price": 12,
+            "amount": 36
+          }
+        ]
+      }
+    ]
+  }
+]

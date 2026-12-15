@@ -97,7 +97,8 @@ export function checkProfileOutput(value: unknown, profile: ExtractionProfile): 
       if (cell !== null && cell !== undefined && (typeof cell !== 'object' || Array.isArray(cell))) throw new Error(`${f.key}: row cell must contain value, page, bbox, confidence`);
       const metadata = cell === null || cell === undefined ? {} : cell as Record<string, unknown>;
       const evidence = checkModelOutput({ document_type: output.document_type, fields: [{ ...metadata, key: f.key }], line_items: [] }).fields[0];
-      output.rowEvidence!.push({ row: index, ...evidence });
+      // Absent optional cells have no source page. A synthetic page 1 would invalidate later segments.
+      if (evidence.value != null || evidence.bbox != null) output.rowEvidence!.push({ row: index, ...evidence });
       output.fieldTypes![`/line_items/${index}${pointer(f.key)}`] = f.type;
       if (f.required) output.requiredPointers!.push(`/line_items/${index}${pointer(f.key)}`);
       return [f.key, normalize(f, evidence.value)];

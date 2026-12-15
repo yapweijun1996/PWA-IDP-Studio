@@ -1,0 +1,122 @@
+.pg-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4);
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.pg-model {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  font-size: var(--font-sm);
+}
+.pg-model strong { color: var(--text); }
+.pg-model a { margin-inline-start: auto; }
+.pg-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.pg-original { position: sticky; top: calc(var(--topbar-height) + var(--space-3)); }
+.pg-original .ds-dropzone { align-content: center; min-height: 21rem; }
+.pg-original .ds-input { width: auto; max-width: 100%; }
+.pg-paper { overflow: auto; max-height: 60dvh; background: var(--viewer-canvas); }
+.pg-paper > div { position: relative; }
+.pg-paper img { display: block; width: 100%; }
+.pg-cut-x, .pg-cut-y { position: absolute; inset: 0; pointer-events: none; }
+.pg-paper .pg-cut-x { border-left: var(--focus-width) dashed var(--primary); }
+.pg-paper .pg-cut-y { border-top: var(--focus-width) dashed var(--primary); }
+.pg-range, .pg-name { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-3); }
+.pg-range .ds-input { padding: 0; width: 100%; }
+.pg-controls .ds-tabs { border-bottom: var(--line) solid var(--divider); margin-bottom: var(--space-4); }
+.pg-controls .ds-tabs button {
+  color: var(--muted);
+  font-weight: 600;
+  border: 0;
+  border-bottom: var(--focus-width) solid transparent;
+  background: transparent;
+  border-radius: 0;
+  padding-inline: var(--space-2);
+  cursor: pointer;
+}
+.pg-controls .ds-tabs button:disabled { opacity: .65; cursor: default; }
+.pg-controls .ds-tabs button[aria-selected="true"] { color: var(--primary); border-color: currentColor; }
+.pg-controls .ds-json, .pg-example {
+  background: var(--surface-alt);
+  border: var(--line) solid var(--divider);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  margin: 0;
+  max-height: 52dvh;
+  overflow: auto;
+}
+.pg-example p { color: var(--muted); }
+.pg-list { max-height: 40dvh; overflow: auto; }
+.pg-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 22%) auto auto;
+  align-items: center;
+  border-bottom: var(--line) solid var(--divider);
+  cursor: grab;
+}
+.pg-field .ds-button:first-child { height: auto; text-align: start; justify-content: start; padding: var(--space-2); white-space: normal; cursor: pointer; }
+.pg-field code, .pg-field small { display: block; color: var(--muted); font-size: var(--font-sm); overflow-wrap: anywhere; }
+.pg-field:hover { background: var(--surface-alt); }
+.pg-field .ds-button:focus-visible { outline-offset: calc(-1 * var(--focus-width)); }
+@media (max-width: 1000px) {
+  .pg-grid { grid-template-columns: minmax(0, 1fr); }
+  .pg-original { position: static; }
+  .pg-paper { max-height: 42dvh; }
+  .pg-original .ds-dropzone { min-height: 0; padding: var(--space-4); }
+}
+@media (max-width: 520px) {
+  .pg-controls .ds-tabs button { padding-inline: var(--space-1); }
+  .pg-name { grid-template-columns: minmax(0, 1fr); }
+  .pg-field { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .pg-field small { display: none; }
+}
+.pg-data > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-3); padding-block: var(--space-2); border-bottom: var(--line) solid var(--divider); }
+.pg-data dt { color: var(--muted); }
+.pg-data dd { margin: 0; font-weight: 600; }
+.pg-trials { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--space-2); }
+.pg-score { font-weight: 650; color: var(--info); }
+.pg-diff { display: grid; gap: var(--space-2); padding-block: var(--space-3); border-bottom: var(--line) solid var(--divider); }
+.pg-diff small { color: var(--muted); display: block; }
+@media (max-width: 520px) {
+  .pg-trials .pg-example { padding: var(--space-2); }
+}
+.pg-draw { cursor: crosshair; touch-action: none; user-select: none; }
+.pg-draw img { pointer-events: none; }
+.pg-box { position: absolute; pointer-events: none; outline: var(--focus-width) solid var(--primary); background: var(--bbox); }
+.pg-cost { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: space-between; overflow-wrap: anywhere; }
+.pg-cost progress { width: 100%; height: var(--space-2); accent-color: var(--primary); }
+.pg .ds-page-header { margin-bottom: 0; }
+.pg-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); }
+.pg .pg-stack > h2, .pg .pg-stack > p { margin: 0; }
+.pg .pg-stack > h2 { font-size: var(--font-lg); }
+.pg .pg-stack > small, .pg .pg-stack > p { color: var(--muted); }
+.pg .pg-stack, .pg .pg-grid > * { min-width: 0; overflow-wrap: anywhere; }
+.pg .pg-grid > .ds-card { margin: 0; }
+.pg .pg-start { align-items: stretch; }
+.pg-start .pg-original { position: static; display: grid; }
+.pg-start .pg-original > .pg-stack { grid-template-rows: 1fr auto; }
+.pg-start .ds-dropzone { min-height: 14rem; }
+.pg-toolbar .ds-segmented { min-width: 0; }
+.pg .pg-stack .ds-input { min-width: 0; max-width: 100%; }
+@media (max-width: 600px) {
+  .pg-toolbar .ds-segmented { display: grid; width: 100%; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-1); }
+  .pg-toolbar .ds-segmented span { justify-content: center; width: 100%; }
+  .pg .pg-controls .ds-tabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+.pg-toolbar .ds-segmented { gap: 0; border: var(--line) solid var(--divider); border-radius: var(--radius-md); background: var(--surface); }
+.pg-toolbar .ds-segmented label { position: relative; justify-content: center; text-align: center; border-color: transparent; color: var(--muted); }
+.pg-toolbar .ds-segmented input { position: absolute; width: var(--line); height: var(--line); opacity: 0; }
+.pg-toolbar .ds-segmented label:has(:checked) { background: var(--selected); color: var(--info); font-weight: 650; }
+.pg-toolbar .ds-segmented label:has(:focus-visible) { outline: var(--focus-width) solid var(--focus); outline-offset: calc(-1 * var(--focus-width)); }
+@media (min-width: 380px) and (max-width: 600px) {
+  .pg-toolbar .ds-segmented:first-child { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .pg-toolbar .ds-segmented:first-child label { padding-inline: var(--space-1); font-size: var(--font-sm); }
+}

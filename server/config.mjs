@@ -12,13 +12,15 @@ export function loadConfig(environment = process.env, path = new URL('../.env', 
     if (!Number.isInteger(value) || value < 1 || value > max) throw new Error('Invalid ' + name);
     return value;
   };
+  const jobBudget=read('IDP_JOB_BUDGET_USD') ? Number(read('IDP_JOB_BUDGET_USD')) : undefined;
+  if (jobBudget!==undefined && (!Number.isFinite(jobBudget) || jobBudget<=0)) throw new Error('Invalid IDP_JOB_BUDGET_USD');
   const provider = read('IDP_PROVIDER') || 'openai';
   const keys = { openai: read('OPENAI_API_KEY'), anthropic: read('ANTHROPIC_API_KEY') };
   const models = { openai: read('OPENAI_MODEL') || undefined, anthropic: read('ANTHROPIC_MODEL') || undefined };
   if (read('IDP_PROVIDER_KEY')) keys[provider] = read('IDP_PROVIDER_KEY');
   if (read('IDP_MODEL')) models[provider] = read('IDP_MODEL');
   return {
-    adminOrigin: read('IDP_ADMIN_ORIGIN'),
+    jobBudget, adminOrigin: read('IDP_ADMIN_ORIGIN'),
     erp: { url: read('IDP_ERP_URL'), token: read('IDP_ERP_TOKEN'), mappingPath: read('IDP_ERP_MAPPING') },
     token: read('IDP_API_KEY'), dir: read('IDP_STORE'), port: number('IDP_PORT', 8787, 65535),
     concurrency: number('IDP_CONCURRENCY', 1, 8), waiting: number('IDP_QUEUE', 10, 100),

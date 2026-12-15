@@ -15,13 +15,13 @@ export async function field(b, label, value) {
 }
 export async function route(b, hash, heading) { await b.eval(`location.hash = ${js(hash)}`); if (heading) await b.wait(`[...document.querySelectorAll('h1')].some(e => e.textContent === ${js(heading)})`, `route ${hash}`); }
 export async function reload(b) { await b.eval('window.__e2eBeforeReload = true'); await b.send('Page.reload'); await b.wait('!window.__e2eBeforeReload && document.readyState === "complete" && !!document.querySelector("main h1")', 'reload app'); }
-export async function drop(b, name = 'invoice.png', base64, { expectProcessed = true } = {}) {
+export async function drop(b, name = 'invoice.png', base64, { expectProcessed = true, zoneLabel = 'Add documents' } = {}) {
   await b.eval(`(async () => {
     let blob;
     if (${js(base64 || null)}) blob = new Blob([Uint8Array.from(atob(${js(base64 || '')}), c => c.charCodeAt(0))], {type:'application/pdf'});
     else { const canvas = document.createElement('canvas'); canvas.width=200; canvas.height=200; const c=canvas.getContext('2d'); c.fillStyle='white'; c.fillRect(0,0,200,200); c.fillStyle='black'; c.fillText('E2E Invoice 10.00',10,30); blob=await new Promise(resolve=>canvas.toBlob(resolve,${js(name.toLowerCase().endsWith('.webp') ? 'image/webp' : 'image/png')})); }
     const dataTransfer=new DataTransfer(); dataTransfer.items.add(new File([blob],${js(name)},{type:blob.type}));
-    const zone=document.querySelector('section[aria-label="Add documents"]'); if(!zone) throw new Error('Missing dropzone'); zone.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer}));
+    const zone=document.querySelector('section[aria-label='+${js(js(zoneLabel))}+']'); if(!zone) throw new Error('Missing dropzone'); zone.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer}));
   })()`);
   if (!expectProcessed) return;
   await b.wait('location.hash.startsWith("#/doc/") && !!document.querySelector("main h1") && !document.body.innerText.includes("Loading document…")', `processed upload ${name}`, 120000);

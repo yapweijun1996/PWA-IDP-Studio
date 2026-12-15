@@ -1,0 +1,120 @@
+[
+  {
+    "name": "charges",
+    "sha256": "eb1d8a78216e846f836cad58887cdb9d2fb13918dce4f7580805e007f45ce976",
+    "answers": [
+      {
+        "invoice_no": "PI-701",
+        "supplier_name": "Maple Sample Supply",
+        "invoice_date": "2026-10-26",
+        "currency": "MYR",
+        "subtotal_amount": 1000,
+        "tax_amount": 80,
+        "shipping_fee": 25,
+        "discount_amount": -50,
+        "total_amount": 1055,
+        "line_items": [
+          {
+            "description": "Work table",
+            "quantity": 2,
+            "unit_price": 325,
+            "amount": 650
+          },
+          {
+            "description": "Desk lamp",
+            "quantity": 3,
+            "unit_price": 50,
+            "amount": 150
+          },
+          {
+            "description": "Office chair",
+            "quantity": 2,
+            "unit_price": 100,
+            "amount": 200
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "continuation",
+    "sha256": "11fff2f93287b37d4e7b4ece2f7b74cbbf385acbb8f8975de654f0c4dfe215d8",
+    "answers": [
+      {
+        "invoice_no": "PI-702",
+        "supplier_name": "Maple Sample Supply",
+        "invoice_date": "2026-10-26",
+        "currency": "MYR",
+        "total_amount": 325,
+        "line_items": [
+          {
+            "description": "Shelf",
+            "quantity": 2,
+            "unit_price": 120,
+            "amount": 240
+          },
+          {
+            "description": "Cable tray",
+            "quantity": 1,
+            "unit_price": 20,
+            "amount": 20
+          },
+          {
+            "description": "Storage box",
+            "quantity": 3,
+            "unit_price": 10,
+            "amount": 30
+          },
+          {
+            "description": "Wall clock",
+            "quantity": 1,
+            "unit_price": 35,
+            "amount": 35
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "two-invoices",
+    "sha256": "84e5a5cfad99be44a87bef370e36cffa31442eb6adfeffe45623fa993e4ceeb7",
+    "answers": [
+      {
+        "invoice_no": "PI-703",
+        "supplier_name": "Maple Sample Supply",
+        "invoice_date": "2026-10-26",
+        "currency": "MYR",
+        "total_amount": 90,
+        "line_items": [
+          {
+            "description": "Monitor stand",
+            "quantity": 2,
+            "unit_price": 45,
+            "amount": 90
+          }
+        ]
+      },
+      {
+        "invoice_no": "PI-704",
+        "supplier_name": "Maple Sample Supply",
+        "invoice_date": "2026-10-26",
+        "currency": "MYR",
+        "total_amount": 32,
+        "line_items": [
+          {
+            "description": "Notebook",
+            "quantity": 4,
+            "unit_price": 5,
+            "amount": 20
+          },
+          {
+            "description": "Paper pad",
+            "quantity": 1,
+            "unit_price": 12,
+            "amount": 12
+          }
+        ]
+      }
+    ]
+  }
+]

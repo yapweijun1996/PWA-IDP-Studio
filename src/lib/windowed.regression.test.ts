@@ -319,3 +319,27 @@ it('does not add header-only data from later demo chunks', async () => {
   expect(result.batch.evidence.map(e => e.sources[0].page_number)).toEqual([1]);
   expect(result.batch.issues.filter(i => i.rule_code === 'MISSING_REQUIRED')).toEqual([]);
 });
+
+it('uses exact page groups for a targeted run and ignores absent optional columns on later documents', async () => {
+  const reply = (page:number) => JSON.stringify({
+    document_type:'unknown', fields:[], line_items:[{sku:{value:'stock-'+page, page, bbox:[10,20,30,40], confidence:1}}],
+  });
+  const s = setup(3,[reply(1),reply(3)]);
+  const profile = { id:'custom', name:'Test', fields:[], rowFields:[
+    {key:'sku',type:'code' as const,label:'SKU'}, {key:'notes',type:'text' as const,label:'Notes'},
+  ]};
+  const {batch, plan} = await runWindowedExtraction({...s.opts,profile,pageGroups:[[1,2],[3]]});
+  expect(plan.windows).toEqual([]);
+  expect(s.stats().calls).toBe(2);
+  expect(batch.documents.map(d=>d.page_refs.map(p=>p.page_number))).toEqual([[1,2],[3]]);
+  expect(batch.transactions[1].data.line_items).toEqual([{sku:'stock-3',notes:null}]);
+  expect(batch.evidence.at(-1)?.sources[0].page_number).toBe(3);
+});
+
+it('rejects duplicate, missing, reordered and empty page groups before any request', async () => {
+  const s = setup(2,[output(1)]);
+  for (const pageGroups of [[[1,1]],[[1]],[[2,1]],[[1],[],[2]],[]]) {
+    await expect(runWindowedExtraction({...s.opts,pageGroups})).rejects.toThrow('Page groups');
+  }
+  expect(s.stats().calls).toBe(0);
+});

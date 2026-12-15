@@ -1,0 +1,133 @@
+import { displayName } from '../labels';
+import { useState } from 'react';
+import { Button, Card, Field, Input, Notice } from '../../ds';
+import { useLocale } from '../../ds/locale';
+import { prepareBatch, sampleSuite, type TestInput } from '../../lib/playgroundBatch';
+import { batchRemaining, costBreakdown, summarize, type HistoryEntry, type TestResult } from '../../lib/playgroundReports';
+import { downloadJSON, serializeJSON } from '../../lib/jsonExport';
+import type { ExtractionProfile } from '../../lib/agent/contract';
+
+function Summary({stats:s}:{stats:ReturnType<typeof summarize>}) {
+  const {t}=useLocale();
+  return <div className="pg-stack">
+    <strong>{s.total ? s.correct+'/'+s.total+' · '+(100*s.correct/s.total).toFixed(1)+'%' : t('Unscored','未评分')}</strong>
+    <span>{t('Files scored','已评分文件')} {s.scored}/{s.files} · {t('Failed','失败')} {s.failed} · {t('Transactions','交易')} {s.transactions} · {t('Count mismatches','笔数不符')} {s.countMismatch}</span>
+    <small>{(s.ms/1000).toFixed(2)} s · {s.requests} {t('calls','次调用')} · {s.retries??0} {t('retries','次重试')} · {s.input} / {s.output} Tokens · {t('Est. USD','预估美元')} {s.usd==null?'—':s.usd.toFixed(6)}</small>
+  </div>;
+}
+
+export function History({entries,forget,profiles}:{entries:HistoryEntry[];forget:(id:string)=>void;profiles:ExtractionProfile[]}) {
+  const {t,zh}=useLocale();
+  const groups=costBreakdown(entries);
+  const total=groups.reduce((sum,g)=>sum+g.usd,0);
+  const unknown=groups.reduce((sum,g)=>sum+g.unknown,0);
+  return <Card className="pg-stack">
+    <strong>{t('Cost overview','费用概览')} · {t('Known estimates','已知预估费用')} ${total.toFixed(6)}</strong>
+    <small>{t('Extraction tests in this history only. Standalone OCR and other jobs are excluded.','仅统计本机历史中的提取测试，单独 OCR 和其他后台任务不计入。')}</small>
+    {groups.map(g=><div key={g.model} className="pg-cost">
+      <strong>{g.model}</strong>
+      <span>{g.files} {t('files','份文件')} · {g.calls} {t('calls','次调用')} · {g.unknown===g.files?'—':'$'+g.usd.toFixed(6)}</span>
+      <progress aria-label={g.model} value={g.usd} max={total || 1}/>
+    </div>)}
+    {unknown>0 && <Notice tone="warning">{t('Files without complete pricing or usage excluded','用量或价格不完整，未计入的文件数')} · {unknown}</Notice>}
+    <strong>{t('Test history','测试历史')}</strong>
+    <small>{t('Last 30 model summaries on this browser. Files, filenames, answers and extracted values are excluded.','当前浏览器保留最近 30 条模型摘要，不保存文件、文件名、标准答案或提取值。')}</small>
+    {!entries.length && <Notice>{t('Run an extraction or a batch to see results here.','提取单据或运行批量测试后，摘要会显示在这里。')}</Notice>}
+    {entries.map(entry=>{
+      const {id,kind,model,at,summary,version,profileId,partial}=entry;
+      const profile=profiles.find(p=>p.id===profileId);
+      return <div key={id} className="pg-example pg-stack">
+        <strong>{new Date(at).toLocaleString()} · {entry.provider} · {model}</strong>
+        <small>{({single:t('Single','单文件'),batch:t('Batch','批量'),compare:t('Compare','对比')})[kind]}
+          {' · '}{profileId ? profile?.name??t('Custom template','自定义模板') : t('Auto','自动')}
+          {version && ' · v'+version}{partial && t(' · Interrupted',' · 已中断')}</small>
+        <Summary stats={summary}/>
+        {entry.batchLimit!=null && <small>{t('Batch limit','批次上限')} ${entry.batchLimit}</small>}
+        {Array.isArray(entry.scores) && entry.scores.map(score=><small key={score.type}>{displayName(score.type,zh)} · {score.files} {t('scored files','份已评分文件')} · {score.correct}/{score.total}</small>)}
+        <div className="ds-row">
+          <Button size="sm" onClick={()=>downloadJSON('summary.json',serializeJSON(entry))}>{t('Download summary','下载摘要')}</Button>
+          <Button size="sm" variant="ghost" onClick={()=>forget(id)}>{t('Remove from history','移除记录')}</Button>
+        </div>
+      </div>;
+    })}
+  </Card>;
+}
+
+export function BatchTests({ready,busy,template,run,modelForItem}:{
+  modelForItem:(item:TestInput)=>string|undefined;
+  ready:boolean;busy:boolean;template:string;run:(items:TestInput[],update:(results:TestResult[])=>void,limit?:number)=>Promise<void>;
+}) {
+  const {t}=useLocale();
+  const [files,setFiles]=useState<TestInput[]>([]);
+  const [results,setResults]=useState<TestResult[]>([]);
+  const [error,fail]=useState(false);
+  const [loading,load]=useState(false);
+  const [label,setLabel]=useState('');
+  const [budget,setBudget]=useState('');
+  const [limit,setLimit]=useState<number>();
+  const invalid=!!budget && (!/^\d+(\.\d{1,10})?$/.test(budget) || !(Number(budget)>0) || !Number.isFinite(Number(budget)));
+  const remaining=limit==null ? null : batchRemaining(limit,results);
+  const [running,setRunning]=useState(false);
+  async function prepare(source:()=>Promise<TestInput[]>) {
+    load(true); fail(false); setFiles([]); setResults([]);
+    try { setFiles(await source()); } catch { fail(true); } finally { load(false); }
+  }
+  const report={template:label,limit,remaining,model:[...new Set(results.map(r=>r.model))].join(' · '),partial:results.length!==files.length,summary:summarize(results),results};
+  return <div className="pg-grid">
+    <Card className="pg-stack">
+      <strong>{t('Batch tests','批量测试')}</strong>
+      <small>{t('Uses automatic page grouping and the template selected under Single file.','使用自动分组和“单文件”中选择的模板。')} · {template}</small>
+      <Field label={t('Select documents and optional answers','选择单据与可选标准答案')}
+        hint={t('Select files together. Pair order.pdf with order.json. Use an ordered JSON array for several transactions.','一次选择多份文件。用 order.json 配对 order.pdf，多笔交易请按顺序提供 JSON 数组。')}>
+        <Input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.json" disabled={loading || busy} onChange={e=>{
+          const picked=Array.from(e.target.files??[]); e.target.value='';
+          if (picked.length) void prepare(()=>prepareBatch(picked));
+        }}/>
+      </Field>
+      <Button disabled={loading || busy} onClick={()=>void prepare(sampleSuite)}>{t('Load 3 sample PDFs','载入 3 份示例 PDF')}</Button>
+      <small>{t('Tax, shipping and discount · Continued rows · Two invoices','税费、运费与折扣 · 跨页明细 · 多笔交易')}</small>
+      <Button disabled={loading || busy} onClick={()=>void prepare(()=>sampleSuite(true))}>{t('Load scan, blurred photo and bilingual invoice','载入扫描件、模糊照片和中英双语发票')}</Button>
+      <Button disabled={loading || busy} onClick={()=>void prepare(()=>sampleSuite('vendors'))}>{t('Load 3 supplier layouts','载入 3 种供应商版式')}</Button>
+      <small>{t('Reordered columns · Narrow receipt · Low-resolution cards','不同列序 · 窄幅小票 · 低清卡片')}</small>
+      {error && <Notice tone="error">{t('Check file types, unique names and matching JSON under 1 MB. For samples, check the local server.','请检查文件格式、重名及同名 JSON（不超过 1 MB）。示例加载失败时请检查本地服务器。')}</Notice>}
+      {!!files.length && <>
+        <div className="pg-list">{files.map(item=><div className="pg-diff" key={item.file.name}>
+          <strong>{item.file.name} · {modelForItem(item)}</strong><small>{item.reference ? Object.keys(item.reference).length+' '+t('checks','项核对') : t('No reference','无标准答案')}</small>
+        </div>)}</div>
+        <small>{t('Check each recipient before running. Only documents are sent. Charges may apply per file.','请核对每份文件的接收服务，可能按文件产生费用。标准答案仅在本地使用。')}</small>
+        <Field label={t('Batch budget (USD)','批次总预算（美元）')} hint={t('Optional. Each call must fit the remaining reserve. Missing usage keeps the reserve.','可选。每次调用须有足够余额预留，未返回用量时保留预留额。')}>
+          <Input disabled={busy} inputMode="decimal" value={budget} placeholder={t('No batch cap','不限制批次金额')} onChange={e=>setBudget(e.target.value)}/>
+        </Field>
+        {invalid && <Notice tone="warning">{t('Enter a positive USD amount.','请输入大于零的美元金额。')}</Notice>}
+        <Button variant="primary" disabled={!ready || busy || loading || running || invalid} onClick={async()=>{
+          setRunning(true);setLabel(template);setResults([]);
+          const amount=budget?Number(budget):undefined;
+          setLimit(amount);
+          try { await run(files,setResults,amount); } finally { setRunning(false); }
+        }}>{t('Run batch','运行批量测试')} · {files.length}</Button>
+        <Button disabled={busy} onClick={()=>{setFiles([]);setResults([]);}}>{t('Clear batch','清空本批')}</Button>
+      </>}
+    </Card>
+    <Card className="pg-stack">
+      <strong>{t('Accuracy report','准确率报告')} {files.length>0 && results.length+'/'+files.length}</strong>
+      <small>{t('Only supplied values and row counts contribute to accuracy. Transaction counts are checked separately.','只按已提供的值和明细行数计分，交易笔数单独检查。')}</small>
+      {!!results.length && <>
+        <strong>{label} · {report.model}</strong>
+        <Summary stats={report.summary}/>
+        {limit!=null && <div className="pg-cost">
+          <strong>{t('Batch budget','批次总预算')} ${limit}</strong>
+          <span>{t('Remaining after reserves','扣除预留后可用')} {remaining==null?'—':'$'+remaining.toFixed(6)}</span>
+          {remaining!=null && <progress aria-label={t('Budget used','已用预算')} value={Math.max(0,limit-remaining)} max={limit}/>}
+        </div>}
+        <Button onClick={()=>downloadJSON('batch-report.json',serializeJSON(report))}>{t('Download report','下载报告')} · JSON</Button>
+        {results.map(r=><div className="pg-diff" key={r.name}>
+          <strong>{r.name} · {r.model} · {r.total ? r.correct+'/'+r.total : t('Unscored','未评分')}</strong>
+          <span>{t('Transactions','交易')} {r.transactions}{r.expectedCount!=null && '/'+r.expectedCount} · {t('Issues','问题')} {r.issues} · {(r.ms/1000).toFixed(2)} s</span>
+          {r.failed && <Notice tone="error">{r.error==='budget'?t('Job budget reached','任务预算不足'):r.error==='pages'?t('Check page limit','检查页数限制'):r.error==='region'?t('Check field locations','检查字段框位置'):t('Extraction incomplete','提取未完成')}</Notice>}
+          {r.countMismatch && <Notice tone="warning">{t('Transaction count differs','交易笔数不符')}</Notice>}
+          {!!r.missed.length && <small>{t('Check','需核对')} {r.missed.join(' · ')}</small>}
+        </div>)}
+      </>}
+    </Card>
+  </div>;
+}

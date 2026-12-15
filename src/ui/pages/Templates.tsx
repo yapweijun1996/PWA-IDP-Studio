@@ -14,7 +14,7 @@ export function Templates(_props: StudioPageProps) {
   const words = (keys: readonly string[]) => keys.map(k => displayName(k, zh)).join(zh ? '、' : ', ');
   const [advanced, setAdvanced] = useState(false);
   const info = AUTO_HEADER_KEYS.filter(key => !TOTAL_KEYS.includes(key));
-  return <section className="studio-page ds-sheet"><PageHeader title={t("Templates","提取模板")} breadcrumb={<><a href="#/tools"> {t("More tools","更多工具")}</a> {t("/ Templates","/ 提取模板")}</>} description={t("Save a template to request the same extra fields each time. You do not need one for automatic detection.","默认会自动识别单据字段。如果经常处理同一类单据，可以用模板指定每次要提取的内容。")} />
+  return <section className="studio-page ds-sheet"><PageHeader actions={<a href="#/playground">{t('Developer Playground','开发者试验台')} →</a>} title={t("Templates","提取模板")} breadcrumb={<><a href="#/tools"> {t("More tools","更多工具")}</a> {t("/ Templates","/ 提取模板")}</>} description={t("Save a template to request the same extra fields each time. You do not need one for automatic detection.","默认会自动识别单据字段。如果经常处理同一类单据，可以用模板指定每次要提取的内容。")} />
     <Checkbox label={t("Show technical keys","显示技术字段名")} checked={advanced} onChange={event => setAdvanced(event.target.checked)} />
     <ProfileEditor advanced={advanced} />
     <Card><Disclosure label={t("Standard fields by document type","各类单据的标准字段")}>
