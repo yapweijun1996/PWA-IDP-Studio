@@ -44,4 +44,14 @@ Total estimated token cost was **USD 0.367028**. Observed rate-limit or overload
 - Batch time includes worker dispatch through completion of the last file. File p95 uses nearest rank and excludes waiting in the queue. The pooled measure covers all 96 file attempts per setting. Stage p95 ranges help identify variation between batches.
 - Estimates use the project's token rates. This run covers one provider, a fixed synthetic panel and four pairs under the observed conditions. Provider-wide capacity and the cause of earlier mismatches require separate evidence.
 
+## Six-worker default
+
+Playground runs up to six files at a time by default. Filling in the optional batch USD budget makes the batch sequential so each file can reserve against the previous file's settled balance. The local job API defaults to six running jobs, with `IDP_CONCURRENCY` available for local configuration. The two limits apply per browser batch and per API process, respectively.
+
+The Chrome rollout scenario passed with eight synthetic documents and simulated model responses. Six requests ran simultaneously, and a queued file started when a slot opened. The downloaded JSON preserved selection order and matched 8/8 reference checks. Cancelling the parallel run retained the completed file and left the last pending file unsent. A shared-budget run processed the eight files sequentially. The HTTP API check also passed with six active jobs and a seventh starting when a slot opened.
+
+Reproduce with `npm run e2e -- --only=batch-concurrency-default` and `npm run server:test`.
+
+The full Chrome regression passed all 59 scenarios. `npm run check` passed 1,291 application tests and 17 backend, SDK and API contract tests.
+
 [Per-file measurements](measurements.json) · [Original study](../../2026-12-16/benchmark-concurrency/README.md) · [Single-pair retest](../benchmark-concurrency-retest/README.md)

@@ -63,7 +63,7 @@ npm run server
 | IDP_BASE_URL | unset | Operator-defined custom endpoint only |
 | IDP_PORT | 8787 | IPv4 loopback |
 | IDP_STORE | ~/.idp-studio/jobs | Private, single-process result directory outside the web root |
-| IDP_CONCURRENCY, IDP_QUEUE | 1, 10 | Running and waiting jobs |
+| IDP_CONCURRENCY, IDP_QUEUE | 6, 10 | Running and waiting jobs. Set IDP_CONCURRENCY to an integer from 1 to 8 to override the default. |
 | IDP_JOB_BUDGET_USD | unset | Positive estimated USD ceiling per job, including model retries |
 | IDP_MAX_PAGES | 100 | Reject oversized PDFs before model processing, maximum 500 |
 | IDP_TIMEOUT_SECONDS | 300 | Per running job, using cooperative abort |

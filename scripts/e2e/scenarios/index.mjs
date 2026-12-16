@@ -402,6 +402,77 @@ export const scenarios = [
     assert.equal(output.line_items[0].warehouse, 'West');
     assert.deepEqual(Object.keys(output.line_items[0]).sort(), ['row_no','stock_code','stock_description','quantity','uom','unit_price','line_subtotal','warehouse'].sort());
   } },
+  { name: 'batch-concurrency-default', async run({b,mocks}) {
+    await route(b,'#/playground','Developer Playground');
+    await radio(b,'Test mode','batch');
+    const filenames=Array.from({length:8},(_,i)=>`worker-${i+1}.pdf`);
+    await b.eval(`(() => {
+      const input=document.querySelector('input[type=file][multiple][accept*="json"]');
+      const data=new DataTransfer();
+      const bytes=Uint8Array.from(atob(${js(makePDF(1).toString('base64'))}), c=>c.charCodeAt(0));
+      for (const name of ${js(filenames)}) {
+        data.items.add(new File([bytes],name,{type:'application/pdf'}));
+        data.items.add(new File([JSON.stringify({invoice_no:'INV-E2E-001'})],name.replace('.pdf','.json'),{type:'application/json'}));
+      }
+      input.files=data.files;
+      input.dispatchEvent(new Event('change',{bubbles:true}));
+    })()`);
+    await text(b,'Up to 6 files run at a time.');
+    const held=[];
+    mocks.setExtractionGate(()=>new Promise(resolve=>held.push(resolve)));
+    try {
+      await click(b,'Run batch · 8');
+      await until(()=>held.length>=6,'initial batch request slots');
+      await settled(b);
+      assert.equal(posts(mocks).length,6,'six calls in flight before the first result');
+      held[5]();
+      await until(()=>held.length===7,'next request after one slot opens');
+      await settled(b);
+      assert.equal(posts(mocks).length,7);
+      mocks.setExtractionGate();
+      for (const release of held) release();
+      await text(b,'Accuracy report 8/8');
+      await text(b,'8/8 · 100.0%');
+      await b.eval(`window.__batchDownload=URL.createObjectURL;
+        URL.createObjectURL=blob=>{window.__batchReport=blob;return window.__batchDownload(blob)};`);
+      await click(b,'Download report · JSON');
+      const downloaded=await b.eval('window.__batchReport.text().then(JSON.parse)');
+      assert.deepEqual(downloaded.results.map(row=>row.name),filenames,'results remain in selection order');
+      assert.deepEqual([downloaded.partial,downloaded.summary.correct,downloaded.summary.failed],[false,8,0]);
+      assert.equal(posts(mocks).length,8);
+
+      held.length=0;
+      mocks.setExtractionGate(()=>new Promise(resolve=>held.push(resolve)));
+      await click(b,'Run batch · 8');
+      await until(()=>held.length>=6,'initial slots before cancellation');
+      held[0]();
+      await until(()=>held.length===7,'replacement request before cancellation');
+      await text(b,'Accuracy report 1/8');
+      await click(b,'Cancel');
+      await text(b,'Batch stopped. Completed results are available.');
+      for (const release of held) release(false);
+      await text(b,'Accuracy report 1/8');
+      assert.equal(posts(mocks).length,15,'cancellation stops scheduling new files');
+
+      held.length=0;
+      await field(b,'Batch budget (USD)','1');
+      await text(b,'Files run one at a time under a batch budget.');
+      await click(b,'Run batch · 8');
+      await until(()=>held.length>=1,'first capped request');
+      await settled(b);
+      assert.equal(posts(mocks).length,16,'a shared budget admits one file at a time');
+      held[0]();
+      await until(()=>held.length===2,'second capped request');
+      mocks.setExtractionGate();
+      held[1]();
+      await text(b,'Accuracy report 8/8');
+      await text(b,'8/8 · 100.0%');
+      assert.equal(posts(mocks).length,23);
+    } finally {
+      mocks.setExtractionGate();
+      for (const release of held) release();
+    }
+  } },
   { name: 'playground', async run({b,mocks}) {
     await route(b,'#/playground','Developer Playground');
     const opts = {expectProcessed:false, zoneLabel:'Choose a test document'};

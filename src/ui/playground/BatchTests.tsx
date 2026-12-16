@@ -4,7 +4,7 @@ import { displayName } from '../labels';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button, Card, Disclosure, Field, Input, Notice, Select, Spinner } from '../../ds';
 import { useLocale } from '../../ds/locale';
-import { prepareBatch, sampleSuite, type TestInput } from '../../lib/playgroundBatch';
+import { DEFAULT_BATCH_CONCURRENCY, prepareBatch, sampleSuite, type TestInput } from '../../lib/playgroundBatch';
 import { batchRemaining, costBreakdown, summarize, type HistoryEntry, type TestResult } from '../../lib/playgroundReports';
 import { benchmarkSuites, type BenchmarkSuiteId } from '../../lib/benchmarkSuites';
 import catalog from '../../lib/benchmarkSuites.json';
@@ -17,7 +17,7 @@ function Summary({stats:s}:{stats:ReturnType<typeof summarize>}) {
     <strong>{s.total ? s.correct+'/'+s.total+' · '+(100*s.correct/s.total).toFixed(1)+'%' : t('Unscored','未评分')}</strong>
     {!!s.splitFiles && <strong>{t('Exact page groups','分页完全正确')} {s.exactSplits}/{s.splitFiles} · {t('Page transitions','相邻页判断')} {s.splitCorrect}/{s.splitTotal}</strong>}
     <span>{t('Files scored','已评分文件')} {s.scored}/{s.files} · {t('Failed','失败')} {s.failed} · {t('Transactions','交易')} {s.transactions} · {t('Count mismatches','笔数不符')} {s.countMismatch}</span>
-    <small>{(s.ms/1000).toFixed(2)} s · {s.requests} {t('calls','次调用')} · {s.retries??0} {t('retries','次重试')} · {s.input} / {s.output} Tokens · {t('Est. USD','预估美元')} {s.usd==null?'—':s.usd.toFixed(6)}</small>
+    <small>{(s.ms/1000).toFixed(2)} s {t('combined file time','文件累计耗时')} · {s.requests} {t('calls','次调用')} · {s.retries??0} {t('retries','次重试')} · {s.input} / {s.output} Tokens · {t('Est. USD','预估美元')} {s.usd==null?'—':s.usd.toFixed(6)}</small>
   </div>;
 }
 
@@ -61,7 +61,7 @@ export function History({entries,forget,profiles}:{entries:HistoryEntry[];forget
 export function BatchTests({visible,ready,busy,template,run,modelForItem,initialSuite,prerequisite}:{
   initialSuite?: BenchmarkSuiteId; prerequisite?: ReactNode;
   modelForItem:(item:TestInput)=>string|undefined;
-  visible:boolean;ready:boolean;busy:boolean;template:string;run:(items:TestInput[],update:(results:TestResult[],batch?:Batch)=>void,limit?:number)=>Promise<void>;
+  visible:boolean;ready:boolean;busy:boolean;template:string;run:(items:TestInput[],update:(results:TestResult[],name:string,batch?:Batch)=>void,limit?:number)=>Promise<void>;
 }) {
   const {t}=useLocale();
   const [files,setFiles]=useState<TestInput[]>([]);
@@ -104,6 +104,8 @@ export function BatchTests({visible,ready,busy,template,run,modelForItem,initial
       {error && suite && <Button disabled={loading || busy} onClick={() => void prepare(() => sampleSuite(suite), suite)}>{t('Retry loading suite','重试加载测试集')}</Button>}
       {!!files.length && <>
         <strong>{t(`${files.length} documents selected`, `已选 ${files.length} 份单据`)}</strong>
+        <small>{budget ? t('Files run one at a time under a batch budget.', '设置批次总预算后，文件会逐份处理。') :
+          t(`Up to ${DEFAULT_BATCH_CONCURRENCY} files run at a time.`, `最多同时处理 ${DEFAULT_BATCH_CONCURRENCY} 份文件。`)}</small>
         <small>{t('Check each recipient before running. Only documents are sent. Charges may apply per file.','请核对每份文件的接收服务，可能按文件产生费用。标准答案仅在本地使用。')}</small>
         <Field label={t('Batch budget (USD)','批次总预算（美元）')} hint={t('Optional. Each call must fit the remaining reserve. Missing usage keeps the reserve.','可选。每次调用须有足够余额预留，未返回用量时保留预留额。')}>
           <Input disabled={busy} inputMode="decimal" value={budget} placeholder={t('No batch cap','不限制批次金额')} onChange={e=>setBudget(e.target.value)}/>
@@ -114,9 +116,9 @@ export function BatchTests({visible,ready,busy,template,run,modelForItem,initial
           setRunning(true);setLabel(template);clearResults();
           const amount=budget?Number(budget):undefined;
           setLimit(amount);
-          try { await run(files,(rows,batch)=>{
+          try { await run(files,(rows,name,batch)=>{
             setResults(rows);
-            if(batch) remember(prev=>new Map(prev).set(rows[rows.length-1].name,batchBoundaries(batch)));
+            if(batch) remember(prev=>new Map(prev).set(name,batchBoundaries(batch)));
           },amount); } finally { setRunning(false); }
         }}>{t('Run batch','运行批量测试')} · {files.length}</Button>
         <Button disabled={busy} onClick={()=>{setSuite(undefined);setFiles([]);select(0);clearResults();}}>{t('Clear batch','清空本批')}</Button>

@@ -17,6 +17,8 @@ The [GPT-6 Luna retest](qa/2026-12-17/benchmark-concurrency-retest/README.md) re
 
 The [four-round GPT-6 Luna comparison](qa/2026-12-17/benchmark-concurrency-rounds/README.md) alternates which setting runs first within each pair. It reports per-round scores, batch time, file p95 ranges and recurrence of the original seven reference misses. Use `--gpt-concurrency-rounds` for the four paired rounds.
 
+Playground batch tests run up to six files at a time by default. A batch with a shared USD budget runs one file at a time so each file can reserve against the settled balance. The local API also runs up to six jobs by default and accepts an `IDP_CONCURRENCY` override. See the [rollout verification](qa/2026-12-17/benchmark-concurrency-rounds/README.md#six-worker-default).
+
 ## Stress suite
 
 On 16 December 2026 each model processed the same 100 fictional documents once in Auto mode. The [manifest](../public/playground/stress/suite.json) contains the expected page groups, fields, row values and SHA-256 checksums. The [per-file snapshot](../src/lib/stressBenchmark.json) records 200 results. Open **Playground → Dashboard → Earlier 100-file run** to compare them without submitting a file.

@@ -90,7 +90,7 @@ test('PDF via shared engine, repeated ERP reads, blocked invoice, restart and ex
 });
 
 test('auth, type and size checks, queue pressure, queued and active cancellation, timeout', async t => {
-  const client = await start(t, { dir: scratch(t), waiting: 1, maxBytes: pdf.length, timeoutMs: 350,
+  const client = await start(t, { dir: scratch(t), concurrency: 1, waiting: 1, maxBytes: pdf.length, timeoutMs: 350,
     run: ({ signal }) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason))) });
   const anonymous = { headers: { authorization: '' } };
   await client.request('health', anonymous);
@@ -108,6 +108,28 @@ test('auth, type and size checks, queue pressure, queued and active cancellation
   }
   const late = await client.submit('late.pdf');
   assert.equal((await client.result(late.job_id)).error, 'timeout');
+});
+
+test('default HTTP queue runs six jobs and starts the next only when a slot opens', async t => {
+  const releases = new Map();
+  const client = await start(t, { dir: scratch(t), run: async input => {
+    await new Promise(resolve => releases.set(input.filename, resolve));
+    return mockExtract(input);
+  } });
+  try {
+    const jobs = await Promise.all(Array.from({length:6}, (_, i) => client.submit(`batch-${i}.pdf`)));
+    jobs.push(await client.submit('batch-6.pdf'));
+    assert.deepEqual(await client.request('health'), { running: 6, queued: 1 });
+    assert.equal(releases.has('batch-6.pdf'), false);
+    releases.get('batch-0.pdf')();
+    assert.equal((await client.result(jobs[0].job_id)).status, 'done');
+    assert.deepEqual(await client.request('health'), { running: 6, queued: 0 });
+    assert.ok(releases.has('batch-6.pdf'));
+    for (const release of releases.values()) release();
+    for (const {job_id} of jobs.slice(1)) assert.equal((await client.result(job_id)).status, 'done');
+  } finally {
+    for (const release of releases.values()) release();
+  }
 });
 
 test('image rendering, request-only configuration and redacted failures', async t => {
@@ -238,6 +260,8 @@ test('configuration precedence, invalid mappings and unsafe ERP destinations', a
   const config = loadConfig({ OPENAI_API_KEY: 'override' }, file);
   assert.deepEqual(config.settings.keys, { openai: 'override', anthropic: 'second' });
   assert.equal(config.token, 'third');
+  assert.equal(config.concurrency, 6);
+  assert.equal(loadConfig({ IDP_CONCURRENCY: '2' }, file).concurrency, 2);
   for (const url of ['http://example.org', 'https://user@example.org', 'https://example.org/?token=x']) {
     assert.throws(() => api({ ...config, dir, erp: { url } }), /Invalid ERP/);
   }

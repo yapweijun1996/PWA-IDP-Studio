@@ -1,13 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { DEFAULT_JOB_CONCURRENCY } from './config.mjs';
 import { resultFor } from './runner.mjs';
 
 const terminal = status => ['failed', 'done', 'cancelled'].includes(status);
 
 // A single process owns the store. Persist only metadata and completed results.
 // Input buffers, provider settings and abort handles live in the bounded queue.
-export function createJobs({ dir, run, webhook, concurrency = 1, waiting = 10, timeoutMs = 300000, retentionMs = 604800000, now = Date.now }) {
+export function createJobs({ dir, run, webhook, concurrency = DEFAULT_JOB_CONCURRENCY, waiting = 10, timeoutMs = 300000, retentionMs = 604800000, now = Date.now }) {
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const jobs = new Map();
   const queue = [];

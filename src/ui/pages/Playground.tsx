@@ -15,7 +15,7 @@ import { Integration } from '../playground/Integration';
 import { Compare } from '../playground/Compare';
 import type { ProviderId } from '../../lib/types';
 import { invoiceAnswers, sampleInvoice, type Trial, type Answers } from '../../lib/playgroundCompare';
-import { extractTrial, type TestInput } from '../../lib/playgroundBatch';
+import { DEFAULT_BATCH_CONCURRENCY, extractTrial, type TestInput } from '../../lib/playgroundBatch';
 import { historyEntries, writeHistory, batchRemaining, summarize, testResult, type HistoryEntry, type TestResult } from '../../lib/playgroundReports';
 import type { BenchmarkSuiteId } from '../../lib/benchmarkSuites';
 import { BatchTests, History } from '../playground/BatchTests';
@@ -176,33 +176,50 @@ export function Playground({settings:browser,session,connect,initialMode,initial
     list(loadProfiles());
     report(t('Version saved','版本已保存'));
   }
-  async function runBatch(items:TestInput[], update:(rows:TestResult[],batch?:Batch)=>void, batchLimit?:number) {
+  async function runBatch(items:TestInput[], update:(rows:TestResult[],name:string,batch?:Batch)=>void, batchLimit?:number) {
     if (active.current || !items.length || !ready) return;
     const ctrl=new AbortController();
     active.current=ctrl; setBusy(true); setContext(undefined); fail('');
     const rows:TestResult[]=[];
-    try {
-      for (const item of items) {
-        ctrl.signal.throwIfAborted();
-        report(t('Testing','测试中')+' '+(rows.length+1)+'/'+items.length+' · '+item.file.name);
-        const {type,choice}=batchRoute(item);
-        const remaining=batchLimit===undefined ? undefined : batchRemaining(batchLimit,rows);
-        const reserve=remaining==null ? undefined : local ? choice?.reserve : callBudget(settings).maximum;
-        if (remaining===null || (remaining!==undefined && (reserve==null || remaining<reserve))) {
-          fail(remaining===null ? t('Missing usage. Stopped to protect the batch budget.','缺少用量信息，已暂停以保护批次预算。') :
-            t('Batch budget cannot cover the next call. Remaining files were not sent.','批次预算不足以预留下一次调用，剩余文件未发送。'));
-          break;
+    let next=0, stopped=false;
+    // With a shared USD cap, the next file can spend the full unreserved balance.
+    const workers=batchLimit===undefined ? DEFAULT_BATCH_CONCURRENCY : 1;
+    const completed=()=>rows.filter(Boolean);
+    const progress=(count:number)=>report(t(`Testing · ${count}/${items.length} completed`, `测试中 · 已完成 ${count}/${items.length} 份`));
+    async function worker() {
+      try {
+        while (!stopped && !ctrl.signal.aborted && next<items.length) {
+          const index=next++;
+          const item=items[index];
+          const {type,choice}=batchRoute(item);
+          const remaining=batchLimit===undefined ? undefined : batchRemaining(batchLimit,completed());
+          const reserve=remaining==null ? undefined : local ? choice?.reserve : callBudget(settings).maximum;
+          if (remaining===null || (remaining!==undefined && (reserve==null || remaining<reserve))) {
+            fail(remaining===null ? t('Missing usage. Stopped to protect the batch budget.','缺少用量信息，已暂停以保护批次预算。') :
+              t('Batch budget cannot cover the next call. Remaining files were not sent.','批次预算不足以预留下一次调用，剩余文件未发送。'));
+            return;
+          }
+          const budget=remaining===undefined ? options.budget : String(Math.min(remaining,cap??Infinity));
+          const trial=local ? await localTrial(session!,item.file,choice!,{...options,selection:choice!.provider,budget},ctrl.signal,{profile,layouts:item.layouts})
+            : await extractTrial(item.file,settings,ctrl.signal,{profile,onContext:setContext,layouts:item.layouts,budget:remaining});
+          ctrl.signal.throwIfAborted();
+          rows[index]=testResult(item.file.name,trial,item.reference,item.expectedCount,type,item.layouts?undefined:item.expectedGroups);
+          const current=completed();
+          update(current,item.file.name,trial.batch);
+          progress(current.length);
         }
-        const budget=remaining===undefined ? options.budget : String(Math.min(remaining,cap??Infinity));
-        const trial=local ? await localTrial(session!,item.file,choice!,{...options,selection:choice!.provider,budget},ctrl.signal,{profile,layouts:item.layouts})
-          : await extractTrial(item.file,settings,ctrl.signal,{profile,onContext:setContext,layouts:item.layouts,budget:remaining});
-        ctrl.signal.throwIfAborted();
-        rows.push(testResult(item.file.name,trial,item.reference,item.expectedCount,type,item.layouts?undefined:item.expectedGroups));
-        update([...rows],trial.batch);
+      } catch {
+        stopped=true;
+        if (!ctrl.signal.aborted) fail(t('Batch interrupted','批量测试中断'));
       }
-    } catch { fail(ctrl.signal.aborted ? t('Batch stopped. Completed results are available.','批量测试已停止，可查看已完成结果。') : t('Batch interrupted','批量测试中断')); }
-    finally {
-      record('batch',rows,rows.length!==items.length,batchLimit);
+    }
+    try {
+      progress(0);
+      await Promise.all(Array.from({length:Math.min(workers,items.length)},worker));
+      if (ctrl.signal.aborted) fail(t('Batch stopped. Completed results are available.','批量测试已停止，可查看已完成结果。'));
+    } finally {
+      const final=completed();
+      record('batch',final,final.length!==items.length,batchLimit);
       report('');active.current=null;setBusy(false);
     }
   }

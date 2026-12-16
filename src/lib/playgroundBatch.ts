@@ -16,6 +16,8 @@ import { dividePages, regionSource, type Layout } from './playgroundPages';
 import { modelFor, type Settings } from './settings';
 import { runWindowedExtraction, type WindowedOptions } from './windowed';
 
+export const DEFAULT_BATCH_CONCURRENCY = 6;
+
 export interface TestInput { file:File; expectedGroups?:number[][]; layouts?:Record<number,Layout>; documentType?:DocumentType; detected?:DocumentType; reference?:Answers; expectedCount?:number }
 
 export async function matchFiles(files: File[]):Promise<TestInput[]> {

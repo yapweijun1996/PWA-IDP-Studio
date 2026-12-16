@@ -4,6 +4,7 @@ import { buildModel, PROVIDERS, setupProblem, validateProfile, validLayouts } fr
 import { createConnector } from './connector.mjs';
 import { createWebhook } from './webhook.mjs';
 import { createJobs } from './jobs.mjs';
+import { DEFAULT_JOB_CONCURRENCY } from './config.mjs';
 import { choices, controlled, parsePolicy } from './policy.mjs';
 import { extract } from './runner.mjs';
 
@@ -24,6 +25,7 @@ export function api({ token, settings, adminOrigin, erp, maxBytes = 10485760, ru
   const connector = createConnector(jobs, erp);
   const origins = new Set(['http://localhost:5173', 'http://127.0.0.1:5173']);
   if (adminOrigin) origins.add(new URL(adminOrigin).origin);
+  const uploadSlots = Math.max(4, limits.concurrency ?? DEFAULT_JOB_CONCURRENCY);
   let receiving = 0;
   const server = createServer(async (req, res) => {
     function send(code, data) {
@@ -77,7 +79,7 @@ export function api({ token, settings, adminOrigin, erp, maxBytes = 10485760, ru
       const route=hash(JSON.stringify([buildModel(config).id,settings.baseUrls?.[provider]])).toString('hex');
       if(original && original.route!==route)
         return fail(409,'retry_mismatch');
-      if (receiving >= 4) return fail(429, 'busy');
+      if (receiving >= uploadSlots) return fail(429, 'busy');
       let form;
       receiving++;
       try {

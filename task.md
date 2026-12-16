@@ -5,6 +5,7 @@ Updated 2026-12-17. The [product design](docs/PRODUCT-DESIGN.md) defines one pro
 ## GPT-6 Luna concurrency stability · 2026-12-17
 
 - [x] Run four alternating pairs at 6 and 12 workers on the original 24-file panel. At 6 workers, all 10,312 reference checks passed across the four stages. At 12 workers, 10,297 passed, and the median batch time fell from 45.87 s to 28.47 s while pooled file p95 rose from 17.04 s to 18.81 s. The original po-70131 misses did not recur. The same seven checks on po-70139 missed twice at 12 workers. See the [round-by-round report](docs/qa/2026-12-17/benchmark-concurrency-rounds/README.md).
+- [x] Default to six files per Playground batch and six jobs per local API process. Keep shared-budget batches sequential and preserve `IDP_CONCURRENCY` overrides. Verify slot refill, cancellation and report order in [the rollout tests](docs/qa/2026-12-17/benchmark-concurrency-rounds/README.md#six-worker-default).
 
 ## GPT-6 Luna concurrency retest · 2026-12-17
 

@@ -61,6 +61,7 @@ export async function installMocks(b, { baseURL, live = false } = {}) {
   const origin = new URL(baseURL).origin;
   const providers = new Set(['api.openai.com', 'api.anthropic.com', 'openrouter.ai', 'generativelanguage.googleapis.com']);
   let variant = 'valid'; let replies = 0;
+  let extractionGate;
   const requests = []; const violations = []; const pending = new Set();
   const extractionPages = [];
   const attempts = new Map();
@@ -147,6 +148,7 @@ export async function installMocks(b, { baseURL, live = false } = {}) {
         output.line_items = [];
       }
       const text = variant === 'invalid' || (variant === 'repair' && replies === 1) ? 'not JSON: E2E invalid reply' : JSON.stringify(output);
+      if (await extractionGate?.() === false) return; // The scenario aborted this intercepted request.
       await fulfill(200, responseStream(text), 'text/event-stream'); return;
     }
     violations.push(`Unimplemented provider request ${r.method} ${u.origin}${u.pathname}`);
@@ -155,7 +157,8 @@ export async function installMocks(b, { baseURL, live = false } = {}) {
   b.on('Fetch.requestPaused', e => { const p = handle(e); pending.add(p); p.finally(() => pending.delete(p)).catch(() => {}); return p; });
   // Catch all destinations, not only provider patterns: an unexpected host must never receive bytes.
   await b.send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] });
-  return { requests, violations, extractionPages, setVariant(value) { variant = value; replies = 0; attempts.clear(); }, async assertSafe() {
+  return { requests, violations, extractionPages, setVariant(value) { variant = value; replies = 0; attempts.clear(); },
+    setExtractionGate(gate) { extractionGate = gate; }, async assertSafe() {
     await Promise.all([...pending]);
     assert.deepEqual(violations, [], 'Unexpected network destinations/endpoints');
   } };
