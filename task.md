@@ -2,6 +2,10 @@
 
 Updated 2026-12-16. The [product design](docs/PRODUCT-DESIGN.md) defines one project with a standalone PWA and a local preview of the background API. The two tracks can progress independently.
 
+## Benchmark concurrency · 2026-12-16
+
+- [x] Compare 1, 6 and 12 workers per provider on the same 24 synthetic files. Record [batch time, throughput, p50, p95, provider capacity errors, cost and reference checks](docs/qa/2026-12-16/benchmark-concurrency/README.md).
+
 ## Live benchmark verification · 2026-12-16
 
 - [x] Run all seven published suites on GPT-6 Luna and Claude Haiku 5.5. Publish [per-suite scores, page grouping, timing and estimated usage](docs/qa/2026-12-16/live-benchmarks/README.md).

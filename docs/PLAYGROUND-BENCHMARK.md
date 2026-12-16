@@ -9,6 +9,10 @@ The [all-suite report](qa/2026-12-16/live-benchmarks/README.md) compares GPT-6 L
 The opt-in `npm run e2e:benchmarks:live` check ran the starter suite through the production browser workflow on both providers. It used desktop Chrome for OpenAI and a 390 × 844 phone viewport for Anthropic. Each browser extracted four transactions from three PDFs, matched **68/68** reference checks and downloaded its JSON report. The tests verified that the report contained no API key and that the sample run created no records in My files. Each browser used a USD 0.05 estimated batch limit.
 
 
+## Concurrency study
+
+The [live concurrency comparison](qa/2026-12-16/benchmark-concurrency/README.md) measures throughput, file latency, estimated cost and output quality at 1, 6 and 12 workers per provider. All stages use the same 24-file panel. To reproduce it, run `npm run benchmark:playground:live -- --concurrency-study > study.log` with both provider keys configured locally, then run `node scripts/report-playground-concurrency.mjs study.log`. The live command uses the same estimated USD 0.50 reserve limit per provider across all three stages.
+
 ## Stress suite
 
 On 16 December 2026 each model processed the same 100 fictional documents once in Auto mode. The [manifest](../public/playground/stress/suite.json) contains the expected page groups, fields, row values and SHA-256 checksums. The [per-file snapshot](../src/lib/stressBenchmark.json) records 200 results. Open **Playground → Dashboard → Earlier 100-file run** to compare them without submitting a file.
