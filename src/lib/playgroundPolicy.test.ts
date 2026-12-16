@@ -3,7 +3,7 @@ import { callBudget } from './callBudget';
 import { erpMapping } from './erpMapping';
 import { MAPPING_KEY, mappingVersions, saveMapping } from './mappingVersions';
 import { chooseModel, referenceType, textType, typeScores } from './playgroundRouting';
-import { batchRemaining, costBreakdown, summarize, testResult, type HistoryEntry } from './playgroundReports';
+import { batchRemaining, costBreakdown, modelMetrics, summarize, testResult, type HistoryEntry } from './playgroundReports';
 import { flatten, type Trial } from './playgroundCompare';
 import type { Settings } from './settings';
 import { buildBatch } from '../contract/build';
@@ -81,4 +81,12 @@ it('restores snapshots as new versions, rejects stale writes and validates every
   for(let i=3;i<25;i++)saveMapping(i%2 ? edit : base,i);
   expect(mappingVersions()).toHaveLength(20);
   expect(mappingVersions()[0].number).toBe(25);
+});
+
+it('weights reference checks, counts failed attempts and excludes missing costs from the price denominator',()=>{
+  const noPrice={...row,correct:0,total:9,ms:30,usd:null,failed:true};
+  const other={...row,total:0,correct:0,usd:null};
+  const stats=modelMetrics([entry(0,1),{...entry(0,0),summary:summarize([noPrice])},{...entry(1,0),summary:summarize([other])}]);
+  expect(stats[0]).toMatchObject({files:2,failed:1,accuracy:0.1,secondsPerFile:0.02,usdPerFile:0.00006,unknown:1});
+  expect(stats[1]).toMatchObject({accuracy:null,usdPerFile:null});
 });

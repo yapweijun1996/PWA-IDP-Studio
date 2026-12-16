@@ -67,6 +67,8 @@ The browser Playground scenario switches between two sample PDFs, marks a new do
 
 ### Connected Playground
 
+The Chrome Playground scenario also loads the complex form manifest, reorders transaction branches by drag and arrow controls, checks the hold state and switches dashboard sources. The sample snapshot is independent of model history. `npm run server:test` exercises the Node SDK and signed callbacks against local test servers. The Docker verify image runs the same 15 tests with external networking disabled.
+
 The Playground scenario loads the four checksum-verified ImageGen fixtures, checks that a workflow waits for input, runs a simulated extraction and switches to invoice mapping without another model request. The connected test also loads the production Swagger page and checks all eight operations. Run `npm run server:test` to validate the OpenAPI schema. The separate `npm run benchmark:playground:live -- --imagegen` command makes paid requests to both providers.
 
 - `npm run test:clients` executes 24 extraction combinations and nine read examples against a disposable local server with simulated model responses. It requires Node 23, Python 3, sh, curl and jq.

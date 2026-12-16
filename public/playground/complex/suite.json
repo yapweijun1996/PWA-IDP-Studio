@@ -1,0 +1,347 @@
+[
+  {
+    "name": "warehouse",
+    "format": "jpg",
+    "answers": [
+      {
+        "document_type": "purchase_invoice",
+        "supplier_name": "Alder Sample Parts",
+        "invoice_no": "PI-5048",
+        "invoice_date": "2026-11-24",
+        "due_date": "2026-12-24",
+        "po_no": "PO-8092",
+        "currency": "MYR",
+        "subtotal_amount": 300,
+        "tax_amount": 24,
+        "shipping_fee": 12.5,
+        "discount_amount": -15,
+        "total_amount": 321.5,
+        "line_items": [
+          {
+            "stock_code": "AB-001",
+            "description": "Cable ties",
+            "quantity": 4,
+            "uom": "BAG",
+            "unit_price": 12.5,
+            "tax_amount": 4,
+            "amount": 50
+          },
+          {
+            "stock_code": "AB-010",
+            "description": "Steel clips",
+            "quantity": 3,
+            "uom": "BOX",
+            "unit_price": 30,
+            "tax_amount": 7.2,
+            "amount": 90
+          },
+          {
+            "stock_code": "BX-007",
+            "description": "Storage bin",
+            "quantity": 2,
+            "uom": "PCS",
+            "unit_price": 45,
+            "tax_amount": 7.2,
+            "amount": 90
+          },
+          {
+            "stock_code": "MT-100",
+            "description": "Labels",
+            "quantity": 5,
+            "uom": "ROLL",
+            "unit_price": 8,
+            "tax_amount": 3.2,
+            "amount": 40
+          },
+          {
+            "stock_code": "PT-060",
+            "description": "Tape",
+            "quantity": 6,
+            "uom": "PCS",
+            "unit_price": 5,
+            "tax_amount": 2.4,
+            "amount": 30
+          }
+        ]
+      }
+    ],
+    "sha256": "fec2c5f03bb97eb42505faf525a741f588149302ba1f9633e8f44f33c96981a8"
+  },
+  {
+    "name": "dispatch",
+    "format": "jpg",
+    "answers": [
+      {
+        "document_type": "delivery_order",
+        "do_no": "DO-3712",
+        "delivery_date": "2026-12-03",
+        "po_no": "PO-7160",
+        "supplier_name": "青竹示例物流",
+        "customer_name": "岩松测试商行",
+        "line_items": [
+          {
+            "stock_code": "LK-009",
+            "description": "螺母",
+            "lot_no": "A18",
+            "ordered_quantity": 100,
+            "quantity": 90,
+            "uom": "PCS"
+          },
+          {
+            "stock_code": "LK-009",
+            "description": "螺母",
+            "lot_no": "B20",
+            "ordered_quantity": 10,
+            "quantity": 10,
+            "uom": "PCS"
+          },
+          {
+            "stock_code": "LK-120",
+            "description": "螺丝",
+            "lot_no": "C16",
+            "ordered_quantity": 25,
+            "quantity": 25,
+            "uom": "BOX"
+          },
+          {
+            "stock_code": "RP-022",
+            "description": "胶带",
+            "lot_no": "D32",
+            "ordered_quantity": 18,
+            "quantity": 16,
+            "uom": "ROLL"
+          },
+          {
+            "stock_code": "TR-406",
+            "description": "工具箱",
+            "lot_no": "E07",
+            "ordered_quantity": 4,
+            "quantity": 4,
+            "uom": "PCS"
+          }
+        ]
+      }
+    ],
+    "sha256": "cb7ee9b523bb6a082cb46321685f898b22688bd768fd825c85cd6e3de90f9ad3"
+  },
+  {
+    "name": "printform",
+    "format": "pdf",
+    "answers": [
+      {
+        "document_type": "purchase_invoice",
+        "supplier_name": "Willow Sample Trading",
+        "invoice_no": "PI-00746",
+        "invoice_date": "2026-12-01",
+        "po_no": "PO-00182",
+        "currency": "MYR",
+        "subtotal_amount": 930,
+        "tax_amount": 74.4,
+        "shipping_fee": 12.5,
+        "discount_amount": -20,
+        "total_amount": 996.9,
+        "line_items": [
+          {
+            "stock_code": "ST-0001",
+            "description": "Cable tray",
+            "quantity": 1,
+            "uom": "PCS",
+            "unit_price": 8.5,
+            "amount": 8.5
+          },
+          {
+            "stock_code": "ST-0002",
+            "description": "Desk pad",
+            "quantity": 2,
+            "uom": "BOX",
+            "unit_price": 14.25,
+            "amount": 28.5
+          },
+          {
+            "stock_code": "ST-0003",
+            "description": "Storage tray",
+            "quantity": 3,
+            "uom": "SET",
+            "unit_price": 6,
+            "amount": 18
+          },
+          {
+            "stock_code": "ST-0004",
+            "description": "Paper roll",
+            "quantity": 4,
+            "uom": "PACK",
+            "unit_price": 25,
+            "amount": 100
+          },
+          {
+            "stock_code": "ST-0005",
+            "description": "Label holder",
+            "quantity": 1,
+            "uom": "PCS",
+            "unit_price": 8.5,
+            "amount": 8.5
+          },
+          {
+            "stock_code": "ST-0006",
+            "description": "Cable clips",
+            "quantity": 2,
+            "uom": "BOX",
+            "unit_price": 14.25,
+            "amount": 28.5
+          },
+          {
+            "stock_code": "ST-0007",
+            "description": "Document box",
+            "quantity": 3,
+            "uom": "SET",
+            "unit_price": 6,
+            "amount": 18
+          },
+          {
+            "stock_code": "ST-0008",
+            "description": "Index tabs",
+            "quantity": 4,
+            "uom": "PACK",
+            "unit_price": 25,
+            "amount": 100
+          },
+          {
+            "stock_code": "ST-0009",
+            "description": "Card sleeve",
+            "quantity": 1,
+            "uom": "PCS",
+            "unit_price": 8.5,
+            "amount": 8.5
+          },
+          {
+            "stock_code": "ST-0010",
+            "description": "File rack",
+            "quantity": 2,
+            "uom": "BOX",
+            "unit_price": 14.25,
+            "amount": 28.5
+          },
+          {
+            "stock_code": "ST-0011",
+            "description": "Divider set",
+            "quantity": 3,
+            "uom": "SET",
+            "unit_price": 6,
+            "amount": 18
+          },
+          {
+            "stock_code": "ST-0012",
+            "description": "Metal binder",
+            "quantity": 4,
+            "uom": "PACK",
+            "unit_price": 25,
+            "amount": 100
+          },
+          {
+            "stock_code": "ST-0013",
+            "description": "Pen holder",
+            "quantity": 1,
+            "uom": "PCS",
+            "unit_price": 8.5,
+            "amount": 8.5
+          },
+          {
+            "stock_code": "ST-0014",
+            "description": "Pencil case",
+            "quantity": 2,
+            "uom": "BOX",
+            "unit_price": 14.25,
+            "amount": 28.5
+          },
+          {
+            "stock_code": "ST-0015",
+            "description": "Desk lamp",
+            "quantity": 3,
+            "uom": "SET",
+            "unit_price": 6,
+            "amount": 18
+          },
+          {
+            "stock_code": "ST-0016",
+            "description": "Archive box",
+            "quantity": 4,
+            "uom": "PACK",
+            "unit_price": 25,
+            "amount": 100
+          },
+          {
+            "stock_code": "ST-0017",
+            "description": "Packing tape",
+            "quantity": 1,
+            "uom": "PCS",
+            "unit_price": 8.5,
+            "amount": 8.5
+          },
+          {
+            "stock_code": "ST-0018",
+            "description": "Ink refill",
+            "quantity": 2,
+            "uom": "BOX",
+            "unit_price": 14.25,
+            "amount": 28.5
+          },
+          {
+            "stock_code": "ST-0019",
+            "description": "Note pad",
+            "quantity": 3,
+            "uom": "SET",
+            "unit_price": 6,
+            "amount": 18
+          },
+          {
+            "stock_code": "ST-0020",
+            "description": "Paper clips",
+            "quantity": 4,
+            "uom": "PACK",
+            "unit_price": 25,
+            "amount": 100
+          },
+          {
+            "stock_code": "ST-0021",
+            "description": "Folder set",
+            "quantity": 1,
+            "uom": "PCS",
+            "unit_price": 8.5,
+            "amount": 8.5
+          },
+          {
+            "stock_code": "ST-0022",
+            "description": "White board",
+            "quantity": 2,
+            "uom": "BOX",
+            "unit_price": 14.25,
+            "amount": 28.5
+          },
+          {
+            "stock_code": "ST-0023",
+            "description": "Marker set",
+            "quantity": 3,
+            "uom": "SET",
+            "unit_price": 6,
+            "amount": 18
+          },
+          {
+            "stock_code": "ST-0024",
+            "description": "Shipping tube",
+            "quantity": 4,
+            "uom": "PACK",
+            "unit_price": 25,
+            "amount": 100
+          }
+        ]
+      }
+    ],
+    "groups": [
+      [
+        1,
+        2
+      ]
+    ],
+    "sha256": "e92830ba7f1e69df34f14947558f57000f8c72836535f2d7a0e7d5aa9ea35f1c"
+  }
+]

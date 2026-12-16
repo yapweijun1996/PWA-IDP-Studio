@@ -121,7 +121,7 @@
         "tags": [
           "Extraction jobs"
         ],
-        "description": "Sends pages to the selected model and may incur charges. A successful submission does not imply successful extraction.",
+        "description": "Sends pages to the selected model and may incur charges. A successful submission does not imply successful extraction. When configured, the service sends a signed WebhookEvent on completion, failure or cancellation. Callback destinations cannot be supplied by clients.",
         "parameters": [
           {
             "name": "X-Provider",
@@ -1039,6 +1039,34 @@
           },
           "ocr": {
             "type": "string"
+          },
+          "webhook": {
+            "type": "object",
+            "description": "Optional local signed notification. Delivery is independent of extraction status.",
+            "required": [
+              "status",
+              "attempts",
+              "event_id"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "delivered",
+                  "failed"
+                ]
+              },
+              "attempts": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              }
+            }
           }
         },
         "required": [
@@ -1194,6 +1222,43 @@
           "drafts",
           "preview_id"
         ]
+      },
+      "WebhookEvent": {
+        "type": "object",
+        "description": "Optional terminal event POST to a server-configured local receiver. Verify X-IDP-Signature and X-IDP-Timestamp on the raw body. Deduplicate by event_id and fetch the job using the service token.",
+        "required": [
+          "event_id",
+          "job_id",
+          "event",
+          "status"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "job_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "event": {
+            "type": "string",
+            "enum": [
+              "job.done",
+              "job.failed",
+              "job.cancelled"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "done",
+              "failed",
+              "cancelled"
+            ]
+          }
+        }
       }
     }
   }

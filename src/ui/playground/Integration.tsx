@@ -35,6 +35,7 @@ export function Integration({provider,model,profile,layout,invalid,mime,policy,e
       <strong>{t('API Explorer','API 浏览器')}</strong>
       <a href={import.meta.env.BASE_URL+'api-docs/index.html'} target="_blank" rel="noreferrer">{t('Swagger reference','Swagger 接口文档')}</a>
       <a href={import.meta.env.BASE_URL+'api-docs/openapi.json'} download>OpenAPI JSON</a>
+      <a href={import.meta.env.BASE_URL+'sdk/idp.mjs'} download>{t('Download Node SDK','下载 Node SDK')}</a>
     </div>
     <div className="ds-row">
       <Field label={t('Code endpoint','示例接口')}><Select value={endpoint} onChange={e=>{pick(e.target.value as Endpoint);notify('');}}>

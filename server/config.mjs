@@ -20,6 +20,7 @@ export function loadConfig(environment = process.env, path = new URL('../.env', 
   if (read('IDP_PROVIDER_KEY')) keys[provider] = read('IDP_PROVIDER_KEY');
   if (read('IDP_MODEL')) models[provider] = read('IDP_MODEL');
   return {
+    webhook:{url:read('IDP_WEBHOOK_URL'),secret:read('IDP_WEBHOOK_SECRET')},
     jobBudget, adminOrigin: read('IDP_ADMIN_ORIGIN'),
     erp: { url: read('IDP_ERP_URL'), token: read('IDP_ERP_TOKEN'), mappingPath: read('IDP_ERP_MAPPING') },
     token: read('IDP_API_KEY'), dir: read('IDP_STORE'), port: number('IDP_PORT', 8787, 65535),

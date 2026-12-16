@@ -56,17 +56,33 @@ export function writeHistory(entries:HistoryEntry[]) {
   try { localStorage.setItem(HISTORY_KEY,JSON.stringify(entries)); return true; } catch { return false; }
 }
 
-export function costBreakdown(entries:HistoryEntry[]) {
-  const groups=new Map<string,{model:string;usd:number;calls:number;files:number;unknown:number}>();
+type Measurement = Pick<HistoryEntry,'provider'|'model'> & {
+  summary:Pick<HistoryEntry['summary'],'files'|'failed'|'requests'|'ms'|'correct'|'total'|'scored'|'countMismatch'|'usd'>
+    & Partial<Pick<HistoryEntry['summary'],'knownUsd'|'unpriced'>>;
+};
+const emptyMetrics=(model:string)=>({model,usd:0,calls:0,files:0,unknown:0,ms:0,correct:0,total:0,failed:0,scored:0,mismatches:0});
+export function costBreakdown(entries:Measurement[]) {
+  const groups=new Map<string,ReturnType<typeof emptyMetrics>>();
   for(const {provider,model,summary:s} of entries){
     const key=priceKey(provider,model);
-    const group=groups.get(key)??{model:key,usd:0,calls:0,files:0,unknown:0};
+    const group=groups.get(key)??emptyMetrics(key);
     group.files+=s.files; group.calls+=s.requests;
+    group.ms+=s.ms;group.failed+=s.failed;
+    group.correct+=s.correct;group.total+=s.total;group.scored+=s.scored;
+    group.mismatches+=s.countMismatch??0;
     group.unknown+=s.unpriced??(s.usd==null?s.files:0);
     group.usd+=s.knownUsd??s.usd??0;
     groups.set(key,group);
   }
   return [...groups.values()].sort((a,b)=>b.usd-a.usd);
+}
+
+export function modelMetrics(entries:Measurement[]){
+  return costBreakdown(entries).map(g=>({...g,
+    accuracy:g.total?g.correct/g.total:null,
+    secondsPerFile:g.files?g.ms/1000/g.files:null,
+    usdPerFile:g.files>g.unknown?g.usd/(g.files-g.unknown):null,
+  }));
 }
 
 export function batchRemaining(limit:number,rows:TestResult[]) {

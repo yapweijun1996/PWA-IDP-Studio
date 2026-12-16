@@ -7,7 +7,7 @@ const terminal = status => ['failed', 'done', 'cancelled'].includes(status);
 
 // A single process owns the store. Persist only metadata and completed results.
 // Input buffers, provider settings and abort handles live in the bounded queue.
-export function createJobs({ dir, run, concurrency = 1, waiting = 10, timeoutMs = 300000, retentionMs = 604800000, now = Date.now }) {
+export function createJobs({ dir, run, webhook, concurrency = 1, waiting = 10, timeoutMs = 300000, retentionMs = 604800000, now = Date.now }) {
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const jobs = new Map();
   const queue = [];
@@ -20,11 +20,23 @@ export function createJobs({ dir, run, concurrency = 1, waiting = 10, timeoutMs 
     renameSync(tmp, path(job.job_id));
     jobs.set(job.job_id, job);
   }
+  function notify(job) {
+    if (!webhook || job.notification?.status!=='pending') return;
+    const id=job.job_id;
+    void webhook.deliver(job, notification=>{
+      // ERP bookkeeping may have changed while the receiver was responding.
+      const latest=jobs.get(id);
+      if(!latest || latest.notification?.event_id!==notification.event_id) return false;
+      const { batch }=JSON.parse(readFileSync(path(id),'utf8'));
+      persist({...latest,notification},batch);
+      return true;
+    }).catch(error=>{if(error?.name!=='AbortError') console.error('Webhook delivery interrupted');});
+  }
   function finish(job, status, error, batch) {
     if (jobs.get(job.job_id) !== job || terminal(job.status)) return;
-    const next = { ...job, status, error, expires: now() + retentionMs };
-    try { persist(next, batch); }
-    catch { jobs.set(job.job_id, { ...next, status: 'failed', error: 'storage_failure' }); }
+    const next = { ...job, status, error, notification:webhook?.pending(), expires: now() + retentionMs };
+    try { persist(next, batch); notify(next); }
+    catch { jobs.set(job.job_id, { ...next, status: 'failed', error: 'storage_failure', notification:undefined }); }
   }
   function purge() {
     for (const [id, job] of jobs) if (!held.has(id) && job.expires <= now()) {
@@ -42,6 +54,7 @@ export function createJobs({ dir, run, concurrency = 1, waiting = 10, timeoutMs 
     if (name !== job.job_id + '.json') throw new Error('invalid_store');
     jobs.set(job.job_id, job);
     if (!terminal(job.status)) finish(job, 'failed', 'restarted');
+    else if(job.expires>now()) notify(job);
   }
   purge();
   function pump() {
@@ -111,6 +124,10 @@ export function createJobs({ dir, run, concurrency = 1, waiting = 10, timeoutMs 
       }
       const { status, progress, error } = job;
       const info = { job_id: id, status, progress, error, metrics:job.metrics };
+      if(job.notification){
+        const {status,attempts,event_id}=job.notification;
+        info.webhook={status,attempts,event_id};
+      }
       if (status !== 'done') return info;
       const { batch } = JSON.parse(readFileSync(path(id), 'utf8'));
       if (job.mode==='ocr') return {...info,ocr:batch.ocr};

@@ -396,12 +396,16 @@ export const scenarios = [
   { name: 'playground', async run({b,mocks}) {
     await route(b,'#/playground','Developer Playground');
     const opts = {expectProcessed:false, zoneLabel:'Choose a test document'};
+    await radio(b,'Test mode','dashboard');await text(b,'241/241 checks');await text(b,'10.83 s');
+    await radio(b,'Dashboard source','history');await text(b,'No matching runs');await overflow(b);
     await radio(b,'Test mode','workflow');await text(b,'Workflow Builder');
     await click(b,'Next · Validate');await click(b,'Require line items on every transaction','label');
     await click(b,'Next · Transform');await click(b,'Next · Output');
     await text(b,'Run extraction in step 1');await overflow(b);
     await radio(b,'Test mode','batch');await click(b,'Load ImageGen samples');
     await text(b,'packet.pdf');await text(b,'chinese.jpg');await text(b,'42 checks');
+    await click(b,'Load complex forms');await text(b,'printform.pdf');await text(b,'156 checks');
+    await text(b,'warehouse.jpg');await text(b,'dispatch.jpg');
     await radio(b,'Test mode','single');
     await click(b,'Try sample with answers');await text(b,'Reference values');
     await click(b,'Build from sample');await text(b,'Template name');await click(b,'Preview JSON structure');
@@ -480,6 +484,23 @@ export const scenarios = [
     await click(b,'Next · Transform');
     await b.eval('const shape=document.querySelector(".pg-flow select");shape.value="mapped";shape.dispatchEvent(new Event("change",{bubbles:true}))');
     await text(b,'ERP destination');await overflow(b);
+    await click(b,'Add branch');await click(b,'Add branch');
+    await b.eval(`(()=>{
+      const rules=document.querySelectorAll('.pg-branch');
+      const set=(node,v)=>{node.value=v;node.dispatchEvent(new Event('change',{bubbles:true}));};
+      set(rules[0].querySelectorAll('select')[1],'hold');
+      set(rules[1].querySelector('select'),'with_rows');
+    })()`);
+    await text(b,'placed this file on hold');await overflow(b);
+    await b.eval(`(()=>{
+      const rules=document.querySelectorAll('.pg-branch'),dataTransfer=new DataTransfer();
+      for(const [i,type] of [[1,'dragstart'],[0,'dragover'],[0,'drop'],[1,'dragend']])
+        rules[i].dispatchEvent(new DragEvent(type,{bubbles:true,cancelable:true,dataTransfer}));
+    })()`);
+    await text(b,'Ready for download');
+    await click(b,'Move branch down 1');await text(b,'placed this file on hold');
+    await click(b,'Move branch up 2');await text(b,'Ready for download');
+    await b.eval(`(()=>{const select=document.querySelectorAll('.pg-branch select')[1];select.value='mapped';select.dispatchEvent(new Event('change',{bubbles:true}));})()`);
     await click(b,'Next · Output');await text(b,'"external_id"');await text(b,'INV-E2E-001');
     assert.equal(posts(mocks).length,callsBeforeFlow+1);
     await radio(b,'Test mode','single');
@@ -505,6 +526,7 @@ export const scenarios = [
     await text(b,'Batch budget cannot cover the next call');assert.equal(posts(mocks).length,beforeBudget);
     await field(b,'Batch budget (USD)','0.03');await click(b,'Run batch · 2');
     await text(b,'Files scored 1/2'); await text(b,'1/2 · 50.0%'); await text(b,'[1].total_amount'); await overflow(b);
+    await radio(b,'Test mode','dashboard');await text(b,'Reference accuracy');await text(b,'Mean time per file');await overflow(b);
     await radio(b,'Test mode','history'); await text(b,'Test history'); await text(b,'Files scored 1/2');
     assert.equal(await b.eval('localStorage.getItem("idp-studio.playground-history.v1").includes("one.pdf")'),false);
     await reload(b); await radio(b,'Test mode','history'); await text(b,'Files scored 1/2'); await overflow(b);

@@ -105,7 +105,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,mjs,pfb,ttf}'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         // Provider SDK chunks that are lazy-loaded and unused by the supported providers.
-        globIgnores: ['api-docs/**', '**/testsets/**', '**/mistral-*', '**/anthropic-*', '**/google-vertex-*', '**/azure-openai-*', '**/openai-codex-*', '**/bedrock-*'],
+        globIgnores: ['api-docs/**', 'sdk/**', '**/testsets/**', '**/mistral-*', '**/anthropic-*', '**/google-vertex-*', '**/azure-openai-*', '**/openai-codex-*', '**/bedrock-*'],
       },
     }),
   ],

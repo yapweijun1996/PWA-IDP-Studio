@@ -55,6 +55,12 @@ Choose **Build a schema** to start without a document or **Edit invoice example*
 
 For an OCR and grouping check, open **Batch tests → Load ImageGen samples** with Auto selected. Review the [benchmark results and limitations](docs/PLAYGROUND-BENCHMARK.md) before running the four files.
 
+**Load complex forms** tests a [two-page PrintForm invoice](public/playground/complex/printform.pdf), an invoice photo and a bilingual delivery order with separate ordered and delivered quantities. Open the [self-contained PrintForm template](examples/printform/purchase-invoice.html) offline or inspect the [test results](docs/PLAYGROUND-BENCHMARK.md).
+
+### Model dashboard
+
+Open **Dashboard** to compare accuracy, mean seconds per file and estimated USD per priced file. Switch between the fixed complex-form benchmark and the latest 30 local model summaries. Filter local runs by test type and download aggregate metrics. Accuracy uses matching reference checks divided by total checks. Files without answers do not contribute to that ratio. Failed attempts and transaction count mismatches are reported separately. Time includes failed attempts. Missing prices are excluded from the price denominator.
+
 ### Workflow Builder
 
 Select **Workflow** in the Playground. Configure the four steps in any order. Processing follows the fixed order below.
@@ -64,6 +70,8 @@ Select **Workflow** in the Playground. Configure the four steps in any order. Pr
 3. **Transform** selects grouped data, raw transaction data or an ERP mapping for purchase invoices. Mapping projects only selected fields and applies to every invoice. Changing checks or output rules reuses the result locally.
 4. **Output** downloads a JSON array in transaction order. This path never contacts an ERP.
 
+In **Transform**, add up to 12 ordered branches. Match the document type, presence or absence of rows, or shipping and discount fields. Drag a branch or use the up and down controls to change priority. Each eligible transaction takes its first matching branch or the fallback output. For example, place an adjustment hold before purchase invoice mapping and keep grouped output for all other types. **Output** lists the route for each transaction. One hold or mapping error blocks the complete download. Version 2 workflows retain branch order and version 1 imports use an empty branch list.
+
 **Reuse workflow** saves and imports a versioned JSON file with the template, validation switches, output structure and mapping. Source files, model settings, page divisions, results and credentials stay out of the recipe. Inspect template labels and region hints before sharing. Import replaces the template and clears the current result without running a model.
 
 ### API Explorer
@@ -71,6 +79,8 @@ Select **Workflow** in the Playground. Configure the four steps in any order. Pr
 See the [read-only Swagger UI](https://yapweijun1996.github.io/PWA-IDP-Studio/api-docs/index.html) or download the [OpenAPI 3.0.3 definition](public/api-docs/openapi.json). Both links are also available in API Explorer. For local development open [the Vite reference](http://127.0.0.1:5173/PWA-IDP-Studio/api-docs/index.html). The reference uses bundled assets, has no external validator and disables request submission. Use the local sandbox for testing.
 
 Open **API Explorer** directly or choose **Code** after configuring an extraction. Select Node on port 8787 or Docker on 8788. A connected session uses its active port. The explorer generates REST, cURL, Python and JavaScript for extraction, health, capabilities and job lookup. **Generate code** in the API sandbox opens examples for the selected endpoint. Apply POST edits first. The health check needs no credential. Other scripts read `IDP_API_KEY` from the shell. For job lookup set `IDP_JOB_ID` to the returned UUID. The explorer never embeds the connected token or the last job ID. Copying a script does not send a request.
+
+The [Node SDK and webhook guide](docs/LOCAL-SDK.md) covers all eight operations, polling and signed local callbacks. Notifications are optional and contain job status without document contents.
 
 ### API sandbox
 

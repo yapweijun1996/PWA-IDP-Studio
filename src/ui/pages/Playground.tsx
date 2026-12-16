@@ -1,3 +1,4 @@
+import { ModelDashboard } from '../playground/ModelDashboard';
 import { WorkflowBuilder } from '../playground/WorkflowBuilder';
 import { SampleInvoice } from '../playground/SampleInvoice';
 import { Accuracy } from '../playground/Accuracy';
@@ -341,6 +342,7 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
       options={[{value:'single',label:t('Single file','单文件'),disabled:busy},
         {value:'workflow',label:t('Workflow','工作流'),disabled:busy},
         {value:'batch',label:t('Batch tests','批量测试'),disabled:busy},{value:'accuracy',label:t('Accuracy','准确率'),disabled:busy},
+        {value:'dashboard',label:t('Dashboard','仪表盘'),disabled:busy},
         {value:'history',label:t('History','历史'),disabled:busy}]}/>
     {processing && <Segmented label={t('Processing','处理方式')} value={local?'server':'browser'} onChange={v=>{invalidate();log([]);setLocal(v==='server');}}
       options={[{value:'browser',label:t('Browser','浏览器'),disabled:busy},{value:'server',label:t('Local server','本机后台'),disabled:busy}]}/>}
@@ -358,6 +360,7 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
       {local ? <a href="#/jobs">{t('Backend jobs','后台任务')}</a> : <a href="#/settings">{t('Settings','设置')}</a>}
     </div>}
     </>}
+    {mode==='dashboard' && <ModelDashboard entries={entries}/>}
     {mode==='accuracy' && <Accuracy batch={batch}/>}
     {storageError && <Notice tone="warning">{t('History changes are limited to this session.','历史更改仅保留在本次会话中。')}</Notice>}
     {(mode==='single'||mode==='workflow') && limit && <Notice tone="warning">{t('Pages including split parts exceed the configured limit of ','含分区的页数超出设置上限 ')+settings.maxPages}</Notice>}

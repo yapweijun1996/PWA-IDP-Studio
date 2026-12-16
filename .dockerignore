@@ -17,3 +17,8 @@
 !docs/
 !docs/contract-v2/
 !docs/contract-v2/batch-v2.0.0.schema.json
+!public/
+!public/sdk/
+!public/sdk/idp.mjs
+!public/api-docs/
+!public/api-docs/openapi.json

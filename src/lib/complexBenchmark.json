@@ -1,0 +1,98 @@
+[
+  {
+    "name": "warehouse",
+    "provider": "openai",
+    "model": "gpt-6-luna",
+    "summary": {
+      "files": 1,
+      "failed": 0,
+      "scored": 1,
+      "correct": 48,
+      "total": 48,
+      "ms": 10810,
+      "requests": 1,
+      "countMismatch": 0,
+      "usd": 0.0010603000000000001
+    }
+  },
+  {
+    "name": "warehouse",
+    "provider": "anthropic",
+    "model": "claude-haiku-5-5",
+    "summary": {
+      "files": 1,
+      "failed": 0,
+      "scored": 1,
+      "correct": 48,
+      "total": 48,
+      "ms": 6720,
+      "requests": 1,
+      "countMismatch": 0,
+      "usd": 0.0015614000000000001
+    }
+  },
+  {
+    "name": "dispatch",
+    "provider": "openai",
+    "model": "gpt-6-luna",
+    "summary": {
+      "files": 1,
+      "failed": 0,
+      "scored": 1,
+      "correct": 37,
+      "total": 37,
+      "ms": 7779,
+      "requests": 1,
+      "countMismatch": 0,
+      "usd": 0.0008252
+    }
+  },
+  {
+    "name": "dispatch",
+    "provider": "anthropic",
+    "model": "claude-haiku-5-5",
+    "summary": {
+      "files": 1,
+      "failed": 0,
+      "scored": 1,
+      "correct": 37,
+      "total": 37,
+      "ms": 3757,
+      "requests": 1,
+      "countMismatch": 0,
+      "usd": 0.0010878
+    }
+  },
+  {
+    "name": "printform",
+    "provider": "openai",
+    "model": "gpt-6-luna",
+    "summary": {
+      "files": 1,
+      "failed": 0,
+      "scored": 1,
+      "correct": 156,
+      "total": 156,
+      "ms": 13893,
+      "requests": 2,
+      "countMismatch": 0,
+      "usd": 0.0019118000000000002
+    }
+  },
+  {
+    "name": "printform",
+    "provider": "anthropic",
+    "model": "claude-haiku-5-5",
+    "summary": {
+      "files": 1,
+      "failed": 0,
+      "scored": 1,
+      "correct": 156,
+      "total": 156,
+      "ms": 13279,
+      "requests": 2,
+      "countMismatch": 0,
+      "usd": 0.0028459
+    }
+  }
+]

@@ -1,0 +1,3274 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>PI-00746 · Fictional purchase invoice</title><style>
+@page{size:A4;margin:0}
+body{margin:0;font:13px Arial,sans-serif;color:#1e3136;font-variant-numeric:tabular-nums}
+.brand,.pair,.sign,.foot,.meta{display:flex;justify-content:space-between;align-items:center}
+.brand{padding:16px 0;border-top:7px solid #1e5553;border-bottom:1px solid #a7beb9}
+h1{font-size:22px;letter-spacing:.5px;margin:0;color:#114e49}
+em{font-style:normal;font-weight:bold;letter-spacing:1.3px;font-size:11px;color:#995529}
+.meta{padding:16px 0 20px;line-height:1.65;align-items:flex-start}
+.meta strong{font-size:15px}
+.line{display:grid;grid-template-columns:6% 16% 27% 8% 11% 15% 17%;padding:14px 6px;border-bottom:1px solid #cbd6d3;line-height:1.32}
+.line span:nth-child(4),.line span:nth-child(n+6){text-align:right}
+.line span:nth-child(5){text-align:center}
+.line.title{background:#1e5553;color:white;font-weight:bold}
+.foot{align-items:flex-start;padding:18px 0;line-height:1.65}
+.amounts{width:42%}
+.pair:last-child{border-top:2px solid #1e5553;color:#114e49;font-weight:bold;font-size:16px}
+.sign span{width:28%;padding-top:10px;border-top:1px solid #a7beb9}
+.sign{padding:26px 0 12px}
+.num{text-align:right;font-size:11px;color:#526765;padding-top:9px}
+</style><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; object-src 'none'; worker-src 'none'; script-src 'sha256-ii5RraGmRNPEJ6HrV1T9Cna/Zjg9Lu0i9Y+X5jgIP3Q='">
+</head><body>
+<!-- MIT License
+
+Copyright (c) 2026 YAP WEI JUN
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+ -->
+<div class="printform" data-paper-size="A4" data-repeat-footer-pagenum="true">
+<div class="pheader"><div class="brand"><div><em>FICTIONAL SAMPLE / 仅供测试</em><h1>PURCHASE INVOICE</h1></div><div>Invoice No <strong>PI-00746</strong><br>Invoice Date 2026-12-01</div></div></div>
+<div class="pdocinfo"><div class="meta"><div>Supplier / 供应商<br><strong>Willow Sample Trading</strong><br>Lot 24, Sample Park</div><div>Bill To / 购方<br><strong>River Demo Works</strong><br>Ship To · Bay 03</div><div>PO No &nbsp; PO-00182<br>Due Date &nbsp; 2026-12-31<br>Currency &nbsp; MYR</div></div></div>
+<div class="prowheader"><div class="line title"><span>No</span><span>SKU</span><span>Description</span><span>Qty</span><span>UOM</span><span>Unit price</span><span>Amount</span></div></div>
+<div class="prowitem" data-row="1"><div class="line"><span>1</span><span>ST-0001</span><span>Cable tray</span><span>1</span><span>PCS</span><span>8.50</span><span>8.50</span></div></div>
+<div class="prowitem" data-row="2"><div class="line"><span>2</span><span>ST-0002</span><span>Desk pad</span><span>2</span><span>BOX</span><span>14.25</span><span>28.50</span></div></div>
+<div class="prowitem" data-row="3"><div class="line"><span>3</span><span>ST-0003</span><span>Storage tray</span><span>3</span><span>SET</span><span>6.00</span><span>18.00</span></div></div>
+<div class="prowitem" data-row="4"><div class="line"><span>4</span><span>ST-0004</span><span>Paper roll</span><span>4</span><span>PACK</span><span>25.00</span><span>100.00</span></div></div>
+<div class="prowitem" data-row="5"><div class="line"><span>5</span><span>ST-0005</span><span>Label holder</span><span>1</span><span>PCS</span><span>8.50</span><span>8.50</span></div></div>
+<div class="prowitem" data-row="6"><div class="line"><span>6</span><span>ST-0006</span><span>Cable clips</span><span>2</span><span>BOX</span><span>14.25</span><span>28.50</span></div></div>
+<div class="prowitem" data-row="7"><div class="line"><span>7</span><span>ST-0007</span><span>Document box</span><span>3</span><span>SET</span><span>6.00</span><span>18.00</span></div></div>
+<div class="prowitem" data-row="8"><div class="line"><span>8</span><span>ST-0008</span><span>Index tabs</span><span>4</span><span>PACK</span><span>25.00</span><span>100.00</span></div></div>
+<div class="prowitem" data-row="9"><div class="line"><span>9</span><span>ST-0009</span><span>Card sleeve</span><span>1</span><span>PCS</span><span>8.50</span><span>8.50</span></div></div>
+<div class="prowitem" data-row="10"><div class="line"><span>10</span><span>ST-0010</span><span>File rack</span><span>2</span><span>BOX</span><span>14.25</span><span>28.50</span></div></div>
+<div class="prowitem" data-row="11"><div class="line"><span>11</span><span>ST-0011</span><span>Divider set</span><span>3</span><span>SET</span><span>6.00</span><span>18.00</span></div></div>
+<div class="prowitem" data-row="12"><div class="line"><span>12</span><span>ST-0012</span><span>Metal binder</span><span>4</span><span>PACK</span><span>25.00</span><span>100.00</span></div></div>
+<div class="prowitem" data-row="13"><div class="line"><span>13</span><span>ST-0013</span><span>Pen holder</span><span>1</span><span>PCS</span><span>8.50</span><span>8.50</span></div></div>
+<div class="prowitem" data-row="14"><div class="line"><span>14</span><span>ST-0014</span><span>Pencil case</span><span>2</span><span>BOX</span><span>14.25</span><span>28.50</span></div></div>
+<div class="prowitem" data-row="15"><div class="line"><span>15</span><span>ST-0015</span><span>Desk lamp</span><span>3</span><span>SET</span><span>6.00</span><span>18.00</span></div></div>
+<div class="prowitem" data-row="16"><div class="line"><span>16</span><span>ST-0016</span><span>Archive box</span><span>4</span><span>PACK</span><span>25.00</span><span>100.00</span></div></div>
+<div class="prowitem" data-row="17"><div class="line"><span>17</span><span>ST-0017</span><span>Packing tape</span><span>1</span><span>PCS</span><span>8.50</span><span>8.50</span></div></div>
+<div class="prowitem" data-row="18"><div class="line"><span>18</span><span>ST-0018</span><span>Ink refill</span><span>2</span><span>BOX</span><span>14.25</span><span>28.50</span></div></div>
+<div class="prowitem" data-row="19"><div class="line"><span>19</span><span>ST-0019</span><span>Note pad</span><span>3</span><span>SET</span><span>6.00</span><span>18.00</span></div></div>
+<div class="prowitem" data-row="20"><div class="line"><span>20</span><span>ST-0020</span><span>Paper clips</span><span>4</span><span>PACK</span><span>25.00</span><span>100.00</span></div></div>
+<div class="prowitem" data-row="21"><div class="line"><span>21</span><span>ST-0021</span><span>Folder set</span><span>1</span><span>PCS</span><span>8.50</span><span>8.50</span></div></div>
+<div class="prowitem" data-row="22"><div class="line"><span>22</span><span>ST-0022</span><span>White board</span><span>2</span><span>BOX</span><span>14.25</span><span>28.50</span></div></div>
+<div class="prowitem" data-row="23"><div class="line"><span>23</span><span>ST-0023</span><span>Marker set</span><span>3</span><span>SET</span><span>6.00</span><span>18.00</span></div></div>
+<div class="prowitem" data-row="24"><div class="line"><span>24</span><span>ST-0024</span><span>Shipping tube</span><span>4</span><span>PACK</span><span>25.00</span><span>100.00</span></div></div>
+<div class="pfooter"><div class="foot"><div><strong>Terms and delivery</strong><br>Net 30 days · Warehouse collection<br>Amounts exclude tax. See summary at right.<br>Quote the PO number on correspondence.</div>
+<div class="amounts"><div class="pair"><span>Subtotal</span><span>930.00</span></div><div class="pair"><span>Tax 8%</span><span>74.40</span></div><div class="pair"><span>Shipping</span><span>12.50</span></div><div class="pair"><span>Discount</span><span>(20.00)</span></div><div class="pair"><span>Total MYR</span><span>996.90</span></div></div></div>
+<div class="sign"><span>Prepared by</span><span>Checked by</span><span>Approved by</span></div></div>
+<div class="pfooter_pagenum"><div class="num">PI-00746 &nbsp; / &nbsp; Page <span data-page-number></span> of <span data-page-total></span></div></div>
+</div><script id="pf-vendored-runtime" data-runtime-sha256="8a2e51ada1a644d3c427a1eb5754fd0a76bf66383d2eed22f58f97e638083f74">var PrintForm = (function() {
+	//#region src/printform/paper-sizes.js
+	var PAPER_SIZES_MM = Object.freeze({
+		A4: Object.freeze({
+			widthMm: 210,
+			heightMm: 297,
+			label: "A4"
+		}),
+		A5: Object.freeze({
+			widthMm: 148,
+			heightMm: 210,
+			label: "A5"
+		}),
+		LETTER: Object.freeze({
+			widthMm: 215.9,
+			heightMm: 279.4,
+			label: "Letter"
+		}),
+		LEGAL: Object.freeze({
+			widthMm: 215.9,
+			heightMm: 355.6,
+			label: "Legal"
+		}),
+		RECEIPT_58: Object.freeze({
+			widthMm: 58,
+			heightMm: 120,
+			label: "58 × 120 mm receipt (finite)"
+		}),
+		RECEIPT_80: Object.freeze({
+			widthMm: 80,
+			heightMm: 160,
+			label: "80 × 160 mm receipt (finite)"
+		}),
+		LABEL_100_70: Object.freeze({
+			widthMm: 100,
+			heightMm: 70,
+			label: "100 × 70 mm label"
+		}),
+		LABEL_50_30: Object.freeze({
+			widthMm: 50,
+			heightMm: 30,
+			label: "50 × 30 mm label"
+		}),
+		CONTINUOUS_210_140: Object.freeze({
+			widthMm: 210,
+			heightMm: 140,
+			label: "210 × 140 mm continuous stock (finite pages)"
+		}),
+		FANFOLD_210_280: Object.freeze({
+			widthMm: 210,
+			heightMm: 280,
+			label: "210 × 280 mm fanfold (finite pages)"
+		})
+	});
+	//#endregion
+	//#region src/printform/helpers.js
+	var TRUE_TOKENS = /* @__PURE__ */ new Set([
+		"y",
+		"yes",
+		"true",
+		"1"
+	]);
+	var FALSE_TOKENS = /* @__PURE__ */ new Set([
+		"n",
+		"no",
+		"false",
+		"0"
+	]);
+	function parseBooleanFlag(value, fallback) {
+		if (value === void 0 || value === null || value === "") return fallback;
+		if (typeof value === "boolean") return value;
+		if (typeof value === "number") return value !== 0;
+		const lowered = String(value).trim().toLowerCase();
+		if (TRUE_TOKENS.has(lowered)) return true;
+		if (FALSE_TOKENS.has(lowered)) return false;
+		return fallback;
+	}
+	function parseNumber(value, fallback) {
+		if (value === void 0 || value === null || value === "") return fallback;
+		const num = Number(value);
+		return Number.isFinite(num) ? num : fallback;
+	}
+	function parseString(value, fallback) {
+		if (value === void 0 || value === null || value === "") return fallback;
+		return String(value);
+	}
+	function normalizeOrientation(value) {
+		const token = String(value || "").trim().toLowerCase();
+		if (token === "landscape") return "landscape";
+		if (token === "portrait") return "portrait";
+		return "";
+	}
+	function normalizePaperSize(value) {
+		const token = String(value || "").trim();
+		if (!token) return "";
+		const upper = token.toUpperCase();
+		if (Object.hasOwn(PAPER_SIZES_MM, upper)) return upper;
+		if (upper === "US_LETTER" || upper === "USLETTER") return "LETTER";
+		if (upper === "US_LEGAL" || upper === "USLEGAL") return "LEGAL";
+		return "";
+	}
+	function mmToPx(mm, dpi) {
+		const mmValue = Number(mm);
+		const dpiValue = Number(dpi);
+		if (!Number.isFinite(mmValue) || !Number.isFinite(dpiValue) || dpiValue <= 0) return 0;
+		return Math.round(mmValue / 25.4 * dpiValue);
+	}
+	function resolvePaperDimensions(options) {
+		const paperSize = normalizePaperSize(options && options.paperSize);
+		if (!paperSize) return null;
+		const preset = PAPER_SIZES_MM[paperSize];
+		if (!preset) return null;
+		const dpi = Number(options && options.dpi);
+		const width = mmToPx(preset.widthMm, dpi);
+		const height = mmToPx(preset.heightMm, dpi);
+		if (!width || !height) return null;
+		if ((normalizeOrientation(options && options.orientation) || "portrait") === "landscape") return {
+			width: height,
+			height: width
+		};
+		return {
+			width,
+			height
+		};
+	}
+	function normalizeHeight(value) {
+		const num = Number(value);
+		if (!Number.isFinite(num)) return 0;
+		return Math.max(0, Math.ceil(num - 1e-6));
+	}
+	function selectIncludingRoot(element, selector) {
+		const targets = Array.from(element.querySelectorAll(selector));
+		if (element.matches?.(selector)) targets.unshift(element);
+		return targets;
+	}
+	function ensurePageNumberPlaceholder(element) {
+		if (!element) return null;
+		if (element.__pageNumberPlaceholder) return element.__pageNumberPlaceholder;
+		const doc = element.ownerDocument || (typeof document !== "undefined" ? document : null);
+		if (!doc) return null;
+		let container = element.matches?.("[data-page-number-container]") ? element : element.querySelector("[data-page-number-container]");
+		if (!container) container = element.querySelector("td:last-child") || element.querySelector("td") || element;
+		const placeholder = doc.createElement("span");
+		placeholder.className = "printform_page_number_placeholder";
+		container.appendChild(placeholder);
+		element.__pageNumberPlaceholder = placeholder;
+		return placeholder;
+	}
+	function ensurePhysicalPageNumberPlaceholder(element) {
+		if (!element) return null;
+		if (element.__physicalPageNumberPlaceholder) return element.__physicalPageNumberPlaceholder;
+		const doc = element.ownerDocument || (typeof document !== "undefined" ? document : null);
+		if (!doc) return null;
+		let container = element.matches?.("[data-physical-page-number-container]") ? element : element.querySelector("[data-physical-page-number-container]");
+		if (!container) container = element.querySelector("td:last-child") || element.querySelector("td") || element;
+		const placeholder = doc.createElement("span");
+		placeholder.className = "printform_physical_page_number_placeholder";
+		container.appendChild(placeholder);
+		element.__physicalPageNumberPlaceholder = placeholder;
+		return placeholder;
+	}
+	function updatePageNumberContent(element, pageNumber, totalPages) {
+		if (!element) return;
+		const numberTargets = selectIncludingRoot(element, "[data-page-number]");
+		if (numberTargets.length > 0) numberTargets.forEach(function(target) {
+			target.textContent = pageNumber;
+		});
+		const totalTargets = selectIncludingRoot(element, "[data-page-total]");
+		const totalValue = totalPages !== void 0 && totalPages !== null ? totalPages : "";
+		if (totalTargets.length > 0) totalTargets.forEach(function(target) {
+			target.textContent = totalValue;
+		});
+		if (numberTargets.length === 0 && totalTargets.length === 0) {
+			const fallback = ensurePageNumberPlaceholder(element);
+			if (fallback) fallback.textContent = totalPages !== void 0 && totalPages !== null ? "Page " + pageNumber + " of " + totalPages : "Page " + pageNumber;
+		}
+	}
+	function updatePhysicalPageNumberContent(element, pageNumber, totalPages) {
+		if (!element) return;
+		const numberTargets = selectIncludingRoot(element, "[data-physical-page-number]");
+		if (numberTargets.length > 0) numberTargets.forEach(function(target) {
+			target.textContent = pageNumber;
+		});
+		const totalTargets = selectIncludingRoot(element, "[data-physical-page-total]");
+		const totalValue = totalPages !== void 0 && totalPages !== null ? totalPages : "";
+		if (totalTargets.length > 0) totalTargets.forEach(function(target) {
+			target.textContent = totalValue;
+		});
+		if (numberTargets.length === 0 && totalTargets.length === 0) {
+			const fallback = ensurePhysicalPageNumberPlaceholder(element);
+			if (fallback) fallback.textContent = totalPages !== void 0 && totalPages !== null ? "Sheet " + pageNumber + " of " + totalPages : "Sheet " + pageNumber;
+		}
+	}
+	//#endregion
+	//#region src/printform/config.js
+	/**
+	* @typedef {Object} ConfigDescriptor
+	* @property {string} key Canonical configuration key used within the formatter.
+	* @property {string} datasetKey Matching `data-*` attribute converted to camelCase.
+	* @property {string} legacyKey Historical global variable name supported for backwards compatibility.
+	* @property {*} defaultValue Fallback value when no overrides are supplied.
+	* @property {Function} parser Normalizer that validates incoming values.
+	*/
+	var CONFIG_DESCRIPTORS = [
+		{
+			key: "papersizeWidth",
+			datasetKey: "papersizeWidth",
+			legacyKey: "papersize_width",
+			defaultValue: 750,
+			parser: parseNumber
+		},
+		{
+			key: "papersizeHeight",
+			datasetKey: "papersizeHeight",
+			legacyKey: "papersize_height",
+			defaultValue: 1050,
+			parser: parseNumber
+		},
+		{
+			key: "paperSize",
+			datasetKey: "paperSize",
+			legacyKey: "paper_size",
+			defaultValue: "",
+			parser: parseString
+		},
+		{
+			key: "orientation",
+			datasetKey: "orientation",
+			legacyKey: "orientation",
+			defaultValue: "portrait",
+			parser: parseString
+		},
+		{
+			key: "dpi",
+			datasetKey: "dpi",
+			legacyKey: "dpi",
+			defaultValue: 96,
+			parser: parseNumber
+		},
+		{
+			key: "nUp",
+			datasetKey: "nUp",
+			legacyKey: "n_up",
+			defaultValue: 1,
+			parser: parseNumber
+		},
+		{
+			key: "showLogicalPageNumber",
+			datasetKey: "showLogicalPageNumber",
+			legacyKey: "show_logical_page_number",
+			defaultValue: true,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "showPhysicalPageNumber",
+			datasetKey: "showPhysicalPageNumber",
+			legacyKey: "show_physical_page_number",
+			defaultValue: false,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "heightOfDummyRowItem",
+			datasetKey: "heightOfDummyRowItem",
+			legacyKey: "height_of_dummy_row_item",
+			defaultValue: 18,
+			parser: parseNumber
+		},
+		{
+			key: "repeatHeader",
+			datasetKey: "repeatHeader",
+			legacyKey: "repeat_header",
+			defaultValue: true,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "repeatDocinfo",
+			datasetKey: "repeatDocinfo",
+			legacyKey: "repeat_docinfo",
+			defaultValue: true,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "repeatDocinfo002",
+			datasetKey: "repeatDocinfo002",
+			legacyKey: "repeat_docinfo002",
+			defaultValue: true,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "repeatDocinfo003",
+			datasetKey: "repeatDocinfo003",
+			legacyKey: "repeat_docinfo003",
+			defaultValue: true,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "repeatDocinfo004",
+			datasetKey: "repeatDocinfo004",
+			legacyKey: "repeat_docinfo004",
+			defaultValue: true,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "repeatDocinfo005",
+			datasetKey: "repeatDocinfo005",
+			legacyKey: "repeat_docinfo005",
+			defaultValue: true,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "repeatRowheader",
+			datasetKey: "repeatRowheader",
+			legacyKey: "repeat_rowheader",
+			defaultValue: true,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "repeatPtacRowheader",
+			datasetKey: "repeatPtacRowheader",
+			legacyKey: "repeat_ptac_rowheader",
+			defaultValue: true,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "repeatFooter",
+			datasetKey: "repeatFooter",
+			legacyKey: "repeat_footer",
+			defaultValue: false,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "repeatFooter002",
+			datasetKey: "repeatFooter002",
+			legacyKey: "repeat_footer002",
+			defaultValue: false,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "repeatFooter003",
+			datasetKey: "repeatFooter003",
+			legacyKey: "repeat_footer003",
+			defaultValue: false,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "repeatFooter004",
+			datasetKey: "repeatFooter004",
+			legacyKey: "repeat_footer004",
+			defaultValue: false,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "repeatFooter005",
+			datasetKey: "repeatFooter005",
+			legacyKey: "repeat_footer005",
+			defaultValue: false,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "repeatFooterLogo",
+			datasetKey: "repeatFooterLogo",
+			legacyKey: "repeat_footer_logo",
+			defaultValue: false,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "repeatFooterPagenum",
+			datasetKey: "repeatFooterPagenum",
+			legacyKey: "repeat_footer_pagenum",
+			defaultValue: false,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "fillPageHeightAfterFooter",
+			datasetKey: "fillPageHeightAfterFooter",
+			legacyKey: "fill_page_height_after_footer",
+			defaultValue: true,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "insertDummyRowItemWhileFormatTable",
+			datasetKey: "insertDummyRowItemWhileFormatTable",
+			legacyKey: "insert_dummy_row_item_while_format_table",
+			defaultValue: true,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "insertPtacDummyRowItems",
+			datasetKey: "insertPtacDummyRowItems",
+			legacyKey: "insert_ptac_dummy_row_items",
+			defaultValue: true,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "insertDummyRowWhileFormatTable",
+			datasetKey: "insertDummyRowWhileFormatTable",
+			legacyKey: "insert_dummy_row_while_format_table",
+			defaultValue: false,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "insertFooterSpacerWhileFormatTable",
+			datasetKey: "insertFooterSpacerWhileFormatTable",
+			legacyKey: "insert_footer_spacer_while_format_table",
+			defaultValue: true,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "insertFooterSpacerWithDummyRowItemWhileFormatTable",
+			datasetKey: "insertFooterSpacerWithDummyRowItemWhileFormatTable",
+			legacyKey: "insert_footer_spacer_with_dummy_row_item_while_format_table",
+			defaultValue: true,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "customDummyRowItemContent",
+			datasetKey: "customDummyRowItemContent",
+			legacyKey: "custom_dummy_row_item_content",
+			defaultValue: "",
+			parser: parseString
+		},
+		{
+			key: "customDummySpacerContent",
+			datasetKey: "customDummySpacerContent",
+			legacyKey: "custom_dummy_spacer_content",
+			defaultValue: "",
+			parser: parseString
+		},
+		{
+			key: "debug",
+			datasetKey: "debug",
+			legacyKey: "debug_printform",
+			defaultValue: false,
+			parser: parseBooleanFlag
+		}
+	];
+	var DOCINFO_VARIANTS = [
+		{
+			key: "docInfo",
+			className: "pdocinfo",
+			repeatFlag: "repeatDocinfo"
+		},
+		{
+			key: "docInfo002",
+			className: "pdocinfo002",
+			repeatFlag: "repeatDocinfo002"
+		},
+		{
+			key: "docInfo003",
+			className: "pdocinfo003",
+			repeatFlag: "repeatDocinfo003"
+		},
+		{
+			key: "docInfo004",
+			className: "pdocinfo004",
+			repeatFlag: "repeatDocinfo004"
+		},
+		{
+			key: "docInfo005",
+			className: "pdocinfo005",
+			repeatFlag: "repeatDocinfo005"
+		}
+	];
+	var FOOTER_VARIANTS = [
+		{
+			key: "footer",
+			className: "pfooter",
+			repeatFlag: "repeatFooter"
+		},
+		{
+			key: "footer002",
+			className: "pfooter002",
+			repeatFlag: "repeatFooter002"
+		},
+		{
+			key: "footer003",
+			className: "pfooter003",
+			repeatFlag: "repeatFooter003"
+		},
+		{
+			key: "footer004",
+			className: "pfooter004",
+			repeatFlag: "repeatFooter004"
+		},
+		{
+			key: "footer005",
+			className: "pfooter005",
+			repeatFlag: "repeatFooter005"
+		}
+	];
+	var FOOTER_LOGO_VARIANT = {
+		key: "footerLogo",
+		className: "pfooter_logo",
+		repeatFlag: "repeatFooterLogo"
+	};
+	var FOOTER_PAGENUM_VARIANT = {
+		key: "footerPagenum",
+		className: "pfooter_pagenum",
+		repeatFlag: "repeatFooterPagenum"
+	};
+	var DEFAULT_CONFIG = CONFIG_DESCRIPTORS.reduce((accumulator, descriptor) => {
+		accumulator[descriptor.key] = descriptor.defaultValue;
+		return accumulator;
+	}, {});
+	function readConfigFromLegacy(descriptors) {
+		const source = typeof window !== "undefined" ? window : typeof globalThis !== "undefined" ? globalThis : {};
+		return descriptors.reduce((config, descriptor) => {
+			if (!descriptor.legacyKey) return config;
+			const value = source[descriptor.legacyKey];
+			if (value === void 0 || value === null || value === "") return config;
+			config[descriptor.key] = descriptor.parser(value, descriptor.defaultValue);
+			return config;
+		}, {});
+	}
+	function readConfigFromDataset(descriptors, dataset) {
+		const source = dataset || {};
+		return descriptors.reduce((config, descriptor) => {
+			if (!descriptor.datasetKey) return config;
+			if (!Object.prototype.hasOwnProperty.call(source, descriptor.datasetKey)) return config;
+			const value = source[descriptor.datasetKey];
+			if (value === void 0 || value === null || value === "") return config;
+			config[descriptor.key] = descriptor.parser(value, descriptor.defaultValue);
+			return config;
+		}, {});
+	}
+	function getLegacyConfig() {
+		return readConfigFromLegacy(CONFIG_DESCRIPTORS);
+	}
+	function getDatasetConfig(dataset) {
+		return readConfigFromDataset(CONFIG_DESCRIPTORS, dataset);
+	}
+	function resolveTemplateOverride(formEl, className, fallback) {
+		const template = formEl.querySelector(`template.${className}`);
+		if (template) return template.innerHTML.trim();
+		return fallback;
+	}
+	function getPrintformConfig(formEl, overrides = {}) {
+		const legacy = getLegacyConfig();
+		const datasetConfig = getDatasetConfig(formEl.dataset || {});
+		const merged = {
+			...DEFAULT_CONFIG,
+			...legacy,
+			...datasetConfig,
+			...overrides
+		};
+		CONFIG_DESCRIPTORS.forEach(({ key, parser, defaultValue }) => {
+			merged[key] = parser(merged[key], defaultValue);
+		});
+		merged.customDummyRowItemContent = resolveTemplateOverride(formEl, "custom-dummy-row-item-content", overrides.customDummyRowItemContent !== void 0 ? overrides.customDummyRowItemContent : merged.customDummyRowItemContent);
+		merged.customDummySpacerContent = resolveTemplateOverride(formEl, "custom-dummy-spacer-content", overrides.customDummySpacerContent !== void 0 ? overrides.customDummySpacerContent : merged.customDummySpacerContent);
+		merged.debug = parseBooleanFlag(merged.debug, DEFAULT_CONFIG.debug);
+		merged.nUp = parseNumber(merged.nUp, DEFAULT_CONFIG.nUp);
+		if (!Number.isFinite(merged.nUp) || merged.nUp < 1) merged.nUp = DEFAULT_CONFIG.nUp;
+		merged.nUp = Math.floor(merged.nUp);
+		merged.showLogicalPageNumber = parseBooleanFlag(merged.showLogicalPageNumber, DEFAULT_CONFIG.showLogicalPageNumber);
+		merged.showPhysicalPageNumber = parseBooleanFlag(merged.showPhysicalPageNumber, DEFAULT_CONFIG.showPhysicalPageNumber);
+		merged.papersizeWidth = parseNumber(merged.papersizeWidth, DEFAULT_CONFIG.papersizeWidth);
+		merged.papersizeHeight = parseNumber(merged.papersizeHeight, DEFAULT_CONFIG.papersizeHeight);
+		merged.paperSize = parseString(merged.paperSize, DEFAULT_CONFIG.paperSize);
+		merged.orientation = parseString(merged.orientation, DEFAULT_CONFIG.orientation);
+		merged.dpi = parseNumber(merged.dpi, DEFAULT_CONFIG.dpi);
+		if (!Number.isFinite(merged.dpi) || merged.dpi <= 0) merged.dpi = DEFAULT_CONFIG.dpi;
+		const overrideHas = (key) => Object.prototype.hasOwnProperty.call(overrides, key) && overrides[key] !== "";
+		const manualWidthProvided = Object.prototype.hasOwnProperty.call(legacy, "papersizeWidth") || Object.prototype.hasOwnProperty.call(datasetConfig, "papersizeWidth") || overrideHas("papersizeWidth");
+		const manualHeightProvided = Object.prototype.hasOwnProperty.call(legacy, "papersizeHeight") || Object.prototype.hasOwnProperty.call(datasetConfig, "papersizeHeight") || overrideHas("papersizeHeight");
+		if (!manualWidthProvided && !manualHeightProvided) {
+			const resolved = resolvePaperDimensions({
+				paperSize: merged.paperSize,
+				orientation: merged.orientation,
+				dpi: merged.dpi
+			});
+			if (resolved) {
+				merged.papersizeWidth = resolved.width;
+				merged.papersizeHeight = resolved.height;
+			}
+		}
+		[
+			"papersizeWidth",
+			"papersizeHeight",
+			"heightOfDummyRowItem"
+		].forEach((key) => {
+			if (merged[key] <= 0) merged[key] = DEFAULT_CONFIG[key];
+		});
+		return merged;
+	}
+	var PADDT_CONFIG_DESCRIPTORS = [
+		{
+			key: "repeatPaddt",
+			datasetKey: "repeatPaddt",
+			legacyKey: "repeat_paddt",
+			defaultValue: true,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "insertPaddtDummyRowItems",
+			datasetKey: "insertPaddtDummyRowItems",
+			legacyKey: "insert_paddt_dummy_row_items",
+			defaultValue: true,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "paddtMaxWordsPerSegment",
+			datasetKey: "paddtMaxWordsPerSegment",
+			legacyKey: "paddt_max_words_per_segment",
+			defaultValue: 200,
+			parser: parseNumber
+		},
+		{
+			key: "repeatPaddtRowheader",
+			datasetKey: "repeatPaddtRowheader",
+			legacyKey: "repeat_paddt_rowheader",
+			defaultValue: true,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "paddtDebug",
+			datasetKey: "paddtDebug",
+			legacyKey: "paddt_debug",
+			defaultValue: false,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "repeatPaddtDocinfo",
+			datasetKey: "repeatPaddtDocinfo",
+			legacyKey: "repeat_paddt_docinfo",
+			defaultValue: true,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "repeatPaddtDocinfo002",
+			datasetKey: "repeatPaddtDocinfo002",
+			legacyKey: "repeat_paddt_docinfo002",
+			defaultValue: true,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "repeatPaddtDocinfo003",
+			datasetKey: "repeatPaddtDocinfo003",
+			legacyKey: "repeat_paddt_docinfo003",
+			defaultValue: true,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "repeatPaddtDocinfo004",
+			datasetKey: "repeatPaddtDocinfo004",
+			legacyKey: "repeat_paddt_docinfo004",
+			defaultValue: true,
+			parser: parseBooleanFlag
+		},
+		{
+			key: "repeatPaddtDocinfo005",
+			datasetKey: "repeatPaddtDocinfo005",
+			legacyKey: "repeat_paddt_docinfo005",
+			defaultValue: true,
+			parser: parseBooleanFlag
+		}
+	];
+	var DEFAULT_PADDT_CONFIG = PADDT_CONFIG_DESCRIPTORS.reduce(function(acc, d) {
+		acc[d.key] = d.defaultValue;
+		return acc;
+	}, {});
+	function getPaddtLegacyConfig() {
+		return readConfigFromLegacy(PADDT_CONFIG_DESCRIPTORS);
+	}
+	function getPaddtDatasetConfig(dataset) {
+		return readConfigFromDataset(PADDT_CONFIG_DESCRIPTORS, dataset);
+	}
+	/**
+	* 获取 paddt 配置（与主配置独立）(中文解释: paddt 独立配置读取)
+	*/
+	function getPaddtConfig(formEl, overrides) {
+		overrides = overrides || {};
+		var legacy = getPaddtLegacyConfig();
+		var datasetConfig = getPaddtDatasetConfig(formEl && formEl.dataset || {});
+		var merged = {};
+		for (var k in DEFAULT_PADDT_CONFIG) if (Object.prototype.hasOwnProperty.call(DEFAULT_PADDT_CONFIG, k)) merged[k] = DEFAULT_PADDT_CONFIG[k];
+		for (var k1 in legacy) if (Object.prototype.hasOwnProperty.call(legacy, k1)) merged[k1] = legacy[k1];
+		for (var k2 in datasetConfig) if (Object.prototype.hasOwnProperty.call(datasetConfig, k2)) merged[k2] = datasetConfig[k2];
+		for (var k3 in overrides) if (Object.prototype.hasOwnProperty.call(overrides, k3)) merged[k3] = overrides[k3];
+		PADDT_CONFIG_DESCRIPTORS.forEach(({ key, parser, defaultValue }) => {
+			merged[key] = parser(merged[key], defaultValue);
+		});
+		merged.paddtMaxWordsPerSegment = Math.floor(merged.paddtMaxWordsPerSegment);
+		if (!Number.isFinite(merged.paddtMaxWordsPerSegment) || merged.paddtMaxWordsPerSegment <= 0) merged.paddtMaxWordsPerSegment = DEFAULT_PADDT_CONFIG.paddtMaxWordsPerSegment;
+		return merged;
+	}
+	//#endregion
+	//#region src/printform/dummy.js
+	function parseDummyRowContent(html) {
+		const template = document.createElement("template");
+		template.innerHTML = html;
+		const elements = Array.from(template.content.children);
+		if (!elements.length) return null;
+		if (elements.length === 1 && ![
+			"TR",
+			"TD",
+			"TH",
+			"TBODY",
+			"THEAD",
+			"TFOOT"
+		].includes(elements[0].tagName)) return elements[0];
+		const table = document.createElement("table");
+		table.setAttribute("cellpadding", "0");
+		table.setAttribute("cellspacing", "0");
+		table.setAttribute("border", "0");
+		table.style.width = "100%";
+		table.style.tableLayout = "fixed";
+		elements.forEach((element) => table.appendChild(element));
+		return table;
+	}
+	function createDummyRowItem(config) {
+		let node;
+		if (config.customDummyRowItemContent) {
+			node = parseDummyRowContent(config.customDummyRowItemContent);
+			if (!node) throw new Error("customDummyRowItemContent must contain an element");
+		} else {
+			node = document.createElement("table");
+			node.setAttribute("cellspacing", "0");
+			node.setAttribute("cellpadding", "0");
+			node.style.cssText = "width:100%;border-collapse:separate;border-spacing:0;margin:0;padding:0;line-height:0;font-size:0";
+			node.innerHTML = `<tr style="height:${normalizeHeight(config.heightOfDummyRowItem)}px"><td style="border:0;padding:0;margin:0;line-height:0;font-size:0"></td></tr>`;
+		}
+		node.classList.add("dummy_row_item", "prowitem_dummy");
+		return node;
+	}
+	function appendMeasuredDummyRows(config, target, availableHeight, measure, before = null) {
+		if (!config.insertDummyRowItemWhileFormatTable || availableHeight <= 0) return 0;
+		const initialHeight = measure(target);
+		let usedHeight = 0;
+		const template = createDummyRowItem(config);
+		let maxRows = 1;
+		for (let index = 0; index < maxRows; index += 1) {
+			const node = template.cloneNode(true);
+			target.insertBefore(node, before);
+			const nextHeight = measure(target) - initialHeight;
+			const increment = nextHeight - usedHeight;
+			if (increment <= 0 || nextHeight > availableHeight) {
+				node.remove();
+				break;
+			}
+			usedHeight = nextHeight;
+			if (index === 0) maxRows = Math.floor(availableHeight / increment);
+		}
+		return usedHeight;
+	}
+	//#endregion
+	//#region src/printform/dom.js
+	function applyTableSizingReset(table) {
+		if (!table) return;
+		table.style.borderCollapse = "collapse";
+		table.style.borderSpacing = "0";
+		table.style.margin = "0";
+		table.style.padding = "0";
+		table.style.lineHeight = "0";
+		table.style.fontSize = "0";
+	}
+	function createDummyRowTable(config, height) {
+		const table = document.createElement("table");
+		table.className = "dummy_row";
+		table.setAttribute("width", `${config.papersizeWidth}px`);
+		table.setAttribute("cellspacing", "0");
+		table.setAttribute("cellpadding", "0");
+		applyTableSizingReset(table);
+		table.innerHTML = `<tr style="height:${height}px;"><td style="border:0px solid black;padding:0;margin:0;line-height:0;font-size:0;"></td></tr>`;
+		return table;
+	}
+	function appendDummyRow(config, target, diffHeight, before = null) {
+		const remaining = Math.max(0, diffHeight);
+		if (remaining <= 0) return;
+		target.insertBefore(createDummyRowTable(config, remaining), before);
+	}
+	function applyDummyRowItemsStep(config, container, heightPerPage, currentHeight, debug, before = null) {
+		if (!config.insertDummyRowItemWhileFormatTable) {
+			if (debug) console.log(`[printform] applyDummyRowItemsStep: SKIPPED (insertDummyRowItemWhileFormatTable=false)`);
+			return currentHeight;
+		}
+		const remaining = Math.max(0, heightPerPage - currentHeight);
+		if (debug) {
+			console.log(`[printform] applyDummyRowItemsStep:`);
+			console.log(`[printform]   heightPerPage: ${heightPerPage}px, currentHeight: ${currentHeight}px`);
+			console.log(`[printform]   remaining: ${remaining}px, itemHeight: ${config.heightOfDummyRowItem}px`);
+		}
+		if (remaining > 0) return currentHeight + appendMeasuredDummyRows(config, container, remaining, measureHeightRaw, before);
+		return currentHeight;
+	}
+	function applyDummyRowStep(config, container, heightPerPage, currentHeight, debug, before = null) {
+		if (!config.insertDummyRowWhileFormatTable) {
+			if (debug) console.log(`[printform] applyDummyRowStep: SKIPPED (insertDummyRowWhileFormatTable=false)`);
+			return currentHeight;
+		}
+		const remaining = Math.max(0, heightPerPage - currentHeight);
+		if (debug) {
+			console.log(`[printform] applyDummyRowStep:`);
+			console.log(`[printform]   heightPerPage: ${heightPerPage}px, currentHeight: ${currentHeight}px`);
+			console.log(`[printform]   remaining: ${remaining}px`);
+		}
+		if (remaining > 0) {
+			appendDummyRow(config, container, remaining, before);
+			if (debug) console.log(`[printform]   inserted 1 dummy_row with height: ${remaining}px`);
+			return currentHeight + remaining;
+		}
+		return currentHeight;
+	}
+	function applyFooterSpacerWithDummyStep(config, container, heightPerPage, currentHeight, skipDummyRowItems, debug, before = null) {
+		if (!config.insertDummyRowItemWhileFormatTable || !config.insertFooterSpacerWithDummyRowItemWhileFormatTable || skipDummyRowItems) {
+			if (debug) console.log(`[printform] applyFooterSpacerWithDummyStep: SKIPPED (flag=${config.insertFooterSpacerWithDummyRowItemWhileFormatTable}, skipDummy=${skipDummyRowItems})`);
+			return {
+				currentHeight,
+				skipFooterSpacer: false
+			};
+		}
+		const remaining = Math.max(0, heightPerPage - currentHeight);
+		let workingHeight = currentHeight;
+		if (debug) {
+			console.log(`[printform] applyFooterSpacerWithDummyStep:`);
+			console.log(`[printform]   heightPerPage: ${heightPerPage}px, currentHeight: ${currentHeight}px`);
+			console.log(`[printform]   remaining: ${remaining}px`);
+		}
+		if (remaining > 0) workingHeight += appendMeasuredDummyRows(config, container, remaining, measureHeightRaw, before);
+		return {
+			currentHeight: workingHeight,
+			skipFooterSpacer: true
+		};
+	}
+	function applyFooterSpacerStep(config, container, heightPerPage, currentHeight, footerState, spacerTemplate, debug, before = null) {
+		if (!config.insertFooterSpacerWhileFormatTable) {
+			if (debug) console.log(`[printform] applyFooterSpacerStep: SKIPPED (insertFooterSpacerWhileFormatTable=false)`);
+			return;
+		}
+		const clone = spacerTemplate.cloneNode(true);
+		let remaining = Math.max(0, heightPerPage - currentHeight);
+		const nonRepeating = footerState && footerState.nonRepeating ? footerState.nonRepeating : 0;
+		if (nonRepeating > 0) remaining -= nonRepeating;
+		const spacerHeight = Math.max(0, remaining);
+		clone.style.height = `${spacerHeight}px`;
+		container.insertBefore(clone, before);
+		if (debug) {
+			console.log(`[printform] applyFooterSpacerStep:`);
+			console.log(`[printform]   heightPerPage: ${heightPerPage}px, currentHeight: ${currentHeight}px`);
+			console.log(`[printform]   nonRepeatingFooter: ${nonRepeating}px`);
+			console.log(`[printform]   pfooter_spacer height: ${spacerHeight}px`);
+		}
+	}
+	function markAsProcessed(element, baseClass) {
+		if (!element || !baseClass) return;
+		if (element.classList.contains(`${baseClass}_processed`)) return;
+		element.classList.remove(baseClass);
+		element.classList.add(`${baseClass}_processed`);
+	}
+	function measureHeight(element) {
+		if (!element) return 0;
+		element.offsetHeight;
+		const rect = element.getBoundingClientRect ? element.getBoundingClientRect() : null;
+		const rectHeight = rect && Number.isFinite(rect.height) ? rect.height : 0;
+		let baseHeight = rectHeight > 0 ? rectHeight : element.offsetHeight;
+		if (baseHeight === 0) {
+			const originalDisplay = element.style.display;
+			const originalVisibility = element.style.visibility;
+			const originalPosition = element.style.position;
+			element.style.display = "block";
+			element.style.visibility = "hidden";
+			element.style.position = "absolute";
+			const tempRect = element.getBoundingClientRect ? element.getBoundingClientRect() : null;
+			const tempRectHeight = tempRect && Number.isFinite(tempRect.height) ? tempRect.height : 0;
+			baseHeight = tempRectHeight > 0 ? tempRectHeight : element.offsetHeight || 0;
+			element.style.display = originalDisplay;
+			element.style.visibility = originalVisibility;
+			element.style.position = originalPosition;
+		}
+		const view = element.ownerDocument && element.ownerDocument.defaultView || (typeof window !== "undefined" ? window : null);
+		if (!view || !view.getComputedStyle) return normalizeHeight(baseHeight);
+		const style = view.getComputedStyle(element);
+		const marginTop = Number.parseFloat(style.marginTop) || 0;
+		const marginBottom = Number.parseFloat(style.marginBottom) || 0;
+		return normalizeHeight(baseHeight + marginTop + marginBottom);
+	}
+	function measureHeightRaw(element) {
+		if (!element) return 0;
+		const rect = element.getBoundingClientRect ? element.getBoundingClientRect() : null;
+		const baseHeight = rect && Number.isFinite(rect.height) ? rect.height : element.offsetHeight || 0;
+		const view = element.ownerDocument && element.ownerDocument.defaultView || (typeof window !== "undefined" ? window : null);
+		if (!view || !view.getComputedStyle) return Number.isFinite(baseHeight) ? Math.max(0, baseHeight) : 0;
+		const style = view.getComputedStyle(element);
+		const marginTop = Number.parseFloat(style.marginTop) || 0;
+		const marginBottom = Number.parseFloat(style.marginBottom) || 0;
+		const total = baseHeight + marginTop + marginBottom;
+		return Number.isFinite(total) ? Math.max(0, total) : 0;
+	}
+	function createPageBreakDivider(extraClassNames) {
+		const div = document.createElement("div");
+		div.classList.add("div_page_break_before");
+		div.setAttribute("style", "page-break-before: always; font-size: 0pt; height: 0px;");
+		const globalScope = typeof window !== "undefined" ? window : globalThis;
+		const resolvedClassNames = typeof extraClassNames === "string" && extraClassNames.trim() ? extraClassNames : globalScope && typeof globalScope.__printFormDividerClassAppend === "string" ? globalScope.__printFormDividerClassAppend : "";
+		if (resolvedClassNames) resolvedClassNames.split(/\s+/).filter(Boolean).forEach((className) => div.classList.add(className));
+		return div;
+	}
+	function appendClone(target, element, logFn, label) {
+		if (!element) return null;
+		const clone = element.cloneNode(true);
+		target.appendChild(clone);
+		if (logFn) logFn(`append ${label}`);
+		return clone;
+	}
+	function appendRowItem(target, element, logFn, index, label) {
+		if (!element) return null;
+		const clone = element.cloneNode(true);
+		target.appendChild(clone);
+		if (logFn) logFn(`append ${label || "prowitem"} ${index}`);
+		return clone;
+	}
+	var DomHelpers = {
+		markAsProcessed,
+		measureHeight,
+		measureHeightRaw,
+		createPageBreakDivider,
+		appendClone,
+		appendRowItem,
+		createDummyRowTable
+	};
+	//#endregion
+	//#region src/printform/formatter/pages.js
+	function buildDummySpacer(config, remaining, debug) {
+		if (config.customDummySpacerContent) {
+			const template = document.createElement("template");
+			template.innerHTML = config.customDummySpacerContent.trim();
+			const elements = Array.from(template.content.childNodes).filter((node) => node.nodeType === Node.ELEMENT_NODE);
+			if (elements.length === 1) {
+				const spacer = elements[0];
+				spacer.classList.add("dummy_spacer");
+				spacer.setAttribute("aria-hidden", "true");
+				if (spacer.tagName !== "TABLE") spacer.style.display = "block";
+				spacer.style.width = "100%";
+				spacer.style.height = `${remaining}px`;
+				spacer.style.margin = "0";
+				spacer.style.padding = "0";
+				return spacer;
+			}
+			if (debug) console.log("[printform] customDummySpacerContent ignored: template must have exactly 1 root element.");
+		}
+		const spacer = document.createElement("div");
+		spacer.classList.add("dummy_spacer");
+		spacer.setAttribute("aria-hidden", "true");
+		if (spacer.tagName !== "TABLE") spacer.style.display = "block";
+		spacer.style.width = "100%";
+		spacer.style.height = `${remaining}px`;
+		spacer.style.margin = "0";
+		spacer.style.padding = "0";
+		return spacer;
+	}
+	function attachPageMethods(FormatterClass) {
+		FormatterClass.prototype.initializeOutputContainer = function initializeOutputContainer() {
+			const container = this.formEl.cloneNode(false);
+			container.classList.remove("printform");
+			container.classList.add("printform_formatter");
+			container.style.webkitTextSizeAdjust = "100%";
+			container.style.textSizeAdjust = "100%";
+			this.formEl.parentNode.insertBefore(container, this.formEl);
+			return container;
+		};
+		FormatterClass.prototype.initializePhysicalWrapper = function initializePhysicalWrapper(outputContainer) {
+			if (this.currentPhysicalWrapper) {
+				outputContainer.appendChild(DomHelpers.createPageBreakDivider());
+				this.currentPhysicalPage += 1;
+			} else this.currentPhysicalPage = 1;
+			const wrapper = document.createElement("div");
+			wrapper.classList.add("physical_page_wrapper");
+			wrapper.style.display = "flex";
+			wrapper.style.flexDirection = "column";
+			wrapper.style.alignItems = "flex-start";
+			wrapper.style.width = `${this.config.papersizeWidth}px`;
+			outputContainer.appendChild(wrapper);
+			this.currentPhysicalWrapper = wrapper;
+			this.pagesInCurrentPhysical = 0;
+			return wrapper;
+		};
+		FormatterClass.prototype.ensureCurrentPageContainer = function ensureCurrentPageContainer(outputContainer) {
+			if (!this.currentPhysicalWrapper) this.initializePhysicalWrapper(outputContainer);
+			if (!this.currentPageContainer) this.createNewLogicalPage(outputContainer);
+			return this.currentPageContainer;
+		};
+		FormatterClass.prototype.createNewLogicalPage = function createNewLogicalPage(outputContainer) {
+			if (!this.currentPhysicalWrapper || this.pagesInCurrentPhysical >= this.nUp) this.initializePhysicalWrapper(outputContainer);
+			const page = document.createElement("div");
+			page.classList.add("printform_page");
+			page.style.width = `${this.config.papersizeWidth}px`;
+			if (this.nUp > 1) page.style.setProperty("margin", "0", "important");
+			this.currentPhysicalWrapper.appendChild(page);
+			this.currentPageContainer = page;
+			this.pagesInCurrentPhysical += 1;
+			this.logicalPageToPhysicalPage[this.currentPage] = this.currentPhysicalPage;
+			return page;
+		};
+		FormatterClass.prototype.getCurrentPageContainer = function getCurrentPageContainer(outputContainer) {
+			return this.ensureCurrentPageContainer(outputContainer);
+		};
+		/**
+		* Finalize the height of a page by calculating its actual content height
+		* and setting it precisely instead of relying on min-height.
+		* This ensures accurate page dimensions for printing.
+		*/
+		FormatterClass.prototype.finalizePageHeight = function finalizePageHeight(pageContainer) {
+			if (!pageContainer) return;
+			const configuredHeight = this.config.papersizeHeight;
+			const fillPageHeightAfterFooter = this.config.fillPageHeightAfterFooter !== false;
+			let appendedSpacerHeight = 0;
+			const formatPx = (value) => {
+				if (!Number.isFinite(value)) return "0";
+				return String(Math.round(value * 100) / 100);
+			};
+			if (fillPageHeightAfterFooter) {
+				const currentHeight = DomHelpers.measureHeightRaw(pageContainer);
+				const remaining = Math.max(0, configuredHeight - currentHeight);
+				if (remaining > .01) {
+					const spacer = buildDummySpacer(this.config, remaining, this.debug);
+					const footerSelectors = FOOTER_VARIANTS.map((variant) => `.${variant.className}_processed`).concat([`.${FOOTER_LOGO_VARIANT.className}_processed`, `.${FOOTER_PAGENUM_VARIANT.className}_processed`]);
+					const firstFooter = pageContainer.querySelector(footerSelectors.join(", "));
+					if (firstFooter && firstFooter.parentNode === pageContainer) pageContainer.insertBefore(spacer, firstFooter);
+					else pageContainer.appendChild(spacer);
+					appendedSpacerHeight = remaining;
+				}
+			}
+			const actualHeight = DomHelpers.measureHeightRaw(pageContainer);
+			if (actualHeight > configuredHeight + .01) throw new RangeError(`Printform logical page exceeds configured height (${actualHeight}px > ${configuredHeight}px); unsplittable content or chrome does not fit`);
+			if (this.debug) {
+				console.log(`\n[printform] ========== PAGE HEIGHT CALCULATION ==========`);
+				console.log(`[printform] Configured page height: ${configuredHeight}px`);
+				console.log(`[printform] -------------------------------------------`);
+				const children = Array.from(pageContainer.children);
+				let cumulativeHeight = 0;
+				console.log(`[printform] Elements breakdown (${children.length} elements):`);
+				children.forEach((child, index) => {
+					const childHeight = DomHelpers.measureHeightRaw(child);
+					cumulativeHeight += childHeight;
+					const className = child.className || "(no class)";
+					const tagName = child.tagName.toLowerCase();
+					console.log(`[printform]   ${index + 1}. <${tagName}.${className}>`);
+					console.log(`[printform]      Height: ${formatPx(childHeight)}px`);
+					console.log(`[printform]      Cumulative: ${formatPx(cumulativeHeight)}px`);
+					console.log(`[printform]      Remaining: ${formatPx(Math.max(0, configuredHeight - cumulativeHeight))}px`);
+					if (childHeight > configuredHeight * .5) console.log(`[printform]      ⚠️  WARNING: Element height is > 50% of page height`);
+				});
+				console.log(`[printform] -------------------------------------------`);
+				console.log(`[printform] Total content height: ${formatPx(cumulativeHeight)}px`);
+				if (cumulativeHeight < configuredHeight) {
+					const shortfall = configuredHeight - cumulativeHeight;
+					console.log(`[printform] ✓ Content fits (${formatPx(shortfall)}px under limit)`);
+				} else if (cumulativeHeight > configuredHeight) {
+					const overflow = cumulativeHeight - configuredHeight;
+					console.log(`[printform] ⚠️  Content overflow (${formatPx(overflow)}px over limit)`);
+				} else console.log(`[printform] ✓ Perfect fit (exactly matches configured height)`);
+				if (appendedSpacerHeight > 0) console.log(`[printform] ✓ Final spacer appended: ${formatPx(appendedSpacerHeight)}px`);
+			}
+			if (this.debug) {
+				const actualHeight = DomHelpers.measureHeightRaw(pageContainer);
+				console.log(`[printform] -------------------------------------------`);
+				console.log(`[printform] Actual measured height: ${formatPx(actualHeight)}px`);
+				console.log(`[printform] ℹ️  Height NOT set - using natural content height`);
+				console.log(`[printform] ===============================================\n`);
+			}
+		};
+	}
+	//#endregion
+	//#region src/printform/text.js
+	var ROW_SELECTOR = ".prowitem, .ptac-rowitem, .paddt-rowitem";
+	function wordCeilingEnd(points, start, maxWords) {
+		maxWords = Math.floor(Number(maxWords));
+		if (!Number.isFinite(maxWords) || maxWords <= 0) return points.length - 1;
+		if (start >= points.length - 1) return start;
+		const ceiling = points[start].wordCount - (points[start].inWord ? 1 : 0) + maxWords;
+		let end = start + 1;
+		while (end < points.length - 1 && points[end + 1].wordCount <= ceiling) end += 1;
+		return end;
+	}
+	//#endregion
+	//#region src/printform/formatter/sections.js
+	function attachSectionMethods(FormatterClass) {
+		FormatterClass.prototype.collectSections = function collectSections() {
+			this.expandPaddtSegments();
+			this.expandPtacSegments();
+			const docInfos = DOCINFO_VARIANTS.map((variant) => {
+				const element = this.formEl.querySelector(`.${variant.className}`);
+				if (!element) return null;
+				return {
+					key: variant.key,
+					className: variant.className,
+					repeatFlag: variant.repeatFlag,
+					element
+				};
+			}).filter(Boolean);
+			const footerVariants = FOOTER_VARIANTS.map((variant) => {
+				const element = this.formEl.querySelector(`.${variant.className}`);
+				if (!element) return null;
+				return {
+					key: variant.key,
+					className: variant.className,
+					repeatFlag: variant.repeatFlag,
+					element
+				};
+			}).filter(Boolean);
+			const allRows = Array.from(this.formEl.querySelectorAll(ROW_SELECTOR));
+			const paddtRows = allRows.filter((row) => this.isPaddtRow(row));
+			const mainRows = allRows.filter((row) => !this.isPaddtRow(row));
+			const rowHeaders = Array.from(this.formEl.querySelectorAll(".prowheader"));
+			const rowHeadersById = Object.create(null);
+			rowHeaders.forEach((header) => {
+				const tableId = this.getRowTableId(header);
+				if (!rowHeadersById[tableId]) rowHeadersById[tableId] = header;
+			});
+			this.paddtRows = paddtRows;
+			return {
+				header: this.formEl.querySelector(".pheader"),
+				docInfos,
+				rowHeader: rowHeaders[0] || null,
+				rowHeaders,
+				rowHeadersById,
+				footerVariants,
+				footerLogo: this.formEl.querySelector(`.${FOOTER_LOGO_VARIANT.className}`),
+				footerPagenum: this.formEl.querySelector(`.${FOOTER_PAGENUM_VARIANT.className}`),
+				rows: mainRows
+			};
+		};
+		FormatterClass.prototype.measureSections = function measureSections(sections) {
+			const heights = {
+				header: DomHelpers.measureHeight(sections.header),
+				docInfos: {},
+				rowHeader: DomHelpers.measureHeight(sections.rowHeader),
+				rowHeaders: Object.assign(Object.create(null), Object.fromEntries(Object.entries(sections.rowHeadersById).map(([tableId, header]) => [tableId, DomHelpers.measureHeight(header)]))),
+				footerVariants: {},
+				footerLogo: DomHelpers.measureHeight(sections.footerLogo),
+				footerPagenum: DomHelpers.measureHeight(sections.footerPagenum)
+			};
+			sections.docInfos.forEach((docInfo) => {
+				heights.docInfos[docInfo.key] = DomHelpers.measureHeight(docInfo.element);
+			});
+			sections.footerVariants.forEach((footer) => {
+				heights.footerVariants[footer.key] = DomHelpers.measureHeight(footer.element);
+			});
+			return heights;
+		};
+		FormatterClass.prototype.markSectionsProcessed = function markSectionsProcessed(sections) {
+			DomHelpers.markAsProcessed(sections.header, "pheader");
+			sections.docInfos.forEach((docInfo) => {
+				DomHelpers.markAsProcessed(docInfo.element, docInfo.className);
+			});
+			(sections.rowHeaders || [sections.rowHeader]).forEach((header) => DomHelpers.markAsProcessed(header, "prowheader"));
+			sections.footerVariants.forEach((footer) => {
+				DomHelpers.markAsProcessed(footer.element, footer.className);
+			});
+			DomHelpers.markAsProcessed(sections.footerLogo, FOOTER_LOGO_VARIANT.className);
+			DomHelpers.markAsProcessed(sections.footerPagenum, FOOTER_PAGENUM_VARIANT.className);
+		};
+		FormatterClass.prototype.createFooterSpacerTemplate = function createFooterSpacerTemplate() {
+			const spacer = document.createElement("div");
+			spacer.classList.add("pfooter_spacer", "paper_width");
+			spacer.style.height = "0px";
+			return spacer;
+		};
+	}
+	//#endregion
+	//#region src/printform/formatter/row-types.js
+	function attachRowTypeMethods(FormatterClass) {
+		FormatterClass.prototype.isPaddtRow = function isPaddtRow(row) {
+			if (!row) return false;
+			return row.classList.contains("paddt_segment") || row.classList.contains("paddt") || row.classList.contains("paddt-rowitem") || row.classList.contains("paddt-rowitem_processed");
+		};
+		FormatterClass.prototype.isPtacRow = function isPtacRow(row) {
+			if (!row) return false;
+			return row.classList.contains("ptac_segment") || row.classList.contains("ptac") || row.classList.contains("ptac-rowitem") || row.classList.contains("ptac-rowitem_processed");
+		};
+		FormatterClass.prototype.isSubtotalRow = function isSubtotalRow(row) {
+			if (!row) return false;
+			return row.classList.contains("prowitem_subtotal");
+		};
+		FormatterClass.prototype.isFooterRow = function isFooterRow(row) {
+			if (!row) return false;
+			return row.classList.contains("prowitem_footer");
+		};
+		FormatterClass.prototype.getRowBaseClass = function getRowBaseClass(row) {
+			if (!row) return "prowitem";
+			if (this.isPaddtRow(row)) return "paddt-rowitem";
+			return this.isPtacRow(row) ? "ptac-rowitem" : "prowitem";
+		};
+		FormatterClass.prototype.getRowTableId = function getRowTableId(row) {
+			return row?.getAttribute?.("data-pf-table-id") || row?.getAttribute?.("data-pf-table") || "default";
+		};
+		FormatterClass.prototype.shouldSkipRowHeaderForRow = function shouldSkipRowHeaderForRow(row) {
+			if (!row) return false;
+			if (row.dataset?.pfColumns === "2") return true;
+			if (row.classList.contains("without_prowheader") || row.classList.contains("tb_without_rowheader")) return true;
+			if (this.isPtacRow(row)) {
+				if (this.config.repeatPtacRowheader) return false;
+				return true;
+			}
+			if (this.isPaddtRow(row)) {
+				if (this.paddtConfig && this.paddtConfig.repeatPaddtRowheader) return false;
+				return true;
+			}
+			return false;
+		};
+		FormatterClass.prototype.shouldSkipDummyRowItemsForContext = function shouldSkipDummyRowItemsForContext(pageContext) {
+			return Boolean(pageContext && (pageContext.isPtacPage && !this.config.insertPtacDummyRowItems || pageContext.isPaddtPage && !(this.paddtConfig && this.paddtConfig.insertPaddtDummyRowItems)));
+		};
+	}
+	//#endregion
+	//#region src/printform/formatter/row-header-policy.js
+	function flag(value, fallback = true) {
+		if (value === void 0 || value === null || value === "") return fallback;
+		return [
+			"1",
+			"true",
+			"yes",
+			"y"
+		].includes(String(value).trim().toLowerCase());
+	}
+	function hasTableMap(sections) {
+		return Object.keys(sections?.rowHeadersById || {}).length > 0;
+	}
+	function shouldCarryOneTimeTableHeader(formatter, container, sections, tableId) {
+		const keepWithRow = formatter.getSectionRowHeader(sections, tableId)?.dataset?.pfKeepWithNext === "true";
+		if (formatter.isRowHeaderRepeated(sections, tableId) && !keepWithRow) return false;
+		return !Array.from(container.querySelectorAll(".prowitem_processed, .ptac-rowitem_processed, .paddt-rowitem_processed")).some((row) => formatter.getRowTableId(row) === tableId);
+	}
+	function attachRowHeaderPolicyMethods(FormatterClass) {
+		FormatterClass.prototype.getSectionRowHeader = function getSectionRowHeader(sections, tableId = "default") {
+			const rowHeadersById = sections?.rowHeadersById || {};
+			if (Object.prototype.hasOwnProperty.call(rowHeadersById, tableId)) return rowHeadersById[tableId];
+			if (hasTableMap(sections)) return null;
+			return sections?.rowHeader || null;
+		};
+		FormatterClass.prototype.isRowHeaderRepeated = function isRowHeaderRepeated(sections, tableId = "default") {
+			const header = this.getSectionRowHeader(sections, tableId);
+			if (!header) return false;
+			return flag(typeof header.getAttribute === "function" ? header.getAttribute("data-pf-repeat-rowheader") : void 0, Boolean(this.config.repeatRowheader));
+		};
+		FormatterClass.prototype.maxRepeatingRowHeaderHeight = function maxRepeatingRowHeaderHeight(sections, heights) {
+			const values = (sections?.rowHeaders?.length ? sections.rowHeaders : [sections?.rowHeader].filter(Boolean)).filter((header) => this.isRowHeaderRepeated(sections, this.getRowTableId?.(header) || "default")).map((header) => {
+				const tableId = this.getRowTableId?.(header) || "default";
+				return heights?.rowHeaders?.[tableId] ?? heights?.rowHeader ?? 0;
+			});
+			return values.length ? Math.max(...values) : 0;
+		};
+	}
+	//#endregion
+	//#region src/printform/formatter/segments-paddt.js
+	function attachPaddtSegmentMethods(FormatterClass) {
+		FormatterClass.prototype.expandPaddtSegments = function expandPaddtSegments() {
+			if (this.formEl.dataset.paddtExpanded === "true") return;
+			this.formEl.querySelectorAll(".paddt").forEach((row) => {
+				if (row.dataset.paddtSegment === "true") return;
+				row.classList.add("paddt-rowitem", "paddt_segment");
+				row.dataset.paddtSegment = "true";
+			});
+			this.formEl.dataset.paddtExpanded = "true";
+		};
+	}
+	//#endregion
+	//#region src/printform/formatter/segments-ptac.js
+	function attachPtacSegmentMethods(FormatterClass) {
+		FormatterClass.prototype.expandPtacSegments = function expandPtacSegments() {
+			if (this.formEl.dataset.ptacExpanded === "true") return;
+			this.formEl.querySelectorAll(".ptac").forEach((row) => {
+				if (row.dataset.ptacSegment === "true") return;
+				row.classList.add("ptac-rowitem", "ptac_segment");
+				row.dataset.ptacSegment = "true";
+			});
+			this.formEl.dataset.ptacExpanded = "true";
+		};
+	}
+	//#endregion
+	//#region src/printform/formatter/page-chrome.js
+	var pageClones = /* @__PURE__ */ new WeakMap();
+	function appendPageChromeOnce(container, source, logFn, label) {
+		if (!source) return null;
+		let clones = pageClones.get(container);
+		if (!clones) {
+			clones = /* @__PURE__ */ new WeakMap();
+			pageClones.set(container, clones);
+		}
+		if (clones.get(source)?.parentNode === container) return null;
+		const clone = DomHelpers.appendClone(container, source, logFn, label);
+		if (clone) clones.set(source, clone);
+		return clone;
+	}
+	//#endregion
+	//#region src/printform/formatter/rendering.js
+	function attachRenderingMethods(FormatterClass) {
+		if (!FormatterClass.prototype.getSectionRowHeader) attachRowHeaderPolicyMethods(FormatterClass);
+		FormatterClass.prototype.ensureFirstPageSections = function ensureFirstPageSections(container, sections, heights, logFn, skipRowHeader, tableId = "default") {
+			let consumedHeight = 0;
+			if (sections.header) {
+				const clone = appendPageChromeOnce(container, sections.header, logFn, "pheader");
+				this.registerPageNumberClone(clone);
+				if (clone && !this.config.repeatHeader) consumedHeight += heights.header;
+			}
+			sections.docInfos.forEach((docInfo) => {
+				const clone = appendPageChromeOnce(container, docInfo.element, logFn, docInfo.className);
+				this.registerPageNumberClone(clone);
+				if (clone && !this.config[docInfo.repeatFlag]) consumedHeight += heights.docInfos[docInfo.key] || 0;
+			});
+			const rowHeader = this.getSectionRowHeader(sections, tableId);
+			if (rowHeader && !skipRowHeader) {
+				const clone = appendPageChromeOnce(container, rowHeader, logFn, "prowheader");
+				(this.seenTableHeaders ||= /* @__PURE__ */ new Set()).add(tableId);
+				this.registerPageNumberClone(clone);
+				if (clone && !this.isRowHeaderRepeated(sections, tableId)) consumedHeight += heights.rowHeaders?.[tableId] ?? heights.rowHeader ?? 0;
+			}
+			return consumedHeight;
+		};
+		FormatterClass.prototype.appendRepeatingSections = function appendRepeatingSections(container, sections, logFn, skipRowHeader, tableId = "default") {
+			if (this.config.repeatHeader) this.registerPageNumberClone(appendPageChromeOnce(container, sections.header, logFn, "pheader"));
+			sections.docInfos.forEach((docInfo) => {
+				if (this.config[docInfo.repeatFlag]) {
+					const clone = appendPageChromeOnce(container, docInfo.element, logFn, docInfo.className);
+					this.registerPageNumberClone(clone);
+				}
+			});
+			const rowHeader = this.getSectionRowHeader(sections, tableId);
+			if (this.isRowHeaderRepeated(sections, tableId) && rowHeader && !skipRowHeader) {
+				this.registerPageNumberClone(appendPageChromeOnce(container, rowHeader, logFn, "prowheader"));
+				(this.seenTableHeaders ||= /* @__PURE__ */ new Set()).add(tableId);
+			}
+		};
+		FormatterClass.prototype.ensureActiveTableHeader = function ensureActiveTableHeader(container, sections, logFn, tableId, skipRowHeader = false) {
+			if (skipRowHeader) return null;
+			const seen = this.seenTableHeaders ||= /* @__PURE__ */ new Set();
+			if (seen.has(tableId) && !this.isRowHeaderRepeated(sections, tableId)) return null;
+			const rowHeader = this.getSectionRowHeader(sections, tableId);
+			if (!rowHeader) return null;
+			if (Array.from(container.querySelectorAll(".prowheader_processed")).some((node) => this.getRowTableId(node) === tableId)) return null;
+			const clone = appendPageChromeOnce(container, rowHeader, logFn, "prowheader");
+			if (clone) seen.add(tableId);
+			this.registerPageNumberClone(clone);
+			return clone;
+		};
+		FormatterClass.prototype.registerPageNumberClone = function registerPageNumberClone(node) {
+			if (!node) return false;
+			let registered = false;
+			if (this.showLogicalPageNumber) {
+				if (node.matches?.("[data-page-number], [data-page-total], [data-page-number-container]") || node.querySelector("[data-page-number], [data-page-total], [data-page-number-container]") || node.classList.contains("pfooter_pagenum_processed")) {
+					updatePageNumberContent(node, this.currentPage, null);
+					this.logicalPageNumberClones.push({
+						node,
+						pageNumber: this.currentPage
+					});
+					registered = true;
+				}
+			}
+			if (this.showPhysicalPageNumber) {
+				if (node.matches?.("[data-physical-page-number], [data-physical-page-total], [data-physical-page-number-container]") || node.querySelector("[data-physical-page-number], [data-physical-page-total], [data-physical-page-number-container]")) {
+					const physicalPage = this.logicalPageToPhysicalPage[this.currentPage] || this.currentPhysicalPage || 1;
+					updatePhysicalPageNumberContent(node, physicalPage, null);
+					this.physicalPageNumberClones.push({
+						node,
+						pageNumber: physicalPage
+					});
+					registered = true;
+				}
+			}
+			return registered;
+		};
+		FormatterClass.prototype.appendRepeatingFooters = function appendRepeatingFooters(container, sections, logFn) {
+			sections.footerVariants.forEach((footer) => {
+				if (this.config[footer.repeatFlag]) this.registerPageNumberClone(DomHelpers.appendClone(container, footer.element, logFn, footer.className));
+			});
+			if (this.config.repeatFooterLogo) this.registerPageNumberClone(DomHelpers.appendClone(container, sections.footerLogo, logFn, FOOTER_LOGO_VARIANT.className));
+			if (this.config.repeatFooterPagenum) this.appendFooterPageNumber(container, sections, logFn);
+		};
+		FormatterClass.prototype.appendFinalFooters = function appendFinalFooters(container, sections, logFn) {
+			sections.footerVariants.forEach((footer) => {
+				this.registerPageNumberClone(DomHelpers.appendClone(container, footer.element, logFn, footer.className));
+			});
+			this.registerPageNumberClone(DomHelpers.appendClone(container, sections.footerLogo, logFn, FOOTER_LOGO_VARIANT.className));
+			this.appendFooterPageNumber(container, sections, logFn);
+		};
+		FormatterClass.prototype.appendFooterPageNumber = function appendFooterPageNumber(container, sections, logFn) {
+			if (!sections.footerPagenum) return;
+			const clone = sections.footerPagenum.cloneNode(true);
+			container.appendChild(clone);
+			this.registerPageNumberClone(clone);
+			if (logFn) logFn(`append ${FOOTER_PAGENUM_VARIANT.className} page ${this.currentPage}`);
+		};
+		FormatterClass.prototype.updatePageNumberTotals = function updatePageNumberTotals() {
+			if (!this.logicalPageNumberClones.length && !this.physicalPageNumberClones.length) return;
+			const totalLogicalPages = this.currentPage;
+			const totalPhysicalPages = this.currentPhysicalPage || 1;
+			this.logicalPageNumberClones.forEach((entry) => {
+				updatePageNumberContent(entry.node, entry.pageNumber, totalLogicalPages);
+			});
+			this.physicalPageNumberClones.forEach((entry) => {
+				updatePhysicalPageNumberContent(entry.node, entry.pageNumber, totalPhysicalPages);
+			});
+		};
+	}
+	//#endregion
+	//#region src/printform/formatter/pagination-context.js
+	function attachPaginationContextMethods(FormatterClass) {
+		FormatterClass.prototype.initializePageContext = function initializePageContext(heightPerPage) {
+			return {
+				baseLimit: heightPerPage,
+				limit: heightPerPage,
+				skipRowHeader: false,
+				tableId: "default",
+				rowHeaderHeight: 0,
+				isPtacPage: false,
+				isPaddtPage: false,
+				repeatingHeight: 0
+			};
+		};
+		FormatterClass.prototype.refreshPageContextForRow = function refreshPageContextForRow(pageContext, row, heights, sections) {
+			if (!pageContext) return pageContext;
+			const skipRowHeader = this.shouldSkipRowHeaderForRow(row);
+			const tableId = this.getRowTableId(row);
+			const rowHeaderHeight = this.getSectionRowHeader(sections, tableId) ? heights.rowHeaders?.[tableId] ?? heights.rowHeader ?? 0 : 0;
+			pageContext.skipRowHeader = skipRowHeader;
+			pageContext.tableId = tableId;
+			pageContext.rowHeaderHeight = rowHeaderHeight;
+			pageContext.isPtacPage = this.isPtacRow(row);
+			pageContext.isPaddtPage = this.isPaddtRow(row);
+			const reservedHeader = this.maxRepeatingRowHeaderHeight(sections, heights);
+			const activeRepeatedHeader = !skipRowHeader && this.isRowHeaderRepeated(sections, tableId) ? rowHeaderHeight : 0;
+			pageContext.limit = pageContext.baseLimit + reservedHeader - activeRepeatedHeader;
+			return pageContext;
+		};
+		FormatterClass.prototype.computeRepeatingHeightForPage = function computeRepeatingHeightForPage(sections, heights, skipRowHeader, tableId = "default") {
+			let total = 0;
+			if (this.config.repeatHeader && sections.header) total += heights.header || 0;
+			sections.docInfos.forEach((docInfo) => {
+				if (this.config[docInfo.repeatFlag]) total += heights.docInfos[docInfo.key] || 0;
+			});
+			const rowHeader = this.getSectionRowHeader(sections, tableId);
+			if (this.isRowHeaderRepeated(sections, tableId) && rowHeader && !skipRowHeader) total += heights.rowHeaders?.[tableId] ?? heights.rowHeader ?? 0;
+			return normalizeHeight(total);
+		};
+		FormatterClass.prototype.measureContentHeight = function measureContentHeight(container, repeatingHeight) {
+			const total = DomHelpers.measureHeightRaw(container);
+			return Math.max(0, total - (repeatingHeight || 0));
+		};
+	}
+	//#endregion
+	//#region src/printform/formatter/pagination-dummy.js
+	function attachPaginationDummyMethods(FormatterClass) {
+		FormatterClass.prototype.insertFooterDummyRows = function insertFooterDummyRows(container, pageContext, currentHeight, reservedHeight) {
+			if (!this.config.insertDummyRowItemWhileFormatTable) return currentHeight;
+			const availableSpace = pageContext.limit - currentHeight - reservedHeight;
+			appendMeasuredDummyRows(this.config, container, availableSpace, DomHelpers.measureHeightRaw);
+			return this.measureContentHeight(container, pageContext.repeatingHeight);
+		};
+	}
+	//#endregion
+	//#region src/printform/formatter/pagination-render-special.js
+	function renderSpecialRow(formatter, context) {
+		const { outputContainer, sections, heights, footerState, footerSpacerTemplate, logFn, pageContext, row, nextRow, index, currentHeight: startingHeight, hasFooterCombo, isPtacRow, isPaddtRow, baseClass, footerBaseClass } = context;
+		const footerRow = hasFooterCombo ? nextRow : null;
+		let currentHeight = startingHeight;
+		const priorHeight = currentHeight;
+		const isSubtotal = formatter.isSubtotalRow(row);
+		formatter.isFooterRow(row);
+		const footerLabel = hasFooterCombo ? "subtotal+footer" : isSubtotal ? "subtotal" : "footer";
+		if (formatter.debug) console.log(`[printform]   >> ${footerLabel.toUpperCase()} ROW detected at row[${index}]`);
+		if (row.classList.contains("tb_page_break_before")) {
+			if (formatter.debug) console.log(`[printform]   >> PAGE BREAK (tb_page_break_before) at row[${index}]`);
+			const skipDummyRowItems = formatter.shouldSkipDummyRowItemsForContext(pageContext);
+			const nextSkipRowHeader = formatter.shouldSkipRowHeaderForRow(row);
+			currentHeight = formatter.prepareNextPage(outputContainer, sections, logFn, pageContext.limit, currentHeight, footerState, footerSpacerTemplate, nextSkipRowHeader, skipDummyRowItems, pageContext.repeatingHeight, formatter.getRowTableId(row));
+			formatter.refreshPageContextForRow(pageContext, row, heights, sections);
+			const container = formatter.getCurrentPageContainer(outputContainer);
+			pageContext.repeatingHeight = formatter.computeRepeatingHeightForPage(sections, heights, pageContext.skipRowHeader, pageContext.tableId);
+			currentHeight = formatter.measureContentHeight(container, pageContext.repeatingHeight);
+		}
+		const container = formatter.getCurrentPageContainer(outputContainer);
+		const testClone = DomHelpers.appendRowItem(container, row, null, index, baseClass);
+		const testFooterClone = footerRow ? DomHelpers.appendRowItem(container, footerRow, null, index + 1, footerBaseClass) : null;
+		const testHeight = formatter.measureContentHeight(container, pageContext.repeatingHeight);
+		let reservedHeight = Math.max(0, testHeight - currentHeight);
+		if (testFooterClone && testFooterClone.parentNode === container) container.removeChild(testFooterClone);
+		if (testClone && testClone.parentNode === container) container.removeChild(testClone);
+		if (testHeight > pageContext.limit) {
+			if (formatter.debug) console.log(`[printform]   >> ${footerLabel.toUpperCase()} would overflow, moving to next page`);
+			const skipDummyRowItems = formatter.shouldSkipDummyRowItemsForContext(pageContext);
+			const nextSkipRowHeader = formatter.shouldSkipRowHeaderForRow(row);
+			currentHeight = formatter.prepareNextPage(outputContainer, sections, logFn, pageContext.limit, priorHeight, footerState, footerSpacerTemplate, nextSkipRowHeader, skipDummyRowItems, pageContext.repeatingHeight, formatter.getRowTableId(row));
+			formatter.refreshPageContextForRow(pageContext, row, heights, sections);
+			const nextContainer = formatter.getCurrentPageContainer(outputContainer);
+			pageContext.repeatingHeight = formatter.computeRepeatingHeightForPage(sections, heights, pageContext.skipRowHeader, pageContext.tableId);
+			currentHeight = formatter.measureContentHeight(nextContainer, pageContext.repeatingHeight);
+			const probe = DomHelpers.appendRowItem(nextContainer, row, null, index, baseClass);
+			const footerProbe = footerRow ? DomHelpers.appendRowItem(nextContainer, footerRow, null, index + 1, footerBaseClass) : null;
+			reservedHeight = Math.max(0, formatter.measureContentHeight(nextContainer, pageContext.repeatingHeight) - currentHeight);
+			if (footerProbe) footerProbe.remove();
+			if (probe) probe.remove();
+		}
+		const beforeDummy = new Set(formatter.getCurrentPageContainer(outputContainer).children);
+		if (!formatter.shouldSkipDummyRowItemsForContext(pageContext)) {
+			const currentContainer = formatter.getCurrentPageContainer(outputContainer);
+			currentHeight = formatter.insertFooterDummyRows(currentContainer, pageContext, currentHeight, reservedHeight, footerLabel);
+		}
+		const finalContainer = formatter.getCurrentPageContainer(outputContainer);
+		DomHelpers.appendRowItem(finalContainer, row, null, index, baseClass);
+		if (footerRow) DomHelpers.appendRowItem(finalContainer, footerRow, null, index + 1, footerBaseClass);
+		if (logFn) logFn(`append ${footerLabel} ${index}`);
+		currentHeight = formatter.measureContentHeight(finalContainer, pageContext.repeatingHeight);
+		const fillers = Array.from(finalContainer.children).filter((node) => !beforeDummy.has(node) && node.classList.contains("prowitem_dummy"));
+		while (currentHeight > pageContext.limit && fillers.length) {
+			fillers.pop().remove();
+			currentHeight = formatter.measureContentHeight(finalContainer, pageContext.repeatingHeight);
+		}
+		if (formatter.debug) console.log(`[printform]   ${footerLabel} row[${index}] added, currentHeight=${currentHeight}px`);
+		const footerIsPtac = footerRow ? formatter.isPtacRow(footerRow) : false;
+		const footerIsPaddt = footerRow ? formatter.isPaddtRow(footerRow) : false;
+		if (!isPtacRow && !footerIsPtac) pageContext.isPtacPage = false;
+		if (!isPaddtRow && !footerIsPaddt) pageContext.isPaddtPage = false;
+		return {
+			currentHeight,
+			consumedNextRow: Boolean(hasFooterCombo)
+		};
+	}
+	//#endregion
+	//#region src/printform/formatter/pagination-fit.js
+	var LAYOUT_UNIT_PX = 1 / 60;
+	function fitsWithinHeight(height, limit) {
+		return height <= limit + LAYOUT_UNIT_PX;
+	}
+	//#endregion
+	//#region src/printform/formatter/pagination-keep-next.js
+	function shouldMoveKeepWithNextGroup(formatter, container, sections, index) {
+		const first = sections.rows[index];
+		if (first.dataset.pfKeepWithNext !== "true" || first.classList.contains("tb_page_break_before")) return false;
+		let end = index;
+		while (end + 1 < sections.rows.length && sections.rows[end].dataset.pfKeepWithNext === "true" && !sections.rows[end + 1].classList.contains("tb_page_break_before")) end += 1;
+		if (end === index) return false;
+		function probe(page, continuation) {
+			const previousEnd = page.lastChild;
+			const logicalCount = formatter.logicalPageNumberClones.length;
+			const physicalCount = formatter.physicalPageNumberClones.length;
+			const seen = formatter.seenTableHeaders;
+			const pageNumber = formatter.currentPage;
+			formatter.seenTableHeaders = new Set(seen);
+			try {
+				if (continuation) {
+					const tableId = formatter.getRowTableId(first);
+					if (shouldCarryOneTimeTableHeader(formatter, container, sections, tableId)) formatter.seenTableHeaders.delete(tableId);
+					formatter.currentPage += 1;
+					formatter.appendRepeatingSections(page, sections, null, formatter.shouldSkipRowHeaderForRow(first), formatter.getRowTableId(first));
+				}
+				for (let cursor = index; cursor <= end; cursor += 1) {
+					const row = sections.rows[cursor];
+					formatter.ensureActiveTableHeader(page, sections, null, formatter.getRowTableId(row), formatter.shouldSkipRowHeaderForRow(row));
+					const clone = row.cloneNode(true);
+					DomHelpers.markAsProcessed(clone, formatter.getRowBaseClass(row));
+					page.appendChild(clone);
+				}
+				if (end === sections.rows.length - 1) formatter.appendFinalFooters(page, sections, null);
+				else formatter.appendRepeatingFooters(page, sections, null);
+				return fitsWithinHeight(DomHelpers.measureHeightRaw(page), formatter.config.papersizeHeight);
+			} finally {
+				while (page.lastChild !== previousEnd) page.lastChild.remove();
+				formatter.logicalPageNumberClones.length = logicalCount;
+				formatter.physicalPageNumberClones.length = physicalCount;
+				formatter.seenTableHeaders = seen;
+				formatter.currentPage = pageNumber;
+			}
+		}
+		if (probe(container, false)) return false;
+		const next = container.cloneNode(false);
+		next.style.visibility = "hidden";
+		container.parentNode.appendChild(next);
+		try {
+			return probe(next, true);
+		} finally {
+			next.remove();
+		}
+	}
+	//#endregion
+	//#region src/printform/formatter/column-flow.js
+	function columnFlowChildren(row) {
+		if (row.dataset.pfColumns !== "2" || !row.matches(".ptac, .ptac-rowitem, .ptac-rowitem_processed")) throw new TypeError("data-pf-columns=\"2\" requires a PTAC terms block");
+		if (Array.from(row.childNodes).some((node) => node.nodeType === 3 && node.textContent.trim())) throw new TypeError("Column flow requires element children, not bare text");
+		if (row.querySelector(".prowitem, .ptac, .ptac-rowitem, .prowheader, .paddt")) throw new TypeError("Column flow cannot contain nested pagination sections");
+		return Array.from(row.children);
+	}
+	function createFragment(row, gap) {
+		const fragment = row.cloneNode(false);
+		DomHelpers.markAsProcessed(fragment, "ptac-rowitem");
+		Object.assign(fragment.style, {
+			display: "grid",
+			gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
+			columnCount: "auto",
+			columnGap: gap,
+			alignItems: "start"
+		});
+		for (let index = 0; index < 2; index += 1) {
+			const lane = row.ownerDocument.createElement("div");
+			lane.className = "pf-flow-column";
+			lane.style.display = "flow-root";
+			lane.style.minWidth = "0";
+			fragment.append(lane);
+		}
+		return fragment;
+	}
+	function contained(fragment) {
+		const bounds = fragment.getBoundingClientRect();
+		return Array.from(fragment.querySelectorAll(".pf-flow-column")).every((lane) => {
+			const box = lane.getBoundingClientRect();
+			return lane.scrollWidth <= lane.clientWidth + 1 && box.left >= bounds.left - .01 && box.right <= bounds.right + .01;
+		});
+	}
+	function packColumnFragment(row, children, start, page, limit, gap) {
+		const fragment = createFragment(row, gap);
+		page.append(fragment);
+		const fits = () => DomHelpers.measureHeightRaw(page) <= limit + .01 && contained(fragment);
+		let end = start;
+		for (const lane of fragment.children) {
+			while (end < children.length) {
+				const clone = children[end].cloneNode(true);
+				lane.append(clone);
+				if (!fits()) {
+					clone.remove();
+					break;
+				}
+				end += 1;
+			}
+			if (end === start) break;
+		}
+		if (end === start) {
+			fragment.remove();
+			return null;
+		}
+		if (end === children.length) {
+			const [left, right] = fragment.children;
+			const count = end - start;
+			let best = count, bestHeight = Infinity;
+			for (let split = 1; split <= count; split += 1) {
+				left.replaceChildren(...children.slice(start, start + split).map((node) => node.cloneNode(true)));
+				right.replaceChildren(...children.slice(start + split, end).map((node) => node.cloneNode(true)));
+				const height = DomHelpers.measureHeightRaw(fragment);
+				if (fits() && height < bestHeight) {
+					best = split;
+					bestHeight = height;
+				}
+			}
+			left.replaceChildren(...children.slice(start, start + best).map((node) => node.cloneNode(true)));
+			right.replaceChildren(...children.slice(start + best, end).map((node) => node.cloneNode(true)));
+		}
+		return {
+			fragment,
+			end
+		};
+	}
+	function renderColumnFlow(formatter, state) {
+		const { row, outputContainer, sections, heights, footerState, footerSpacerTemplate, logFn, pageContext } = state;
+		const children = columnFlowChildren(row);
+		const gap = getComputedStyle(row).columnGap;
+		const fragments = [];
+		let cursor = 0;
+		let onFreshContinuation = false;
+		const advance = () => {
+			const page = formatter.getCurrentPageContainer(outputContainer);
+			formatter.prepareNextPage(outputContainer, sections, logFn, pageContext.limit, formatter.measureContentHeight(page, pageContext.repeatingHeight), footerState, footerSpacerTemplate, true, true, pageContext.repeatingHeight, pageContext.tableId);
+			formatter.refreshPageContextForRow(pageContext, row, heights, sections);
+			pageContext.repeatingHeight = formatter.computeRepeatingHeightForPage(sections, heights, true, pageContext.tableId);
+			onFreshContinuation = true;
+		};
+		if (row.classList.contains("tb_page_break_before") && formatter.getCurrentPageContainer(outputContainer).querySelector(".prowitem_processed, .ptac-rowitem_processed")) advance();
+		while (cursor < children.length) {
+			const page = formatter.getCurrentPageContainer(outputContainer);
+			const result = packColumnFragment(row, children, cursor, page, formatter.config.papersizeHeight - footerState.repeating, gap);
+			if (!result) {
+				if (onFreshContinuation) throw new RangeError(`Printform column clause exceeds continuation budget (${children[cursor].id || cursor})`);
+				advance();
+				continue;
+			}
+			fragments.push(result.fragment);
+			cursor = result.end;
+			onFreshContinuation = false;
+			if (cursor < children.length) advance();
+		}
+		fragments.forEach((fragment, index) => {
+			fragment.dataset.pfColumnFragment = String(index);
+			fragment.dataset.pfColumnFragments = String(fragments.length);
+			if (index) {
+				fragment.removeAttribute("id");
+				fragment.classList.remove("tb_page_break_before");
+			}
+		});
+		pageContext.isPtacPage = true;
+		return formatter.measureContentHeight(formatter.getCurrentPageContainer(outputContainer), pageContext.repeatingHeight);
+	}
+	//#endregion
+	//#region src/printform/formatter/pagination-render-rows.js
+	var ROW_HEIGHT_PREDICTION_SAFETY_MARGIN_PX = 50;
+	function renderRows(outputContainer, sections, heights, footerState, heightPerPage, footerSpacerTemplate, logFn) {
+		let currentHeight = 0;
+		let firstPageInitialized = false;
+		const pageContext = this.initializePageContext(heightPerPage);
+		if (this.debug) {
+			console.log(`[printform] ===== renderRows START =====`);
+			console.log(`[printform] Total rows: ${sections.rows.length}, heightPerPage: ${heightPerPage}px`);
+		}
+		const rowHeightCache = sections.rows.map((row) => DomHelpers.measureHeight(row));
+		for (let index = 0; index < sections.rows.length; index++) {
+			const row = sections.rows[index];
+			const nextRow = sections.rows[index + 1];
+			const rowHeight = rowHeightCache[index];
+			const baseClass = this.getRowBaseClass(row);
+			const isPtacRow = this.isPtacRow(row);
+			const isPaddtRow = this.isPaddtRow(row);
+			const isSubtotal = this.isSubtotalRow(row);
+			const isFooter = this.isFooterRow(row);
+			const hasFooterCombo = isSubtotal && nextRow && this.isFooterRow(nextRow) && this.getRowTableId(row) === this.getRowTableId(nextRow);
+			const footerRow = hasFooterCombo ? nextRow : null;
+			const footerBaseClass = footerRow ? this.getRowBaseClass(footerRow) : null;
+			const footerHeight = footerRow ? rowHeightCache[index + 1] : 0;
+			if (!rowHeight && (!hasFooterCombo || !footerHeight)) {
+				DomHelpers.markAsProcessed(row, baseClass);
+				if (hasFooterCombo) {
+					DomHelpers.markAsProcessed(footerRow, footerBaseClass);
+					index += 1;
+				}
+				continue;
+			}
+			if (!firstPageInitialized) {
+				firstPageInitialized = true;
+				this.refreshPageContextForRow(pageContext, row, heights, sections);
+				const container = this.getCurrentPageContainer(outputContainer);
+				this.ensureFirstPageSections(container, sections, heights, logFn, pageContext.skipRowHeader, pageContext.tableId);
+				pageContext.repeatingHeight = this.computeRepeatingHeightForPage(sections, heights, pageContext.skipRowHeader, pageContext.tableId);
+				currentHeight = this.measureContentHeight(container, pageContext.repeatingHeight);
+				if (this.debug) console.log(`[printform] Page ${this.currentPage} start: firstSectionHeight=${currentHeight}px, pageLimit=${pageContext.limit}px`);
+			}
+			const activeTableId = this.getRowTableId(row);
+			if (activeTableId !== pageContext.tableId || this.shouldSkipRowHeaderForRow(row) !== pageContext.skipRowHeader) {
+				this.refreshPageContextForRow(pageContext, row, heights, sections);
+				pageContext.repeatingHeight = this.computeRepeatingHeightForPage(sections, heights, pageContext.skipRowHeader, pageContext.tableId);
+				currentHeight = this.measureContentHeight(this.getCurrentPageContainer(outputContainer), pageContext.repeatingHeight);
+			}
+			if (shouldMoveKeepWithNextGroup(this, this.getCurrentPageContainer(outputContainer), sections, index)) {
+				this.prepareNextPage(outputContainer, sections, logFn, pageContext.limit, currentHeight, footerState, footerSpacerTemplate, pageContext.skipRowHeader, this.shouldSkipDummyRowItemsForContext(pageContext), pageContext.repeatingHeight, activeTableId);
+				pageContext.repeatingHeight = this.computeRepeatingHeightForPage(sections, heights, pageContext.skipRowHeader, activeTableId);
+				currentHeight = this.measureContentHeight(this.getCurrentPageContainer(outputContainer), pageContext.repeatingHeight);
+			}
+			const activeHeader = this.ensureActiveTableHeader(this.getCurrentPageContainer(outputContainer), sections, logFn, activeTableId, this.shouldSkipRowHeaderForRow(row));
+			if (activeHeader) {
+				const activeContainer = this.getCurrentPageContainer(outputContainer);
+				currentHeight = this.measureContentHeight(activeContainer, pageContext.repeatingHeight);
+				const hasPriorRows = activeContainer.querySelector(".prowitem_processed, .ptac-rowitem_processed, .paddt-rowitem_processed");
+				if (!fitsWithinHeight(currentHeight, pageContext.limit) && hasPriorRows) {
+					activeContainer.removeChild(activeHeader);
+					this.seenTableHeaders.delete(activeTableId);
+					currentHeight = this.prepareNextPage(outputContainer, sections, logFn, pageContext.limit, currentHeight, footerState, footerSpacerTemplate, this.shouldSkipRowHeaderForRow(row), this.shouldSkipDummyRowItemsForContext(pageContext), pageContext.repeatingHeight, activeTableId);
+					this.refreshPageContextForRow(pageContext, row, heights, sections);
+					const nextContainer = this.getCurrentPageContainer(outputContainer);
+					this.ensureActiveTableHeader(nextContainer, sections, logFn, activeTableId, pageContext.skipRowHeader);
+					pageContext.repeatingHeight = this.computeRepeatingHeightForPage(sections, heights, pageContext.skipRowHeader, pageContext.tableId);
+					currentHeight = this.measureContentHeight(nextContainer, pageContext.repeatingHeight);
+				}
+			}
+			if (row.dataset.pfColumns === "2") {
+				currentHeight = renderColumnFlow(this, {
+					row,
+					outputContainer,
+					sections,
+					heights,
+					footerState,
+					footerSpacerTemplate,
+					logFn,
+					pageContext
+				});
+				continue;
+			}
+			DomHelpers.markAsProcessed(row, baseClass);
+			if (footerRow) DomHelpers.markAsProcessed(footerRow, footerBaseClass);
+			if (hasFooterCombo || isSubtotal || isFooter) {
+				const result = renderSpecialRow(this, {
+					outputContainer,
+					sections,
+					heights,
+					footerState,
+					footerSpacerTemplate,
+					logFn,
+					pageContext,
+					row,
+					nextRow,
+					index,
+					currentHeight,
+					hasFooterCombo,
+					isPtacRow,
+					isPaddtRow,
+					baseClass,
+					footerBaseClass
+				});
+				currentHeight = result.currentHeight;
+				if (result.consumedNextRow) index += 1;
+				continue;
+			}
+			if (row.classList.contains("tb_page_break_before")) {
+				if (this.debug) console.log(`[printform]   >> PAGE BREAK (tb_page_break_before) at row[${index}]`);
+				currentHeight = this.prepareNextPage(outputContainer, sections, logFn, pageContext.limit, currentHeight, footerState, footerSpacerTemplate, this.shouldSkipRowHeaderForRow(row), this.shouldSkipDummyRowItemsForContext(pageContext), pageContext.repeatingHeight, this.getRowTableId(row));
+				this.refreshPageContextForRow(pageContext, row, heights, sections);
+				const container = this.getCurrentPageContainer(outputContainer);
+				pageContext.repeatingHeight = this.computeRepeatingHeightForPage(sections, heights, pageContext.skipRowHeader, pageContext.tableId);
+				currentHeight = this.measureContentHeight(container, pageContext.repeatingHeight);
+				DomHelpers.appendRowItem(container, row, null, index, baseClass);
+				if (logFn) logFn(`append ${baseClass || "prowitem"} ${index}`);
+				currentHeight = this.measureContentHeight(container, pageContext.repeatingHeight);
+				if (this.debug) console.log(`[printform] Page ${this.currentPage} start: currentHeight=${currentHeight}px, limit=${pageContext.limit}px`);
+				if (!isPtacRow) pageContext.isPtacPage = false;
+				if (!isPaddtRow) pageContext.isPaddtPage = false;
+				continue;
+			}
+			const container = this.getCurrentPageContainer(outputContainer);
+			const priorHeight = currentHeight;
+			const predictedHeight = currentHeight + rowHeight;
+			if (predictedHeight + ROW_HEIGHT_PREDICTION_SAFETY_MARGIN_PX <= pageContext.limit) {
+				DomHelpers.appendRowItem(container, row, null, index, baseClass);
+				if (this.debug) console.log(`[printform]   row[${index}] height=${rowHeight}px, predictedHeight=${predictedHeight}px, limit=${pageContext.limit}px (fast path, no reflow)`);
+				if (logFn) logFn(`append ${baseClass || "prowitem"} ${index}`);
+				currentHeight = predictedHeight;
+				if (!isPtacRow) pageContext.isPtacPage = false;
+				if (!isPaddtRow) pageContext.isPaddtPage = false;
+				continue;
+			}
+			const clone = DomHelpers.appendRowItem(container, row, null, index, baseClass);
+			const measuredHeight = this.measureContentHeight(container, pageContext.repeatingHeight);
+			if (this.debug) console.log(`[printform]   row[${index}] height=${rowHeight}px, currentHeight=${measuredHeight}px, limit=${pageContext.limit}px`);
+			if (fitsWithinHeight(measuredHeight, pageContext.limit)) {
+				if (logFn) logFn(`append ${baseClass || "prowitem"} ${index}`);
+				currentHeight = measuredHeight;
+				if (!isPtacRow) pageContext.isPtacPage = false;
+				if (!isPaddtRow) pageContext.isPaddtPage = false;
+				continue;
+			}
+			if (clone && clone.parentNode === container) container.removeChild(clone);
+			if (this.debug) console.log(`[printform]   >> PAGE BREAK (overflow) at row[${index}]`);
+			currentHeight = this.prepareNextPage(outputContainer, sections, logFn, pageContext.limit, priorHeight, footerState, footerSpacerTemplate, this.shouldSkipRowHeaderForRow(row), this.shouldSkipDummyRowItemsForContext(pageContext), pageContext.repeatingHeight, this.getRowTableId(row));
+			this.refreshPageContextForRow(pageContext, row, heights, sections);
+			const nextContainer = this.getCurrentPageContainer(outputContainer);
+			pageContext.repeatingHeight = this.computeRepeatingHeightForPage(sections, heights, pageContext.skipRowHeader, pageContext.tableId);
+			currentHeight = this.measureContentHeight(nextContainer, pageContext.repeatingHeight);
+			DomHelpers.appendRowItem(nextContainer, row, null, index, baseClass);
+			if (logFn) logFn(`append ${baseClass || "prowitem"} ${index}`);
+			currentHeight = this.measureContentHeight(nextContainer, pageContext.repeatingHeight);
+			if (this.debug) console.log(`[printform] Page ${this.currentPage} start: currentHeight=${currentHeight}px, limit=${pageContext.limit}px`);
+			if (!isPtacRow) pageContext.isPtacPage = false;
+			if (!isPaddtRow) pageContext.isPaddtPage = false;
+		}
+		if (!firstPageInitialized) return this.renderEmptyDocument(outputContainer, sections, heights, heightPerPage, logFn);
+		if (this.debug) console.log(`[printform] ===== renderRows END (page ${this.currentPage}, finalHeight=${currentHeight}px) =====`);
+		return {
+			currentHeight,
+			pageLimit: pageContext.limit,
+			isPtacPage: pageContext.isPtacPage,
+			isPaddtPage: pageContext.isPaddtPage,
+			repeatingHeight: pageContext.repeatingHeight
+		};
+	}
+	function renderEmptyDocument(outputContainer, sections, heights, heightPerPage, logFn) {
+		const container = this.getCurrentPageContainer(outputContainer);
+		if (this.debug) console.log(`[printform] ===== renderEmptyDocument START =====`);
+		this.ensureFirstPageSections(container, sections, heights, logFn, false);
+		const repeatingHeight = this.computeRepeatingHeightForPage(sections, heights, false);
+		const currentHeight = this.measureContentHeight(container, repeatingHeight);
+		if (this.debug) {
+			console.log(`[printform] Empty document currentHeight=${currentHeight}px, pageLimit=${heightPerPage}px`);
+			console.log(`[printform] ===== renderEmptyDocument END =====`);
+		}
+		return {
+			currentHeight,
+			pageLimit: heightPerPage,
+			isPtacPage: false,
+			isPaddtPage: false,
+			repeatingHeight
+		};
+	}
+	//#endregion
+	//#region src/printform/formatter/pagination-render.js
+	function attachPaginationRenderMethods(FormatterClass) {
+		FormatterClass.prototype.renderRows = renderRows;
+		FormatterClass.prototype.renderEmptyDocument = renderEmptyDocument;
+	}
+	//#endregion
+	//#region src/printform/formatter/pagination-spacing.js
+	function attachPaginationSpacingMethods(FormatterClass) {
+		FormatterClass.prototype.prepareNextPage = function prepareNextPage(outputContainer, sections, logFn, pageLimit, currentHeight, footerState, spacerTemplate, skipRowHeader, skipDummyRowItems, repeatingHeight, tableId = "default") {
+			const container = this.getCurrentPageContainer(outputContainer);
+			if (shouldCarryOneTimeTableHeader(this, container, sections, tableId)) {
+				Array.from(container.querySelectorAll(".prowheader_processed")).filter((header) => this.getRowTableId(header) === tableId).forEach((header) => header.remove());
+				this.seenTableHeaders?.delete(tableId);
+			}
+			const filledHeight = this.applyRemainderSpacing(container, pageLimit, currentHeight, footerState, spacerTemplate, {
+				skipDummyRowItems,
+				repeatingHeight
+			});
+			this.appendRepeatingFooters(container, sections, logFn);
+			this.currentPage += 1;
+			this.currentPageContainer = null;
+			this.createNewLogicalPage(outputContainer);
+			const nextContainer = this.getCurrentPageContainer(outputContainer);
+			this.appendRepeatingSections(nextContainer, sections, logFn, skipRowHeader, tableId);
+			this.ensureActiveTableHeader(nextContainer, sections, logFn, tableId, skipRowHeader);
+			return filledHeight;
+		};
+		FormatterClass.prototype.applyRemainderSpacing = function applyRemainderSpacing(container, heightPerPage, currentHeight, footerState, spacerTemplate, options) {
+			this.pendingRemainderSpacing ||= /* @__PURE__ */ new Map();
+			this.pendingRemainderSpacing.set(container, {
+				spacerTemplate,
+				skipDummyRowItems: Boolean(options?.skipDummyRowItems)
+			});
+			return currentHeight;
+		};
+		FormatterClass.prototype.applyDeferredRemainderSpacing = function applyDeferredRemainderSpacing() {
+			for (const [container, { spacerTemplate, skipDummyRowItems }] of this.pendingRemainderSpacing || []) {
+				const limit = this.config.papersizeHeight;
+				const before = Array.from(container.children).find((node) => /(?:^|\s)pfooter(?:00[2-5]|_logo|_pagenum)?_processed(?:\s|$)/.test(node.className));
+				let currentHeight = DomHelpers.measureHeightRaw(container);
+				if (!skipDummyRowItems) applyDummyRowItemsStep(this.config, container, limit, currentHeight, this.debug, before || null);
+				currentHeight = DomHelpers.measureHeightRaw(container);
+				applyDummyRowStep(this.config, container, limit, currentHeight, this.debug, before || null);
+				currentHeight = DomHelpers.measureHeightRaw(container);
+				if (!applyFooterSpacerWithDummyStep(this.config, container, limit, currentHeight, skipDummyRowItems, this.debug, before || null).skipFooterSpacer) applyFooterSpacerStep(this.config, container, limit, DomHelpers.measureHeightRaw(container), { nonRepeating: 0 }, spacerTemplate, this.debug, before || null);
+			}
+			this.pendingRemainderSpacing?.clear();
+		};
+	}
+	//#endregion
+	//#region src/printform/formatter/pagination-finalize.js
+	function attachPaginationFinalizeMethods(FormatterClass) {
+		if (!FormatterClass.prototype.maxRepeatingRowHeaderHeight) attachRowHeaderPolicyMethods(FormatterClass);
+		FormatterClass.prototype.computeHeightPerPage = function computeHeightPerPage(sections, heights) {
+			let available = this.config.papersizeHeight;
+			if (this.debug) {
+				console.log(`[printform] ===== computeHeightPerPage =====`);
+				console.log(`[printform] papersizeHeight (config): ${this.config.papersizeHeight}px`);
+				console.log(`[printform] papersizeWidth (config): ${this.config.papersizeWidth}px`);
+			}
+			if (this.config.repeatHeader && sections.header) {
+				if (this.debug) console.log(`[printform]   - repeatHeader: ${heights.header}px`);
+				available -= heights.header;
+			}
+			sections.docInfos.forEach((docInfo) => {
+				if (this.config[docInfo.repeatFlag]) {
+					const h = heights.docInfos[docInfo.key] || 0;
+					if (this.debug) console.log(`[printform]   - repeat ${docInfo.className}: ${h}px`);
+					available -= h;
+				}
+			});
+			const maxRowHeaderHeight = this.maxRepeatingRowHeaderHeight(sections, heights);
+			if (maxRowHeaderHeight > 0) {
+				if (this.debug) console.log(`[printform]   - repeatRowheader (max active table): ${maxRowHeaderHeight}px`);
+				available -= maxRowHeaderHeight;
+			}
+			sections.footerVariants.forEach((footer) => {
+				if (this.config[footer.repeatFlag]) {
+					const h = heights.footerVariants[footer.key] || 0;
+					if (this.debug) console.log(`[printform]   - repeat ${footer.className}: ${h}px`);
+					available -= h;
+				}
+			});
+			if (this.config.repeatFooterLogo && sections.footerLogo) {
+				if (this.debug) console.log(`[printform]   - repeatFooterLogo: ${heights.footerLogo}px`);
+				available -= heights.footerLogo;
+			}
+			if (this.config.repeatFooterPagenum && sections.footerPagenum) {
+				const h = heights.footerPagenum || 0;
+				if (this.debug) console.log(`[printform]   - repeatFooterPagenum: ${h}px`);
+				available -= h;
+			}
+			if (this.debug) {
+				console.log(`[printform] heightPerPage (available for content): ${Math.max(0, available)}px`);
+				console.log(`[printform] ================================`);
+			}
+			return Math.max(0, available);
+		};
+		FormatterClass.prototype.computeFooterState = function computeFooterState(sections, heights) {
+			const footerLogoHeight = heights.footerLogo || 0;
+			const footerPagenumHeight = heights.footerPagenum || 0;
+			const totalFinal = sections.footerVariants.reduce((sum, footer) => {
+				return sum + (heights.footerVariants[footer.key] || 0);
+			}, 0) + footerLogoHeight + footerPagenumHeight;
+			let repeating = sections.footerVariants.reduce((sum, footer) => {
+				const height = heights.footerVariants[footer.key] || 0;
+				return this.config[footer.repeatFlag] ? sum + height : sum;
+			}, 0);
+			if (this.config.repeatFooterLogo) repeating += footerLogoHeight;
+			if (this.config.repeatFooterPagenum) repeating += footerPagenumHeight;
+			const nonRepeating = Math.max(0, totalFinal - repeating);
+			return {
+				totalFinal,
+				repeating,
+				nonRepeating
+			};
+		};
+		FormatterClass.prototype.finalizeDocument = function finalizeDocument(outputContainer, sections, heights, footerState, defaultHeightPerPage, renderState, spacerTemplate, logFn) {
+			const baseHeight = renderState ? renderState.currentHeight : 0;
+			const lastPageLimit = renderState && renderState.pageLimit ? renderState.pageLimit : defaultHeightPerPage;
+			const repeatingHeight = renderState && Number.isFinite(renderState.repeatingHeight) ? renderState.repeatingHeight : 0;
+			const skipDummyRowItems = Boolean(renderState && (renderState.isPtacPage && !this.config.insertPtacDummyRowItems || renderState.isPaddtPage && !(this.paddtConfig && this.paddtConfig.insertPaddtDummyRowItems)));
+			const container = this.getCurrentPageContainer(outputContainer);
+			const previousEnd = container.lastChild;
+			const logicalCount = this.logicalPageNumberClones.length;
+			const physicalCount = this.physicalPageNumberClones.length;
+			this.appendFinalFooters(container, sections, logFn);
+			this.updatePageNumberTotals();
+			const heightWithFinalFooters = DomHelpers.measureHeightRaw(container);
+			if (fitsWithinHeight(heightWithFinalFooters, this.config.papersizeHeight)) {
+				this.applyRemainderSpacing(container, this.config.papersizeHeight, heightWithFinalFooters, footerState, spacerTemplate, {
+					skipDummyRowItems,
+					repeatingHeight,
+					useCurrentHeight: true
+				});
+				return;
+			}
+			while (container.lastChild !== previousEnd) container.lastChild.remove();
+			this.logicalPageNumberClones.length = logicalCount;
+			this.physicalPageNumberClones.length = physicalCount;
+			this.prepareNextPage(outputContainer, sections, logFn, lastPageLimit, baseHeight, footerState, spacerTemplate, true, skipDummyRowItems, repeatingHeight, "default");
+			const nextContainer = this.getCurrentPageContainer(outputContainer);
+			this.appendFinalFooters(nextContainer, sections, logFn);
+			this.updatePageNumberTotals();
+			const nextRepeatingHeight = this.computeRepeatingHeightForPage(sections, heights, true, "default");
+			this.applyRemainderSpacing(nextContainer, this.config.papersizeHeight, DomHelpers.measureHeightRaw(nextContainer), footerState, spacerTemplate, {
+				repeatingHeight: nextRepeatingHeight,
+				useCurrentHeight: true
+			});
+		};
+	}
+	//#endregion
+	//#region src/printform/debug.js
+	function safeSerialize(value) {
+		if (value === null) return "null";
+		if (value === void 0) return "undefined";
+		if (typeof value === "string") return value;
+		if (typeof value === "number" || typeof value === "boolean" || typeof value === "bigint") return String(value);
+		if (value instanceof Error) {
+			const name = value.name || "Error";
+			const message = value.message || "";
+			return message ? `${name}: ${message}` : name;
+		}
+		try {
+			return JSON.stringify(value);
+		} catch {
+			try {
+				return String(value);
+			} catch {
+				return "[unserializable]";
+			}
+		}
+	}
+	function formatArgs(args) {
+		return Array.from(args).map(safeSerialize).join(" ");
+	}
+	function ensureDebugPanelStyle(doc) {
+		if (!doc || !doc.head) return;
+		if (doc.getElementById("printform-debug-panel-style")) return;
+		const style = doc.createElement("style");
+		style.id = "printform-debug-panel-style";
+		style.textContent = `
+    [data-printform-debug-panel="true"]{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;border:1px solid #ddd;background:#fafafa;color:#111;padding:12px;margin:12px 0;max-width:100%;overflow:auto}
+    [data-printform-debug-panel="true"] .printform-debug-title{font-weight:700;margin-bottom:8px}
+    [data-printform-debug-panel="true"] .printform-debug-meta{font-size:12px;opacity:.85;line-height:1.4;margin-bottom:8px;white-space:pre-wrap}
+    [data-printform-debug-panel="true"] .printform-debug-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+    [data-printform-debug-panel="true"] button{font:inherit;font-size:12px;padding:6px 10px;border:1px solid #bbb;background:#fff;border-radius:6px}
+    [data-printform-debug-panel="true"] button:active{transform:translateY(1px)}
+    [data-printform-debug-panel="true"] .printform-debug-status{font-size:12px;opacity:.8}
+    [data-printform-debug-panel="true"] pre{margin:0;white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.35}
+    @media print{[data-printform-debug-panel="true"]{display:none!important}}
+  `.trim();
+		doc.head.appendChild(style);
+	}
+	async function copyTextToClipboard(view, text) {
+		if (!view) return {
+			ok: false,
+			method: "none"
+		};
+		const nav = view.navigator;
+		if (nav && nav.clipboard && typeof nav.clipboard.writeText === "function") try {
+			await nav.clipboard.writeText(text);
+			return {
+				ok: true,
+				method: "navigator.clipboard.writeText"
+			};
+		} catch {}
+		const doc = view.document;
+		if (!doc) return {
+			ok: false,
+			method: "none"
+		};
+		const textarea = doc.createElement("textarea");
+		textarea.value = text;
+		textarea.setAttribute("readonly", "true");
+		textarea.style.position = "fixed";
+		textarea.style.left = "-9999px";
+		textarea.style.top = "0";
+		doc.body.appendChild(textarea);
+		textarea.focus();
+		textarea.select();
+		try {
+			const ok = doc.execCommand && doc.execCommand("copy");
+			return {
+				ok: Boolean(ok),
+				method: "document.execCommand(copy)"
+			};
+		} catch {
+			return {
+				ok: false,
+				method: "document.execCommand(copy)"
+			};
+		} finally {
+			doc.body.removeChild(textarea);
+		}
+	}
+	function formatConfigSummary(config) {
+		if (!config) return "";
+		const pick = (key) => config && Object.prototype.hasOwnProperty.call(config, key) ? config[key] : void 0;
+		return [
+			`papersizeWidth=${pick("papersizeWidth")}`,
+			`papersizeHeight=${pick("papersizeHeight")}`,
+			`paperSize=${pick("paperSize")}`,
+			`orientation=${pick("orientation")}`,
+			`dpi=${pick("dpi")}`,
+			`nUp=${pick("nUp")}`,
+			`repeatHeader=${pick("repeatHeader")}`,
+			`repeatRowheader=${pick("repeatRowheader")}`,
+			`repeatFooterLogo=${pick("repeatFooterLogo")}`,
+			`repeatFooterPagenum=${pick("repeatFooterPagenum")}`
+		].join(", ");
+	}
+	function createPrintformDebugSession({ enabled, formEl, config }) {
+		const doc = formEl && formEl.ownerDocument ? formEl.ownerDocument : null;
+		const view = doc && doc.defaultView ? doc.defaultView : null;
+		const startMs = Date.now();
+		const lines = [];
+		let installed = false;
+		let originals = null;
+		let removeErrorHandlers = null;
+		const pushLine = (level, args) => {
+			const delta = Date.now() - startMs;
+			const message = formatArgs(args);
+			lines.push(`+${delta}ms [${level}] ${message}`);
+		};
+		const addEventLine = (level, message) => {
+			const delta = Date.now() - startMs;
+			lines.push(`+${delta}ms [${level}] ${message}`);
+		};
+		const install = () => {
+			if (!enabled || installed || !view || !view.console) return;
+			installed = true;
+			const con = view.console;
+			originals = {
+				log: con.log,
+				info: con.info,
+				warn: con.warn,
+				error: con.error
+			};
+			const wrap = (level) => function wrappedConsoleMethod(...args) {
+				pushLine(level, args);
+				const original = originals && originals[level];
+				if (typeof original === "function") try {
+					original.apply(con, args);
+				} catch {}
+			};
+			try {
+				con.log = wrap("log");
+				con.info = wrap("info");
+				con.warn = wrap("warn");
+				con.error = wrap("error");
+			} catch {
+				installed = false;
+				originals = null;
+				return;
+			}
+			const onError = (event) => {
+				const message = event && event.message ? event.message : "window.error";
+				addEventLine("error", message);
+			};
+			const onUnhandledRejection = (event) => {
+				const reason = event && event.reason ? safeSerialize(event.reason) : "unhandledrejection";
+				addEventLine("error", `unhandledrejection: ${reason}`);
+			};
+			if (typeof view.addEventListener === "function" && typeof view.removeEventListener === "function") {
+				view.addEventListener("error", onError);
+				view.addEventListener("unhandledrejection", onUnhandledRejection);
+				removeErrorHandlers = () => {
+					view.removeEventListener("error", onError);
+					view.removeEventListener("unhandledrejection", onUnhandledRejection);
+				};
+			}
+			try {
+				con.log("[printform] ===== DEBUG SESSION START =====");
+				con.log(`[printform] time: ${new Date(startMs).toISOString()}`);
+				if (view.navigator && view.navigator.userAgent) con.log(`[printform] userAgent: ${view.navigator.userAgent}`);
+				if (typeof view.devicePixelRatio === "number") con.log(`[printform] devicePixelRatio: ${view.devicePixelRatio}`);
+				if (typeof view.innerWidth === "number" && typeof view.innerHeight === "number") con.log(`[printform] viewport: ${view.innerWidth}x${view.innerHeight}`);
+				if (view.visualViewport) con.log(`[printform] visualViewport: ${safeSerialize({
+					width: view.visualViewport.width,
+					height: view.visualViewport.height,
+					scale: view.visualViewport.scale
+				})}`);
+				con.log(`[printform] config: ${formatConfigSummary(config)}`);
+			} catch {}
+		};
+		const uninstall = () => {
+			if (!installed || !view || !view.console) return;
+			const con = view.console;
+			if (removeErrorHandlers) try {
+				removeErrorHandlers();
+			} catch {}
+			if (originals) {
+				con.log = originals.log;
+				con.info = originals.info;
+				con.warn = originals.warn;
+				con.error = originals.error;
+			}
+		};
+		const markEnd = (details) => {
+			if (!enabled || !installed || !view || !view.console) return;
+			const con = view.console;
+			try {
+				con.log("[printform] ===== DEBUG SESSION END =====");
+				if (details && typeof details === "object") con.log(`[printform] debugSummary: ${safeSerialize(details)}`);
+			} catch {}
+		};
+		const getText = () => lines.join("\n");
+		const appendPanel = (outputContainer, details) => {
+			if (!enabled || !doc || !outputContainer) return;
+			ensureDebugPanelStyle(doc);
+			const panel = doc.createElement("div");
+			panel.setAttribute("data-printform-debug-panel", "true");
+			const title = doc.createElement("div");
+			title.className = "printform-debug-title";
+			title.textContent = "PrintForm Debug (data-debug=y)";
+			panel.appendChild(title);
+			const meta = doc.createElement("div");
+			meta.className = "printform-debug-meta";
+			const pageCount = details && Number.isFinite(details.pageCount) ? details.pageCount : null;
+			const formId = formEl && formEl.id ? `#${formEl.id}` : "";
+			const formClass = formEl && typeof formEl.className === "string" ? `.${formEl.className.split(/\s+/).filter(Boolean).join(".")}` : "";
+			meta.textContent = [
+				`form: ${formId || formClass ? `${formId}${formClass}` : "(no id/class)"}`,
+				pageCount !== null ? `pages: ${pageCount}` : null,
+				`config: ${formatConfigSummary(config)}`
+			].filter(Boolean).join("\n");
+			panel.appendChild(meta);
+			const actions = doc.createElement("div");
+			actions.className = "printform-debug-actions";
+			const copyButton = doc.createElement("button");
+			copyButton.type = "button";
+			copyButton.textContent = "Copy all logs";
+			actions.appendChild(copyButton);
+			const status = doc.createElement("span");
+			status.className = "printform-debug-status";
+			status.textContent = "";
+			actions.appendChild(status);
+			panel.appendChild(actions);
+			const pre = doc.createElement("pre");
+			pre.textContent = getText();
+			panel.appendChild(pre);
+			copyButton.addEventListener("click", async () => {
+				const text = getText();
+				const result = await copyTextToClipboard(view, text);
+				status.textContent = result.ok ? `copied (${result.method})` : `copy failed (${result.method})`;
+			});
+			outputContainer.appendChild(panel);
+		};
+		return {
+			install,
+			markEnd,
+			uninstall,
+			appendPanel,
+			getText
+		};
+	}
+	//#endregion
+	//#region src/printform/text-ranges.js
+	var ATOMIC_TAGS = /* @__PURE__ */ new Set([
+		"IMG",
+		"SVG",
+		"CANVAS",
+		"VIDEO",
+		"AUDIO",
+		"IFRAME",
+		"INPUT",
+		"TEXTAREA",
+		"SELECT",
+		"BR",
+		"WBR",
+		"TABLE"
+	]);
+	var segmenters = /* @__PURE__ */ new Map();
+	function segmenter(locale) {
+		if (typeof Intl.Segmenter !== "function") throw new RangeError("Measured pagination requires Intl.Segmenter grapheme support");
+		if (!segmenters.has(locale)) segmenters.set(locale, new Intl.Segmenter(locale || void 0, { granularity: "grapheme" }));
+		return segmenters.get(locale);
+	}
+	function hasGeneratedContent(node) {
+		const view = node.ownerDocument.defaultView;
+		return !!view && ["::before", "::after"].some((pseudo) => {
+			const content = view.getComputedStyle(node, pseudo).content;
+			return content && ![
+				"none",
+				"normal",
+				"\"\"",
+				"''"
+			].includes(content);
+		});
+	}
+	function isKeepTogetherContent(node, includeDescendants = false) {
+		if (node.nodeType !== 1) return false;
+		const selector = "[data-pf-keep-together=\"true\"],[data-pf-component-type=\"signature\"],.signature-block,.pfsign";
+		return node.matches(selector) || Boolean(includeDescendants && node.querySelector(selector));
+	}
+	function isAtomicContent(node) {
+		if (node.nodeType !== 1) return false;
+		if (ATOMIC_TAGS.has(node.localName.toUpperCase()) || isKeepTogetherContent(node) || node.dataset.pfFormat === "currency" || node.dataset.pfMonetary === "currency") return true;
+		const style = node.ownerDocument.defaultView?.getComputedStyle(node);
+		if (!style) return false;
+		return /^(inline-block|inline-flex|inline-grid)$/.test(style.display) || /^(absolute|fixed)$/.test(style.position) || /avoid/.test(style.breakInside) || hasGeneratedContent(node);
+	}
+	function completedBoundary(root, node, offset) {
+		while (node !== root && offset === (node.nodeType === 3 ? node.length : node.childNodes.length)) {
+			const parent = node.parentNode;
+			offset = Array.prototype.indexOf.call(parent.childNodes, node) + 1;
+			node = parent;
+			while (offset < node.childNodes.length && node.childNodes[offset].nodeType === 8) offset += 1;
+		}
+		return {
+			node,
+			offset
+		};
+	}
+	function contentBoundaries(root) {
+		const units = [];
+		let text = "";
+		function visit(node) {
+			if (node.nodeType === 3) {
+				const value = node.nodeValue || "";
+				if (value) {
+					units.push({
+						node,
+						start: text.length,
+						end: text.length + value.length,
+						atomic: false
+					});
+					text += value;
+				}
+			} else if (isAtomicContent(node)) {
+				units.push({
+					node,
+					start: text.length,
+					end: text.length + 1,
+					atomic: true
+				});
+				text += "￼";
+			} else Array.from(node.childNodes).forEach(visit);
+		}
+		Array.from(root.childNodes).forEach(visit);
+		const points = [{
+			node: root,
+			offset: 0,
+			wordCount: 0
+		}];
+		const wordStarts = Array.from(text.matchAll(/\S+/g), (match) => match.index);
+		let wordIndex = 0;
+		let unitIndex = 0;
+		const locale = root.closest("[lang]")?.lang || root.ownerDocument.documentElement.lang;
+		for (const part of segmenter(locale).segment(text)) {
+			const end = part.index + part.segment.length;
+			while (wordIndex < wordStarts.length && wordStarts[wordIndex] < end) wordIndex += 1;
+			while (units[unitIndex].end < end) unitIndex += 1;
+			const unit = units[unitIndex];
+			if (unit.atomic) {
+				const parent = unit.node.parentNode;
+				points.push({
+					...completedBoundary(root, parent, Array.prototype.indexOf.call(parent.childNodes, unit.node) + 1),
+					wordCount: wordIndex
+				});
+			} else points.push({
+				...completedBoundary(root, unit.node, end - unit.start),
+				wordCount: wordIndex
+			});
+			points[points.length - 1].inWord = /\S/.test(text[end - 1] || "") && /\S/.test(text[end] || "");
+		}
+		const final = {
+			node: root,
+			offset: root.childNodes.length,
+			wordCount: wordStarts.length
+		};
+		if (points.length === 1) points.push(final);
+		else points[points.length - 1] = final;
+		return points;
+	}
+	function cloneContentRange(root, points, start, end) {
+		const range = root.ownerDocument.createRange();
+		range.setStart(points[start].node, points[start].offset);
+		range.setEnd(points[end].node, points[end].offset);
+		return range.cloneContents();
+	}
+	//#endregion
+	//#region src/printform/formatter/fragment-table.js
+	function measuredCellLayout(source, width, fail) {
+		if (source.tagName !== "TABLE") return {
+			rows: [source],
+			cells: [{
+				source,
+				start: 0,
+				end: 1,
+				column: 0,
+				span: 1
+			}],
+			slice: () => ({
+				fragment: source.cloneNode(false),
+				targets: /* @__PURE__ */ new Map()
+			})
+		};
+		const rows = Array.from(source.rows), cells = [], occupied = [];
+		let columns = 0;
+		rows.forEach((row, start) => {
+			let column = 0;
+			Array.from(row.cells).forEach((cell) => {
+				while (occupied[start]?.[column]) column += 1;
+				let groupEnd = start + 1;
+				while (groupEnd < rows.length && rows[groupEnd].parentNode === row.parentNode) groupEnd += 1;
+				const end = Math.min(groupEnd, cell.rowSpan === 0 ? groupEnd : start + cell.rowSpan);
+				const span = cell.colSpan;
+				for (let y = start; y < end; y += 1) {
+					occupied[y] ||= [];
+					for (let x = column; x < column + span; x += 1) {
+						if (occupied[y][x]) fail(source, "overlapping table cell spans");
+						occupied[y][x] = true;
+					}
+				}
+				cells.push({
+					source: cell,
+					start,
+					end,
+					column,
+					span
+				});
+				columns = Math.max(columns, column + span);
+				column += span;
+			});
+		});
+		if (!rows.length || !columns) fail(source, "table has no measurable cell grid");
+		const view = source.ownerDocument.defaultView, tableStyle = view.getComputedStyle(source);
+		const px = (style, name) => Number.parseFloat(style[name]) || 0;
+		const measuredWidth = source.getBoundingClientRect().width;
+		const targetWidth = Math.min(measuredWidth || width, width);
+		const spacing = tableStyle.borderCollapse === "collapse" ? 0 : px(tableStyle, "borderSpacing");
+		const chrome = [
+			"paddingLeft",
+			"paddingRight",
+			"borderLeftWidth",
+			"borderRightWidth"
+		].reduce((sum, name) => sum + px(tableStyle, name), 0);
+		const available = targetWidth - spacing * (columns + 1) - chrome;
+		if (!(available > 0)) fail(source, "table border/padding/spacing consumes the target paper width");
+		const rtl = tableStyle.direction === "rtl", edges = /* @__PURE__ */ new Map();
+		cells.forEach(({ source: cell, column, span }) => {
+			const rect = cell.getBoundingClientRect();
+			edges.set(column, rtl ? -rect.right : rect.left);
+			edges.set(column + span, rtl ? -rect.left : rect.right);
+		});
+		const weights = Array.from({ length: columns }, (_, column) => {
+			let left = column, right = column + 1;
+			while (!edges.has(left) && left > 0) left -= 1;
+			while (!edges.has(right) && right < columns) right += 1;
+			return Math.max(0, ((edges.get(right) || 0) - (edges.get(left) || 0)) / (right - left));
+		});
+		const total = weights.reduce((sum, value) => sum + value, 0);
+		const widths = weights.map((value) => available * (total ? value / total : 1 / columns));
+		return {
+			rows,
+			cells,
+			slice(start, end, first = true) {
+				const fragment = source.cloneNode(false), targets = /* @__PURE__ */ new Map(), groups = /* @__PURE__ */ new Map();
+				fragment.style.width = `${targetWidth}px`;
+				fragment.style.boxSizing = "border-box";
+				fragment.style.tableLayout = "fixed";
+				if (first && source.caption) fragment.append(source.caption.cloneNode(true));
+				const colgroup = source.ownerDocument.createElement("colgroup");
+				widths.forEach((value) => {
+					const col = source.ownerDocument.createElement("col");
+					col.style.width = `${value}px`;
+					colgroup.append(col);
+				});
+				fragment.append(colgroup);
+				for (let index = start; index < end; index += 1) {
+					const original = rows[index], parent = original.parentNode;
+					let group = fragment;
+					if (parent !== source) {
+						if (!groups.has(parent)) {
+							groups.set(parent, parent.cloneNode(false));
+							fragment.append(groups.get(parent));
+						}
+						group = groups.get(parent);
+					}
+					const row = original.cloneNode(false);
+					group.append(row);
+					cells.filter((cell) => Math.max(start, cell.start) === index && cell.end > start).sort((a, b) => a.column - b.column).forEach((cell) => {
+						const target = cell.source.cloneNode(false), style = view.getComputedStyle(cell.source);
+						target.rowSpan = Math.min(end, cell.end) - index;
+						const outer = widths.slice(cell.column, cell.column + cell.span).reduce((sum, value) => sum + value, 0) + spacing * (cell.span - 1);
+						const cellChrome = [
+							"paddingLeft",
+							"paddingRight",
+							"borderLeftWidth",
+							"borderRightWidth"
+						].reduce((sum, name) => sum + px(style, name), 0);
+						target.style.width = `${Math.max(0, outer - (style.boxSizing === "border-box" ? 0 : cellChrome))}px`;
+						row.append(target);
+						targets.set(cell, target);
+					});
+				}
+				return {
+					fragment,
+					targets
+				};
+			}
+		};
+	}
+	//#endregion
+	//#region src/printform/formatter/fragment-row.js
+	var POLICIES = /* @__PURE__ */ new Set([
+		"split",
+		"first",
+		"last",
+		"repeat"
+	]);
+	function fail$1(row, reason) {
+		throw new RangeError(`Printform row exceeds configured height; unsplittable content or chrome does not fit (${row.dataset.pfSourceRow || row.id || "row"}: ${reason})`);
+	}
+	function fits(row, height, width) {
+		if (DomHelpers.measureHeightRaw(row) > height + .01) return false;
+		const rect = row.getBoundingClientRect();
+		if (rect.width > width + .01 || row.scrollWidth > rect.width + 1) return false;
+		if (!Array.from(row.querySelectorAll("td,th,img,svg,canvas")).every((node) => {
+			const child = node.getBoundingClientRect();
+			return child.left >= rect.left - .01 && child.right <= rect.right + .01 && node.scrollWidth <= node.clientWidth + 1;
+		})) return false;
+		const walker = row.ownerDocument.createTreeWalker(row, 4);
+		const range = row.ownerDocument.createRange();
+		if (typeof range.getClientRects !== "function") return true;
+		while (walker.nextNode()) {
+			range.selectNodeContents(walker.currentNode);
+			const bounds = (walker.currentNode.parentElement.closest("td,th") || row).getBoundingClientRect();
+			if (Array.from(range.getClientRects()).some((text) => text.width > 0 && (text.left < bounds.left - .01 || text.right > bounds.right + .01))) return false;
+		}
+		return true;
+	}
+	function fragmentMeasuredRow(row, { height, width, sourceId, maxWords = Infinity }) {
+		const readabilitySplit = Number.isFinite(maxWords) && (row.textContent.match(/\S+/g) || []).length > maxWords;
+		const keepTogether = isKeepTogetherContent(row);
+		if (DomHelpers.measureHeightRaw(row) <= height + .01 && (!readabilitySplit || keepTogether)) return [row];
+		if (!(height > 0) || keepTogether) fail$1(row, "atomic row or no body budget");
+		const layout = measuredCellLayout(row, width, fail$1);
+		if ([
+			row,
+			...layout.rows,
+			...layout.cells.map((cell) => cell.source)
+		].some(hasGeneratedContent)) fail$1(row, "generated row/cell chrome cannot be duplicated across continuations");
+		const flows = new Map(layout.cells.map((cell) => {
+			const source = cell.source;
+			let policy = source.dataset.pfCellPolicy || "split";
+			if (!POLICIES.has(policy)) fail$1(row, `unknown cell policy ${policy}`);
+			if (policy === "split" && (source.dataset.pfKeepTogether === "true" || source.dataset.pfFormat === "currency" || source.dataset.pfMonetary === "currency")) policy = "first";
+			return [cell, {
+				policy,
+				points: policy === "split" ? contentBoundaries(source) : null,
+				cursor: 0,
+				emitted: false
+			}];
+		}));
+		const fragments = [];
+		let startRow = 0;
+		while (startRow < layout.rows.length) {
+			let best = null;
+			for (let endRow = startRow + 1; endRow <= layout.rows.length; endRow += 1) {
+				const { fragment, targets } = layout.slice(startRow, endRow, fragments.length === 0);
+				if (row.tagName !== "TABLE") targets.set(layout.cells[0], fragment);
+				const visibility = fragment.style.visibility;
+				fragment.style.visibility = "hidden";
+				row.parentNode.insertBefore(fragment, row);
+				let viable = false;
+				try {
+					targets.forEach((target, cell) => {
+						const flow = flows.get(cell);
+						if (flow.policy === "split") {
+							const selected = best?.ends.get(cell) ?? flow.cursor;
+							target.append(cloneContentRange(cell.source, flow.points, flow.cursor, selected));
+						} else if (flow.policy === "repeat" || flow.policy === "first" && !flow.emitted || flow.policy === "last" && cell.end <= endRow) target.append(...Array.from(cell.source.childNodes, (node) => node.cloneNode(true)));
+					});
+					if (!fits(fragment, height, width)) {
+						if (!best) fail$1(row, "atomic cell, row or table chrome cannot fit intact");
+						break;
+					}
+					const ends = /* @__PURE__ */ new Map();
+					targets.forEach((target, cell) => {
+						const flow = flows.get(cell);
+						if (flow.policy !== "split") return;
+						let end = best?.ends.get(cell) ?? flow.cursor;
+						let low = end + 1;
+						let high = wordCeilingEnd(flow.points, flow.cursor, maxWords);
+						while (low <= high) {
+							const middle = Math.floor((low + high) / 2);
+							target.replaceChildren(cloneContentRange(cell.source, flow.points, flow.cursor, middle));
+							if (fits(fragment, height, width)) {
+								end = middle;
+								low = middle + 1;
+							} else high = middle - 1;
+						}
+						target.replaceChildren(cloneContentRange(cell.source, flow.points, flow.cursor, end));
+						ends.set(cell, end);
+					});
+					const complete = Array.from(targets.keys()).every((cell) => {
+						const flow = flows.get(cell);
+						return cell.end > endRow || flow.policy !== "split" || ends.get(cell) === flow.points.length - 1;
+					});
+					targets.forEach((target, cell) => {
+						if (flows.get(cell).policy === "last" && (cell.end > endRow || !complete && cell.end === endRow)) target.replaceChildren();
+					});
+					if (!(complete || Array.from(ends).some(([cell, end]) => end > flows.get(cell).cursor))) fail$1(row, "cell has an atomic element, grapheme or fixed chrome larger than its budget");
+					fragment.style.visibility = visibility;
+					best = {
+						fragment,
+						ends,
+						targets,
+						endRow,
+						complete
+					};
+					viable = true;
+					if (!complete) break;
+				} finally {
+					fragment.remove();
+					if (!viable) fragment.style.visibility = visibility;
+				}
+			}
+			if (!best) fail$1(row, "table continuation made no progress");
+			best.ends.forEach((end, cell) => {
+				flows.get(cell).cursor = end;
+			});
+			best.targets.forEach((_target, cell) => {
+				if (flows.get(cell).policy === "first") flows.get(cell).emitted = true;
+			});
+			fragments.push(best.fragment);
+			startRow = best.complete ? best.endRow : best.endRow - 1;
+		}
+		fragments.forEach((fragment, index) => {
+			fragment.dataset.pfSourceRow = sourceId;
+			fragment.dataset.pfFragmentIndex = String(index);
+			fragment.dataset.pfFragmentCount = String(fragments.length);
+			if (index > 0) fragment.classList.remove("tb_page_break_before");
+		});
+		return fragments;
+	}
+	//#endregion
+	//#region src/printform/formatter/measured-rows.js
+	var documentSequence = 0;
+	var RESERVED = [
+		"data-pf-source-row",
+		"data-pf-fragment-index",
+		"data-pf-fragment-count"
+	];
+	function resetFragmentMetadata(form) {
+		[form, ...form.querySelectorAll(RESERVED.map((name) => `[${name}]`).join(","))].forEach((node) => {
+			RESERVED.forEach((name) => node.removeAttribute(name));
+		});
+	}
+	function expandMeasuredRows(formatter, sections, heights, footerState) {
+		const documentId = ++documentSequence;
+		const headerHeight = heights.header || 0;
+		const docInfoHeight = sections.docInfos.reduce((sum, info) => sum + (heights.docInfos[info.key] || 0), 0);
+		return sections.rows.flatMap((row, index) => {
+			if (row.hasAttribute("data-pf-columns")) {
+				columnFlowChildren(row);
+				return [row];
+			}
+			if (formatter.isSubtotalRow(row) || formatter.isFooterRow(row)) return [row];
+			const tableId = formatter.getRowTableId(row);
+			const rowHeaderHeight = formatter.shouldSkipRowHeaderForRow(row) || !formatter.getSectionRowHeader(sections, tableId) ? 0 : heights.rowHeaders?.[tableId] ?? heights.rowHeader ?? 0;
+			const atomic = isKeepTogetherContent(row, true);
+			const headerReservation = atomic && !formatter.config.repeatHeader ? 0 : headerHeight;
+			const docInfoReservation = atomic ? sections.docInfos.reduce((sum, info) => sum + (formatter.config[info.repeatFlag] ? heights.docInfos[info.key] || 0 : 0), 0) : docInfoHeight;
+			const fragments = fragmentMeasuredRow(row, {
+				height: formatter.config.papersizeHeight - headerReservation - docInfoReservation - rowHeaderHeight - footerState.repeating,
+				width: formatter.config.papersizeWidth,
+				sourceId: `pf-${documentId}-${index}`,
+				maxWords: formatter.isPaddtRow(row) ? formatter.paddtConfig.paddtMaxWordsPerSegment : formatter.isPtacRow(row) ? 200 : Infinity
+			});
+			if (fragments.length > 1 || fragments[0] !== row) row.replaceWith(...fragments);
+			return fragments;
+		});
+	}
+	//#endregion
+	//#region src/printform/formatter/n-up-geometry.js
+	var EPSILON = 1;
+	var geometrySequence = 0;
+	var PHYSICAL_MARKERS = [
+		"n-up-geometry",
+		"n-up",
+		"n-up-style",
+		"n-up-columns",
+		"n-up-rows",
+		"n-up-cell",
+		"physical-page",
+		"physical-last",
+		"physical-width",
+		"physical-height",
+		"logical-page",
+		"logical-scale",
+		"logical-width",
+		"logical-height",
+		"cell-width",
+		"cell-height"
+	];
+	function fail(message) {
+		throw new RangeError(`Printform n-up geometry: ${message}`);
+	}
+	function positive(value, label) {
+		const number = Number(value);
+		if (!Number.isFinite(number) || number <= 0) fail(`${label} must be positive`);
+		return number;
+	}
+	function important(node, properties) {
+		for (const [property, value] of Object.entries(properties)) node.style.setProperty(property, String(value), "important");
+	}
+	function inBounds(rect, bounds) {
+		return rect.left >= bounds.left - EPSILON && rect.top >= bounds.top - EPSILON && rect.right <= bounds.right + EPSILON && rect.bottom <= bounds.bottom + EPSILON;
+	}
+	function measureLogicalPage(page, config, view) {
+		const style = view.getComputedStyle(page);
+		if (style.transform && style.transform !== "none" || Number.parseFloat(style.zoom || "1") !== 1) fail("logical pages must be unscaled before imposition");
+		const rect = page.getBoundingClientRect();
+		const width = positive(config.papersizeWidth, "logical width");
+		const height = positive(config.papersizeHeight, "logical height");
+		if (rect.width > width + EPSILON || rect.height > height + EPSILON) fail("logical page exceeds configured dimensions");
+		if (rect.width < width - EPSILON) fail("host CSS narrows the configured logical width; imposition cannot reflow finalized pages");
+		const bounds = {
+			left: rect.left,
+			top: rect.top,
+			right: rect.left + width,
+			bottom: rect.top + height
+		};
+		for (const child of page.querySelectorAll("*")) for (const childRect of child.getClientRects()) if ((childRect.width || childRect.height) && !inBounds(childRect, bounds)) fail(`logical content overflows its page: ${child.localName} at ${childRect.left - rect.left},${childRect.top - rect.top} size ${childRect.width}x${childRect.height} exceeds ${width}x${height}; reflow or fragment it before imposition`);
+		const walker = page.ownerDocument.createTreeWalker(page, 4);
+		const range = page.ownerDocument.createRange();
+		while (walker.nextNode()) {
+			if (!walker.currentNode.textContent.trim()) continue;
+			range.selectNodeContents(walker.currentNode);
+			if (typeof range.getClientRects !== "function") continue;
+			for (const textRect of range.getClientRects()) if ((textRect.width || textRect.height) && !inBounds(textRect, bounds)) fail("logical text overflows its page; no text was clipped");
+		}
+		return {
+			page,
+			width,
+			height,
+			direction: style.direction || "ltr"
+		};
+	}
+	function sheetInsets(wrapper, view) {
+		const style = view.getComputedStyle(wrapper);
+		const px = (name) => Number.parseFloat(style.getPropertyValue(name)) || 0;
+		const padding = [
+			"top",
+			"right",
+			"bottom",
+			"left"
+		].map((side) => px(`padding-${side}`));
+		return {
+			padding,
+			x: padding[1] + padding[3] + px("border-left-width") + px("border-right-width"),
+			y: padding[0] + padding[2] + px("border-top-width") + px("border-bottom-width")
+		};
+	}
+	function gridFor(nUp, width, height, logicalWidth, logicalHeight) {
+		let best;
+		for (let columns = 1; columns <= nUp; columns += 1) {
+			const rows = Math.ceil(nUp / columns);
+			const scale = Math.min(width / columns / logicalWidth, height / rows / logicalHeight, 1);
+			const unused = columns * rows - nUp;
+			if (!best || scale > best.scale + 1e-9 || Math.abs(scale - best.scale) < 1e-9 && unused < best.unused) best = {
+				columns,
+				rows,
+				scale,
+				unused
+			};
+		}
+		return best;
+	}
+	function markPages(wrappers) {
+		let logicalNumber = 0;
+		wrappers.forEach((wrapper, sheetIndex) => {
+			wrapper.dataset.pfPhysicalPage = String(sheetIndex + 1);
+			for (const page of wrapper.querySelectorAll(".printform_page")) {
+				page.dataset.pfLogicalPage = String(++logicalNumber);
+				page.dataset.pfPhysicalPage = String(sheetIndex + 1);
+				page.dataset.pfLogicalScale = "1";
+			}
+		});
+	}
+	/**
+	* Impose finalized, unscaled logical pages. Call after ALL finalizePageHeight calls,
+	* inside the formatter's rollback boundary. nUp=1 deliberately keeps host geometry.
+	* Paper presets use 96 CSS px/in, independent of the logical pagination DPI.
+	*/
+	function applyNUpGeometry(outputContainer, config) {
+		const nUp = Math.max(1, Math.floor(Number(config.nUp) || 1));
+		const wrappers = Array.from(outputContainer.children).filter((node) => node.classList.contains("physical_page_wrapper"));
+		for (const node of [outputContainer, ...outputContainer.querySelectorAll("*")]) for (const marker of PHYSICAL_MARKERS) node.removeAttribute(`data-pf-${marker}`);
+		outputContainer.dataset.pfNUp = String(nUp);
+		if (nUp === 1) {
+			markPages(wrappers);
+			return {
+				nUp,
+				sheets: wrappers.length,
+				columns: 1,
+				rows: 1,
+				scale: 1
+			};
+		}
+		if (!Number.isFinite(nUp)) fail("nUp must be finite");
+		wrappers[wrappers.length - 1]?.setAttribute("data-pf-physical-last", "true");
+		const view = outputContainer.ownerDocument.defaultView;
+		const paper = resolvePaperDimensions({
+			...config,
+			dpi: 96
+		}) || {
+			width: positive(config.papersizeWidth, "paper width"),
+			height: positive(config.papersizeHeight, "paper height")
+		};
+		const measurements = wrappers.map((wrapper) => {
+			const pages = Array.from(wrapper.children).filter((node) => node.classList.contains("printform_page"));
+			if (!pages.length || pages.length > nUp) fail("physical groups must contain between one and nUp contiguous logical pages");
+			return {
+				wrapper,
+				inset: sheetInsets(wrapper, view),
+				pages: pages.map((page) => measureLogicalPage(page, config, view))
+			};
+		});
+		if (!measurements.length) fail("no physical sheets were produced");
+		const availableWidth = Math.min(...measurements.map(({ inset }) => paper.width - inset.x));
+		const availableHeight = Math.min(...measurements.map(({ inset }) => paper.height - inset.y));
+		positive(availableWidth, "sheet content width after padding/borders");
+		positive(availableHeight, "sheet content height after padding/borders");
+		const grid = gridFor(nUp, availableWidth, availableHeight, positive(config.papersizeWidth, "logical width"), positive(config.papersizeHeight, "logical height"));
+		const name = `pf_nup_${++geometrySequence}`;
+		const style = outputContainer.ownerDocument.createElement("style");
+		style.dataset.pfNUpStyle = name;
+		style.textContent = `@page ${name} { size: ${paper.width / 96}in ${paper.height / 96}in; margin: 0; }
+@media print {
+  [data-pf-n-up-geometry="${name}"] { margin:0!important; padding:0!important; border:0!important; width:${paper.width}px!important; }
+  [data-pf-n-up-geometry="${name}"] > .physical_page_wrapper { page:${name}; margin:0!important; box-shadow:none!important; break-inside:avoid; break-after:page; }
+  [data-pf-n-up-geometry="${name}"] > [data-pf-physical-last="true"] { break-after:auto; }
+}`;
+		outputContainer.prepend(style);
+		outputContainer.dataset.pfNUpGeometry = name;
+		outputContainer.dataset.pfNUp = String(nUp);
+		for (const divider of Array.from(outputContainer.children)) if (divider.classList.contains("div_page_break_before")) divider.remove();
+		markPages(wrappers);
+		for (const { wrapper, inset, pages } of measurements) {
+			important(wrapper, {
+				display: "grid",
+				"grid-template-columns": `repeat(${grid.columns}, minmax(0, 1fr))`,
+				"grid-template-rows": `repeat(${grid.rows}, minmax(0, 1fr))`,
+				gap: "0",
+				width: `${paper.width}px`,
+				height: `${paper.height}px`,
+				"box-sizing": "border-box",
+				padding: inset.padding.map((value) => `${value}px`).join(" "),
+				"align-items": "stretch",
+				"justify-items": "stretch",
+				direction: "ltr",
+				overflow: "visible",
+				"min-width": "0",
+				"min-height": "0",
+				"max-width": "none",
+				"max-height": "none"
+			});
+			wrapper.dataset.pfPhysicalWidth = String(paper.width);
+			wrapper.dataset.pfPhysicalHeight = String(paper.height);
+			wrapper.dataset.pfNUpColumns = String(grid.columns);
+			wrapper.dataset.pfNUpRows = String(grid.rows);
+			pages.forEach(({ page, width, height, direction }, index) => {
+				const cell = outputContainer.ownerDocument.createElement("div");
+				cell.className = "printform_n_up_cell";
+				cell.dataset.pfPhysicalPage = wrapper.dataset.pfPhysicalPage;
+				cell.dataset.pfLogicalPage = page.dataset.pfLogicalPage;
+				cell.dataset.pfCellWidth = String((paper.width - inset.x) / grid.columns);
+				cell.dataset.pfCellHeight = String((paper.height - inset.y) / grid.rows);
+				cell.dataset.pfNUpCell = String(index);
+				important(cell, {
+					position: "relative",
+					"min-width": "0",
+					"min-height": "0",
+					overflow: "visible",
+					"grid-column": String(index % grid.columns + 1),
+					"grid-row": String(Math.floor(index / grid.columns) + 1),
+					margin: "0",
+					padding: "0",
+					border: "0",
+					direction
+				});
+				wrapper.insertBefore(cell, page);
+				cell.appendChild(page);
+				important(page, {
+					position: "absolute",
+					left: "0",
+					top: "0",
+					width: `${width}px`,
+					height: `${height}px`,
+					"box-sizing": "border-box",
+					margin: "0",
+					"max-width": "none",
+					"max-height": "none",
+					"min-width": "0",
+					"min-height": "0",
+					transform: "none",
+					zoom: String(grid.scale),
+					overflow: "visible",
+					"box-shadow": "none",
+					direction
+				});
+				page.dataset.pfLogicalScale = String(grid.scale);
+				page.dataset.pfLogicalWidth = String(width);
+				page.dataset.pfLogicalHeight = String(height);
+			});
+		}
+		for (const { wrapper } of measurements) {
+			const sheetRect = wrapper.getBoundingClientRect();
+			if (Math.abs(sheetRect.width - paper.width) > EPSILON || Math.abs(sheetRect.height - paper.height) > EPSILON) fail("host CSS prevents the configured physical sheet dimensions");
+			for (const cell of wrapper.children) {
+				const cellRect = cell.getBoundingClientRect();
+				const pageRect = cell.firstElementChild.getBoundingClientRect();
+				if (!inBounds(cellRect, sheetRect) || !inBounds(pageRect, cellRect)) fail("physical cell/page overflow; host geometry is incompatible");
+			}
+		}
+		return {
+			nUp,
+			sheets: wrappers.length,
+			columns: grid.columns,
+			rows: grid.rows,
+			scale: grid.scale,
+			paper
+		};
+	}
+	//#endregion
+	//#region src/printform/formatter/PrintFormFormatter.js
+	var PrintFormFormatter = class {
+		constructor(formEl, config, overrides = {}) {
+			this.formEl = formEl;
+			this.config = config;
+			this.debug = Boolean(config.debug);
+			this.nUp = Math.max(1, Math.floor(Number(config.nUp || 1)));
+			this.showLogicalPageNumber = config.showLogicalPageNumber !== false;
+			this.showPhysicalPageNumber = Boolean(config.showPhysicalPageNumber);
+			this.paddtConfig = getPaddtConfig(formEl, overrides);
+			this.paddtDebug = Boolean(this.paddtConfig.paddtDebug);
+			this.currentPage = 1;
+			this.currentPhysicalPage = 0;
+			this.pagesInCurrentPhysical = 0;
+			this.currentPhysicalWrapper = null;
+			this.currentPageContainer = null;
+			this.logicalPageNumberClones = [];
+			this.physicalPageNumberClones = [];
+			this.logicalPageToPhysicalPage = [];
+			this.seenTableHeaders = /* @__PURE__ */ new Set();
+			if (this.debug) {
+				console.log(`[printform] ===== PrintFormFormatter initialized =====`);
+				console.log(`[printform] debug mode: ON`);
+				console.log(`[printform] config.debug raw value: ${config.debug}`);
+			}
+		}
+		log(message) {
+			if (this.debug) console.log(`[printform] ${message}`);
+		}
+		format() {
+			const debugSession = createPrintformDebugSession({
+				enabled: this.debug,
+				formEl: this.formEl,
+				config: this.config
+			});
+			debugSession.install();
+			const logFn = this.debug ? this.log.bind(this) : null;
+			const source = this.formEl;
+			const workingForm = source.cloneNode(true);
+			let container;
+			try {
+				resetFragmentMetadata(workingForm);
+				source.parentNode.insertBefore(workingForm, source);
+				workingForm.style.width = `${this.config.papersizeWidth}px`;
+				this.formEl = workingForm;
+				container = this.initializeOutputContainer();
+				this.ensureCurrentPageContainer(container);
+				const sections = this.collectSections();
+				const heights = this.measureSections(sections);
+				const footerSpacerTemplate = this.createFooterSpacerTemplate();
+				this.markSectionsProcessed(sections);
+				const footerState = this.computeFooterState(sections, heights);
+				const heightPerPage = this.computeHeightPerPage(sections, heights);
+				sections.rows = expandMeasuredRows(this, sections, heights, footerState);
+				const renderState = sections.rows.length ? this.renderRows(container, sections, heights, footerState, heightPerPage, footerSpacerTemplate, logFn) : this.renderEmptyDocument(container, sections, heights, heightPerPage, logFn);
+				this.finalizeDocument(container, sections, heights, footerState, heightPerPage, renderState, footerSpacerTemplate, logFn);
+				if (this.paddtRows && this.paddtRows.length) {
+					this.currentPage += 1;
+					this.currentPageContainer = null;
+					this.initializePhysicalWrapper(container);
+					this.createNewLogicalPage(container);
+					var paddtDocinfoFlags = {
+						docInfo: this.paddtConfig.repeatPaddtDocinfo,
+						docInfo002: this.paddtConfig.repeatPaddtDocinfo002,
+						docInfo003: this.paddtConfig.repeatPaddtDocinfo003,
+						docInfo004: this.paddtConfig.repeatPaddtDocinfo004,
+						docInfo005: this.paddtConfig.repeatPaddtDocinfo005
+					};
+					var paddtDocInfos = sections.docInfos.filter(function(di) {
+						var flag = paddtDocinfoFlags[di.key];
+						return flag === void 0 ? true : !!flag;
+					});
+					const paddtSections = {
+						header: sections.header,
+						docInfos: paddtDocInfos,
+						rowHeader: sections.rowHeader,
+						footerVariants: [],
+						footerLogo: sections.footerLogo,
+						footerPagenum: sections.footerPagenum,
+						rowHeaders: sections.rowHeaders,
+						rowHeadersById: sections.rowHeadersById,
+						rows: this.paddtRows
+					};
+					const paddtFooterState = this.computeFooterState(paddtSections, heights);
+					const paddtHeightPerPage = this.computeHeightPerPage(paddtSections, heights);
+					paddtSections.rows = expandMeasuredRows(this, paddtSections, heights, paddtFooterState);
+					const paddtRenderState = this.renderRows(container, paddtSections, heights, paddtFooterState, paddtHeightPerPage, footerSpacerTemplate, logFn);
+					this.finalizeDocument(container, paddtSections, heights, paddtFooterState, paddtHeightPerPage, paddtRenderState, footerSpacerTemplate, logFn);
+				}
+				this.updatePageNumberTotals();
+				this.applyDeferredRemainderSpacing();
+				const allPages = container.querySelectorAll(".printform_page");
+				if (this.debug) console.log(`[printform] Finalizing heights for ${allPages.length} pages...`);
+				allPages.forEach((page, index) => {
+					this.finalizePageHeight(page);
+					if (this.debug) {
+						const heightStyle = page.style.height || "(auto)";
+						console.log(`[printform]   Page ${index + 1}: height style = ${heightStyle}`);
+					}
+				});
+				applyNUpGeometry(container, this.config);
+				debugSession.markEnd({ pageCount: allPages.length });
+				debugSession.appendPanel(container, { pageCount: allPages.length });
+				container.classList.remove("printform_formatter");
+				container.classList.add("printform_formatter_processed");
+				source.remove();
+				return container;
+			} catch (error) {
+				if (container) container.remove();
+				throw error;
+			} finally {
+				workingForm.remove();
+				this.formEl = source;
+				debugSession.uninstall();
+			}
+		}
+	};
+	attachPageMethods(PrintFormFormatter);
+	attachSectionMethods(PrintFormFormatter);
+	attachRowTypeMethods(PrintFormFormatter);
+	attachRowHeaderPolicyMethods(PrintFormFormatter);
+	attachPaddtSegmentMethods(PrintFormFormatter);
+	attachPtacSegmentMethods(PrintFormFormatter);
+	attachRenderingMethods(PrintFormFormatter);
+	attachPaginationContextMethods(PrintFormFormatter);
+	attachPaginationDummyMethods(PrintFormFormatter);
+	attachPaginationRenderMethods(PrintFormFormatter);
+	attachPaginationSpacingMethods(PrintFormFormatter);
+	attachPaginationFinalizeMethods(PrintFormFormatter);
+	//#endregion
+	//#region src/version.js
+	var PRINTFORM_VERSION = "1.0.0";
+	//#endregion
+	//#region src/printform.js
+	function isMobileDevice() {
+		const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
+		return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+	}
+	function getDeviceDelay() {
+		return isMobileDevice() ? 50 : 1;
+	}
+	function withDividerClassAppend(globalScope, classAppend, fn) {
+		const prior = globalScope.__printFormDividerClassAppend;
+		globalScope.__printFormDividerClassAppend = typeof classAppend === "string" ? classAppend : "";
+		try {
+			return fn();
+		} finally {
+			if (prior === void 0) delete globalScope.__printFormDividerClassAppend;
+			else globalScope.__printFormDividerClassAppend = prior;
+		}
+	}
+	function pauseInMilliseconds(time) {
+		return new Promise((resolve, reject) => {
+			if (typeof time === "number" && time > 0) setTimeout(resolve, time);
+			else reject(/* @__PURE__ */ new Error("Invalid time value"));
+		});
+	}
+	var pendingFormat = null;
+	function formatAllPrintForms(overrides = {}) {
+		if (pendingFormat) return pendingFormat;
+		const globalScope = typeof window !== "undefined" ? window : globalThis;
+		globalScope.__printFormProcessing = true;
+		pendingFormat = formatBatch(globalScope, overrides).finally(() => {
+			pendingFormat = null;
+			globalScope.__printFormProcessing = false;
+		});
+		return pendingFormat;
+	}
+	async function formatBatch(globalScope, overrides) {
+		const doc = globalScope.document;
+		const forms = doc ? Array.from(doc.querySelectorAll(".printform")) : [];
+		const errors = [];
+		const report = {
+			formattedCount: 0,
+			failedCount: 0
+		};
+		globalScope.__printFormProcessed = false;
+		for (let index = 0; index < forms.length; index += 1) {
+			const formEl = forms[index];
+			const perFormOverrides = { ...overrides };
+			if (perFormOverrides.divPageBreakBeforeClassAppend === void 0 && formEl.dataset) {
+				const value = formEl.dataset.divPageBreakBeforeClassAppend;
+				if (typeof value === "string" && value.trim()) perFormOverrides.divPageBreakBeforeClassAppend = value.trim();
+			}
+			const dividerClassAppend = perFormOverrides.divPageBreakBeforeClassAppend;
+			try {
+				await pauseInMilliseconds(getDeviceDelay());
+				const config = getPrintformConfig(formEl, perFormOverrides);
+				const formatted = withDividerClassAppend(globalScope, dividerClassAppend, () => {
+					return new PrintFormFormatter(formEl, config, perFormOverrides).format();
+				});
+				if (report.formattedCount > 0 && formatted?.parentNode) formatted.parentNode.insertBefore(DomHelpers.createPageBreakDivider(dividerClassAppend), formatted);
+				report.formattedCount += 1;
+			} catch (error) {
+				errors.push(error);
+				report.failedCount += 1;
+			}
+		}
+		globalScope.__printFormProcessed = errors.length === 0;
+		if (errors.length) {
+			const error = new AggregateError(errors, `${errors.length} print form(s) failed to paginate`);
+			error.report = report;
+			throw error;
+		}
+		return report;
+	}
+	function formatSinglePrintForm(formEl, overrides = {}) {
+		const globalScope = typeof window !== "undefined" ? window : globalThis;
+		const perFormOverrides = { ...overrides };
+		if (perFormOverrides.divPageBreakBeforeClassAppend === void 0 && formEl && formEl.dataset) {
+			const datasetValue = formEl.dataset.divPageBreakBeforeClassAppend;
+			if (typeof datasetValue === "string" && datasetValue.trim()) perFormOverrides.divPageBreakBeforeClassAppend = datasetValue.trim();
+		}
+		const dividerClassAppend = perFormOverrides.divPageBreakBeforeClassAppend;
+		const config = getPrintformConfig(formEl, perFormOverrides);
+		return withDividerClassAppend(globalScope, dividerClassAppend, () => {
+			return new PrintFormFormatter(formEl, config, perFormOverrides).format();
+		});
+	}
+	var api = {
+		version: PRINTFORM_VERSION,
+		formatAll: formatAllPrintForms,
+		format: formatSinglePrintForm,
+		DEFAULT_CONFIG,
+		DEFAULT_PADDT_CONFIG
+	};
+	var globalScope = typeof window !== "undefined" ? window : null;
+	if (globalScope) if (globalScope.__printFormScriptLoaded__) globalScope.PrintForm = globalScope.PrintForm || api;
+	else {
+		globalScope.__printFormScriptLoaded__ = true;
+		globalScope.PrintForm = globalScope.PrintForm || {};
+		Object.assign(globalScope.PrintForm, api);
+		const doc = globalScope.document;
+		if (doc && doc.addEventListener) {
+			function ensureReadyAndFormat() {
+				const delay = isMobileDevice() ? 150 : 50;
+				if (doc.readyState === "complete") setTimeout(() => {
+					formatAllPrintForms().catch((error) => console.error("printform format error", error));
+				}, delay);
+				else globalScope.addEventListener("load", () => {
+					setTimeout(() => {
+						formatAllPrintForms().catch((error) => console.error("printform format error", error));
+					}, delay);
+				});
+			}
+			if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", ensureReadyAndFormat);
+			else ensureReadyAndFormat();
+		}
+	}
+	//#endregion
+	return api;
+})();
+</script>
+</body></html>

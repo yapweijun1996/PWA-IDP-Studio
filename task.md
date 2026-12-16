@@ -75,7 +75,9 @@ Use the acceptance checks in the [usability review](docs/PWA-USABILITY.md). Pres
 - [x] **PWA-51 · First use.** Show a keyless invoice with reference values and separate routes to local file preview, field design and API examples.
 - [x] **PWA-52 · ImageGen fixtures.** Verify a synthetic photocopy, blurred photo and Chinese purchase order separately and in a mixed PDF. Record both [benchmark passes](docs/PLAYGROUND-BENCHMARK.md).
 - [x] **PWA-53 · Workflow Builder.** Connect single-file extraction, batch eligibility, optional checks, invoice mapping and local JSON output. Import and export a credential-free recipe.
-- [ ] Evaluate anonymized physical scans with independently checked answers and explicit permission for the selected model service.
+- [x] **PWA-54 · Complex print forms.** Use fictional PrintForm.js and ImageGen examples instead of collecting private customer scans. Check pagination, amounts, repeated stock codes and distinct lot quantities. See [results](docs/PLAYGROUND-BENCHMARK.md).
+- [x] **PWA-55 · Branching workflows.** Apply ordered conditions per transaction, support drag and keyboard priority changes and retain the file-wide export gate.
+- [x] **PWA-56 · Model dashboard.** Separate the complex benchmark from browser history, show reference accuracy, per-file timing and known estimates, and export summaries.
 - [ ] Complete localization of technical diagnostics, raw rule descriptions and remaining specialist labels. Verify terminology and keyboard access with reviewers.
 
 The [implementation follow-up](docs/PWA-USABILITY.md#implementation-follow-up) maps the original findings to regression coverage.
@@ -163,5 +165,6 @@ Follow the [server design and acceptance checks](docs/DESIGN-SERVER-MODE.md). Th
 - [x] **API-10 · Model policy.** Authenticated capabilities, single-recipient routing, bounded transient retries, usage and estimated job budgets.
 - [x] **API-11 · ERP conversion.** Validate field rules and conversion values before confirmed draft transfer. Preserve eligibility, stable identity and preview fingerprints.
 - [x] **API-12 · OpenAPI.** Publish all eight service operations in the [OpenAPI definition](public/api-docs/openapi.json) and a read-only Swagger UI. Verify local rendering and required authorization headers.
+- [x] **API-13 · Local SDK and callbacks.** Cover all eight operations in Node, authenticate local job events, retry failed delivery and test with a mock receiver. See [SDK guide](docs/LOCAL-SDK.md).
 - [ ] Compare real model quality on the six-case baseline. Add a server-backed Evaluation runner if required.
 - [ ] Before remote deployment, confirm the private ERP draft endpoint, receipt schema, mapping and unique keys, provision protected storage, choose retention and review access, HTTPS, rate limits and callback policy. Remote hosting and live ERP writes remain outside the local Docker deployment.

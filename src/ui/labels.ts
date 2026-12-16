@@ -13,7 +13,7 @@ const fields: Record<string, string> = {
   payment_document: '付款单', packing_list: '装箱单', bill_of_lading: '提单', statement: '银行对账单', bank_statement: '银行对账单', unknown: '未分类',
   open: '待处理', confirmed: '已确认', needs_review: '待审核', classified: '已分类', blank: '空白', unassigned: '未分配',
   transaction: '交易', document: '单据', evidence: '原始依据', page: '页面', file: '文件', batch: '批次',
-  document_no:'单据号码', transaction_date:'交易日期', remarks:'备注', row_no:'行号', stock_code:'商品编号',
+  lot_no:'批号', ordered_quantity:'订购数量', document_no:'单据号码', transaction_date:'交易日期', remarks:'备注', row_no:'行号', stock_code:'商品编号',
   stock_description:'商品描述', uom:'单位', line_subtotal:'行小计', order_no:'订单号', order_date:'订单日期',
   all: '全部', processing: '处理中', validated: '已校验', review_required: '待审核', approved: '已批准', partially_approved: '部分批准',
   failed: '失败', draft: '草稿', resolved: '已解决', waived: '已豁免', blocking: '阻止批准', error: '错误', warning: '警告', info: '提示',

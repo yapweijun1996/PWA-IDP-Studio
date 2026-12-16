@@ -44,9 +44,27 @@ it('projects only purchase invoices and withholds output on conversion failure',
 });
 
 it('restores declarative workflows without importing a destination or saved template identity',()=>{
-  const config={...initialWorkflow(),version:1,profile:invoiceProfile};
+  const config={...initialWorkflow(),version:2,profile:invoiceProfile};
   expect(parseWorkflow(JSON.stringify(config)).profile).toMatchObject({id:'new',fields:invoiceProfile.fields});
   expect(parseWorkflow(JSON.stringify({...config,profile:null})).profile).toBeUndefined();
-  for(const extra of [{version:2},{url:'https://example.org'},{mapping:{header:{invoice_no:'currency'}}},{profile:{}}])
+  for(const extra of [{version:3},{branches:[{when:'purchase_invoice',then:'send'}]},{url:'https://example.org'},{mapping:{header:{invoice_no:'currency'}}},{profile:{}}])
     expect(()=>parseWorkflow(JSON.stringify({...config,...extra}))).toThrow();
+});
+
+it('migrates version one, respects drag order and stops the entire file on hold',()=>{
+  const {branches,...old}=initialWorkflow();
+  expect(parseWorkflow(JSON.stringify({...old,profile:null,version:1})).workflow.branches).toEqual([]);
+  const batch=cleared();
+  const config=initialWorkflow();
+  config.branches=[{when:'purchase_invoice',then:'mapped'},{when:'with_rows',then:'hold'}];
+  expect(workflowResult(batch,config).error).toBe('hold');
+  config.branches[1].then='raw';
+  const result=workflowResult(batch,config);
+  expect(result.data?.[0]).toHaveProperty('external_id');
+  expect(result.routes?.some(r=>r.action==='raw')).toBe(true);
+  config.branches.reverse();
+  expect(workflowResult(batch,config).data?.[0]).toEqual(batch.transactions[0].data);
+  config.branches[0].then='hold';
+  expect(workflowResult(batch,config).data).toBeUndefined();
+  expect(workflowResult(fixture as Batch,config).error).toBe('review');
 });

@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { PROVIDERS, setupProblem, validateProfile, validLayouts } from './.build/engine.mjs';
 import { createConnector } from './connector.mjs';
+import { createWebhook } from './webhook.mjs';
 import { createJobs } from './jobs.mjs';
 import { choices, controlled, parsePolicy } from './policy.mjs';
 import { extract } from './runner.mjs';
@@ -17,7 +18,8 @@ function sniff(data) {
 export function api({ token, settings, adminOrigin, erp, maxBytes = 10485760, run = extract, sendModel, jobBudget, ...limits }) {
   if (!token?.trim()) throw new Error('IDP_API_KEY required');
   const credential = hash('Bearer ' + token);
-  const jobs = createJobs({ ...limits, run:controlled(run,sendModel) });
+  const webhook=createWebhook(limits.webhook);
+  const jobs = createJobs({ ...limits, webhook, run:controlled(run,sendModel) });
   const models = choices(settings);
   const connector = createConnector(jobs, erp);
   const origins = new Set(['http://localhost:5173', 'http://127.0.0.1:5173']);
@@ -114,6 +116,6 @@ export function api({ token, settings, adminOrigin, erp, maxBytes = 10485760, ru
   const timer = setInterval(() => {
     try { jobs.purge(); } catch { console.error('Job cleanup failed'); }
   }, 60000).unref();
-  server.on('close', () => clearInterval(timer));
+  server.on('close', () => { clearInterval(timer); webhook?.close(); });
   return server;
 }

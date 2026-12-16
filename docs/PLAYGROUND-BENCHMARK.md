@@ -1,5 +1,35 @@
 # Playground benchmarks
 
+## Complex forms · 2026-12-16
+
+Both providers processed the same three synthetic inputs in Auto mode, once each. The [manifest](../public/playground/complex/suite.json) records SHA-256 hashes and reference values. The [dashboard snapshot](../src/lib/complexBenchmark.json) stores measured durations and estimates based on the project's token prices. The sample has no customer data.
+
+| Form | What was checked | OpenAI gpt-6-luna | Anthropic claude-haiku-5-5 |
+| --- | --- | ---: | ---: |
+| [Warehouse photo](../public/playground/complex/warehouse.jpg) | Five lines, row taxes, shipping and a parenthesized discount | 48/48 · 10.81 s | 48/48 · 6.72 s |
+| [Delivery photocopy](../public/playground/complex/dispatch.jpg) | Repeated SKU, lot, ordered and delivered quantities across two languages | 37/37 · 7.78 s | 37/37 · 3.76 s |
+| [PrintForm PDF](../public/playground/complex/printform.pdf) | 24 lines, adjustments and one transaction across two pages | 156/156 · 13.89 s | 156/156 · 13.28 s |
+| **Combined** | **Three files, four model calls per provider** | **241/241 · 32.48 s** | **241/241 · 23.76 s** |
+
+Both providers grouped pages 1 and 2 together correctly. Checks include row counts and normalized values at named keys. Additional keys, bounding boxes and unreferenced fields are unscored. These timings include model requests. Costs in the UI are estimates from repository rates and can differ from invoices. This single run cannot establish production accuracy or a reliable speed ranking.
+
+The two images were generated with [built-in ImageGen](IMAGEGEN-PROMPTS.md#complex-forms) and transcribed from the images. The [offline template](../examples/printform/purchase-invoice.html) includes a verified vendored runtime and its MIT notice. The 24-row source and printed amounts were checked against the rendered output. Chrome was offline with zero external resource loads. Browser and PDF page counts matched for 0, 1, 20, 24 and 200 rows (1, 1, 2, 2 and 12 pages respectively). The one-row check included long bilingual text. Bundling rejected an inline event handler.
+
+| PrintForm verification | Result |
+| --- | --- |
+| OUTPUT_KIND | Self-contained HTML and A4 PDF |
+| RUNTIME_SOURCE | VENDORED_PLUGIN_ASSET |
+| RUNTIME_SHA256 | `8a2e51ada1a644d3c427a1eb5754fd0a76bf66383d2eed22f58f97e638083f74` |
+| GENERATION_NETWORK | ZERO for PrintForm bundling |
+| STATIC_STRUCTURE | PASS |
+| BROWSER_PAGINATION | PASS · headers and page numbers repeat, signatures on last page |
+| PDF_PAGE_COUNT | PASS · 2 A4 pages |
+| ROW_INTEGRITY | PASS · 18 + 6 rows in order |
+| OFFLINE_OPEN | PASS |
+| STUDIO_V2_ATTESTATION | NOT_APPLICABLE |
+
+Run `npm run benchmark:playground:live -- --complex` for a paid repeat. Add `--case=dispatch`, `--case=warehouse` or `--case=printform` to limit it to one file. Rerunning leaves the published dashboard snapshot unchanged.
+
 ## ImageGen documents · 2026-12-16
 
 Three fictional pages were generated with [these prompts](IMAGEGEN-PROMPTS.md), visually checked and encoded as JPEG. The [mixed packet](../public/playground/imagegen/packet.pdf) embeds the same three images in order without a text layer. The [manifest](../public/playground/imagegen/suite.json) includes SHA-256 digests, transcribed answers and expected groups. The server engine used Auto mode without a profile or manual layout. The scorer compares normalized reference values, including document type and row count. Additional unreferenced fields are unscored.
