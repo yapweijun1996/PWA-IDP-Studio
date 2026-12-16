@@ -717,6 +717,152 @@
           }
         }
       }
+    },
+    "/jobs/{id}/retry": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "retryJob",
+        "summary": "Reprocess a failed or cancelled job using the original file",
+        "tags": [
+          "Extraction jobs"
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Accepted"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed form, policy, mode, layout, profile or provider settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "409": {
+            "description": "Unavailable or changed input"
+          },
+          "413": {
+            "description": "Upload too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported type, signature mismatch or missing multipart encoding",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload or queue capacity reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jobs/{id}/webhook": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "redeliverWebhook",
+        "summary": "Retry a failed signed event at the unchanged local destination",
+        "tags": [
+          "Extraction jobs"
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Accepted"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "409": {
+            "description": "Unavailable or changed input"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -879,6 +1025,44 @@
                   "type": "integer",
                   "format": "int64",
                   "description": "Unix time in milliseconds"
+                },
+                "webhook": {
+                  "type": "object",
+                  "description": "Optional local signed notification. Delivery is independent of extraction status.",
+                  "required": [
+                    "status",
+                    "attempts",
+                    "event_id"
+                  ],
+                  "properties": {
+                    "event_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "delivered",
+                        "failed"
+                      ]
+                    },
+                    "attempts": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "can_resend": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "retryable": {
+                  "type": "boolean"
+                },
+                "retry_of": {
+                  "type": "string",
+                  "format": "uuid"
                 }
               },
               "required": [
@@ -889,6 +1073,9 @@
                 "created_at"
               ]
             }
+          },
+          "webhook_enabled": {
+            "type": "boolean"
           }
         },
         "required": [

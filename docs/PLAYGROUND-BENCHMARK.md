@@ -1,5 +1,37 @@
 # Playground benchmarks
 
+## Stress suite
+
+On 16 December 2026 each model processed the same 100 fictional documents once in Auto mode. The [manifest](../public/playground/stress/suite.json) contains the expected page groups, fields, row values and SHA-256 checksums. The [per-file snapshot](../src/lib/stressBenchmark.json) records 200 results. Open **Playground → Dashboard → 100 forms** to compare them without submitting a file.
+
+| Model | Expected checks matched | Exact page groups | Failed files | Calls | Mean seconds per file | Estimated USD |
+| --- | --- | --- | --- | --- | --- | --- |
+| OpenAI gpt-6-luna | 6,721 / 6,721 | 100 / 100 | 0 | 133 | 8.77 | 0.127334 |
+| Anthropic claude-haiku-5-5 | 6,721 / 6,721 | 100 / 100 | 0 | 128 | 6.66 | 0.170538 |
+
+Each file contains one transaction. Row counts are included in reference checks. Extra fields outside the references, visual bounding boxes and real customer scan quality are unscored. The examples share product data and template structures. Results on this set cannot predict accuracy on unfamiliar suppliers. Use the separate multi-transaction suite for split decisions. Estimates use the project's token prices and exclude image generation.
+
+### Documents and layout coverage
+
+The [generator](../scripts/stress-printforms.mjs) covers purchase invoices, purchase orders, delivery orders and quotations. Each type has 24 combinations of three metadata arrangements, four column orders and two header and summary positions. Twelve PDFs span multiple pages. Four [ImageGen photos](IMAGEGEN-PROMPTS.md#stress-suite-photographs) add shadows, folds, Chinese text, a clipboard, repeated SKUs, partial deliveries, GST and adjustments. Their answers were transcribed from the generated images. There are 115 pages and 936 rows in total.
+
+Run `npm run test:stress` locally with Poppler's pdfinfo and pdftotext. It checks the manifest against the generator, validates all hashes, reads rows from each PDF and recalculates amounts. To export self-contained HTML without changing the published PDFs, point `PRINTFORM_SKILL` at the installed create-printform skill directory and run `node scripts/stress-printforms.mjs --export-html`. Output goes to `artifacts/printform-html`. To regenerate the published PDFs and refresh hashes use `--generate` instead. Both commands require Chromium, Python 3 and the pinned offline runtime. PDF hashes can vary with the browser, fonts and timestamps. Recheck the benchmark after replacing fixtures.
+
+For a paid rerun use `npm run benchmark:playground:live -- --stress` with both server credentials configured locally. Six workers share one estimated USD 0.50 cap per provider. Missing usage retains the full call reserve and unknown prices block execution. Narrow the run with `--case=copper-invoice`. The browser's **Batch tests** runs a separate user-selected configuration with its own budget.
+
+| PrintForm verification | Result |
+| --- | --- |
+| OUTPUT_KIND | Self-contained HTML and A4 PDF |
+| RUNTIME_SOURCE | VENDORED_PLUGIN_ASSET |
+| RUNTIME_SHA256 | `8a2e51ada1a644d3c427a1eb5754fd0a76bf66383d2eed22f58f97e638083f74` |
+| GENERATION_NETWORK | ZERO for PrintForm |
+| STATIC_STRUCTURE | PASS · 96 bundled forms |
+| BROWSER_PAGINATION | PASS · repeated headers, page numbers and final signature |
+| PDF_PAGE_COUNT | PASS · 111 A4 pages across 96 PDFs |
+| ROW_INTEGRITY | PASS · 924 PDF rows with ordered cell comparisons |
+| OFFLINE_OPEN | PASS · zero external resources |
+| STUDIO_V2_ATTESTATION | NOT_APPLICABLE |
+
 ## Complex forms · 2026-12-16
 
 Both providers processed the same three synthetic inputs in Auto mode, once each. The [manifest](../public/playground/complex/suite.json) records SHA-256 hashes and reference values. The [dashboard snapshot](../src/lib/complexBenchmark.json) stores measured durations and estimates based on the project's token prices. The sample has no customer data.

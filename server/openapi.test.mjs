@@ -9,7 +9,7 @@ test('the local API reference covers authenticated jobs, a public health check a
   assert.deepEqual(spec.paths['/health'].get.security,[]);
   for(const server of spec.servers) assert.match(server.url,/^http:\/\/127\.0\.0\.1:878[78]\/v1$/);
   const operations=Object.values(spec.paths).flatMap(path=>Object.values(path).filter(op=>op.operationId));
-  assert.equal(operations.length,8);
+  assert.equal(operations.length,10);
   for(const op of operations.filter(op=>op.operationId!=='health')){
     assert.equal(op.security,undefined);
     assert.ok(op.responses[401]);

@@ -70,6 +70,8 @@ Select **Workflow** in the Playground. Configure the four steps in any order. Pr
 3. **Transform** selects grouped data, raw transaction data or an ERP mapping for purchase invoices. Mapping projects only selected fields and applies to every invoice. Changing checks or output rules reuses the result locally.
 4. **Output** downloads a JSON array in transaction order. This path never contacts an ERP.
 
+In **Transform**, choose **Open workflow canvas** to convert the current rules into a graph. Connect the validated entry and each Yes or No port to any condition or output. Drag a condition by its handle or focus the handle and use arrow keys. Dashed lines mean No. Output shows each transaction's path. Save a valid graph as a version 3 workflow. Discarding the canvas restores the previous ordered rules. Extraction and validation always run before routing.
+
 In **Transform**, add up to 12 ordered branches. Match the document type, presence or absence of rows, or shipping and discount fields. Drag a branch or use the up and down controls to change priority. Each eligible transaction takes its first matching branch or the fallback output. For example, place an adjustment hold before purchase invoice mapping and keep grouped output for all other types. **Output** lists the route for each transaction. One hold or mapping error blocks the complete download. Version 2 workflows retain branch order and version 1 imports use an empty branch list.
 
 **Reuse workflow** saves and imports a versioned JSON file with the template, validation switches, output structure and mapping. Source files, model settings, page divisions, results and credentials stay out of the recipe. Inspect template labels and region hints before sharing. Import replaces the template and clears the current result without running a model.
@@ -80,7 +82,9 @@ See the [read-only Swagger UI](https://yapweijun1996.github.io/PWA-IDP-Studio/ap
 
 Open **API Explorer** directly or choose **Code** after configuring an extraction. Select Node on port 8787 or Docker on 8788. A connected session uses its active port. The explorer generates REST, cURL, Python and JavaScript for extraction, health, capabilities and job lookup. **Generate code** in the API sandbox opens examples for the selected endpoint. Apply POST edits first. The health check needs no credential. Other scripts read `IDP_API_KEY` from the shell. For job lookup set `IDP_JOB_ID` to the returned UUID. The explorer never embeds the connected token or the last job ID. Copying a script does not send a request.
 
-The [Node SDK and webhook guide](docs/LOCAL-SDK.md) covers all eight operations, polling and signed local callbacks. Notifications are optional and contain job status without document contents.
+**Batch tests → Load 100 stress tests** loads 96 fictional PrintForm.js PDFs and four ImageGen photos locally. Review model selection and budget before starting a paid batch. **Dashboard → 100 forms** opens the [recorded scores](docs/PLAYGROUND-BENCHMARK.md#stress-suite) without making model calls.
+
+The [Node, Python, PHP, Java and C# SDK guide](docs/LOCAL-SDK.md) covers all ten operations, polling and signed local callbacks. Notifications are optional and contain job status without document contents.
 
 ### API sandbox
 
@@ -145,6 +149,8 @@ This read-only check sums quantities across deliveries and invoices and adds inv
 The pinned header switches between English and Simplified Chinese and toggles light and dark appearance. Settings → Display also offers system appearance and blue, teal or violet accents. Display choices are local to the browser. Daily navigation, guided review, comparison and the main controls in More tools are bilingual. Some specialist screens, diagnostic messages and technical field names remain in English.
 
 Find templates, labeling, validation, JSON inspection, evaluation and backend jobs under **More tools**. **Settings → Connection → Extraction history** keeps the existing `#/ai-agents` URL for troubleshooting and advanced controls.
+
+Under **More tools → Backend jobs**, search the current page, filter by state and inspect job progress. Reattach the original file to rerun a failed or cancelled job. Resend failed signed callbacks independently. [Retry and storage details](docs/DESIGN-SERVER-MODE.md#reruns-and-webhook-management).
 
 ## Run the local API
 

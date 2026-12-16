@@ -1,6 +1,6 @@
 # Local extraction API and ERP integration
 
-**Local preview, 2026-12-15.** This service targets one trusted integration on the same machine. The native process binds to loopback and supports an optional REST draft endpoint. Docker publishes on loopback with ERP delivery disabled. It has no webhook or automatic posting. The [task list](../task.md) records verification and remaining deployment decisions.
+**Local preview, 2026-12-15.** This service targets one trusted integration on the same machine. The native process binds to loopback and supports an optional REST draft endpoint. Docker publishes on loopback with ERP delivery disabled. Signed local callbacks are optional. There is no automatic posting. The [task list](../task.md) records verification and remaining deployment decisions.
 
 ## Integration boundary
 
@@ -77,6 +77,8 @@ npm run server
 | GET /v1/capabilities | Authenticated model choices, estimated call reserves, page limit, optional job budget and ERP mapping |
 | POST /v1/extract | Multipart `file`, optional `mode=auto` or `mode=targeted` with a JSON `profile` object. Both accept optional `layout` JSON. Returns 202 and `job_id`. |
 | GET /v1/jobs?offset=0 | Newest 50 summaries from the requested offset, running and queued counts, and total retained jobs |
+| POST /v1/jobs/{id}/retry | Reattach the original multipart file with a new Idempotency-Key to start a separate job |
+| POST /v1/jobs/{id}/webhook | Redeliver a failed event to the same configured receiver |
 | GET /v1/jobs/{id}/erp | Exact pending draft payloads, destination, sent and excluded IDs, and preview fingerprint |
 | POST /v1/jobs/{id}/erp | Confirm pending drafts with a quoted preview fingerprint in If-Match |
 | GET /v1/jobs/{id} | Status, available progress, sanitized failure code or completed Batch and `eligible_transaction_ids` |
@@ -158,6 +160,16 @@ To opt in a custom scalar, use an explicit rule such as `{"header":{"site_code":
 3. Read `GET /v1/jobs/{id}/erp` for a completed job. Verify the destination and each mapped payload. Only eligible purchase invoices are included. Other transactions appear in `review`. The preview also works with no ERP configuration. The local three-way comparison is a separate review aid.
 4. Confirm the exact preview in the dashboard or POST to the same path with `If-Match: "<preview_id>"`. The [connector](../server/connector.mjs) recomputes eligibility and intent, rejects a stale preview with 412 and serializes dispatch per job. It sends one JSON object per pending draft to the configured URL with bearer authentication and a stable `Idempotency-Key` derived from the external ID. The ERP must enforce uniqueness and return a 2xx JSON receipt like `{"external_id":"job-id/transaction-id","status":"draft"}`. The response uses this fixed schema even if the request field names are remapped.
 5. A timeout, unexpected response or missing receipt stops the sequence with 502. Check the receiving system, request a fresh preview and retry only pending drafts. An unconfirmed request may have arrived. The server records attempts and acknowledged IDs with the job, skips confirmed drafts across restarts and locks transfers when the destination or payload changes after an attempt. The ERP must handle uncertain delivery, enforce business-level duplicate checks across jobs and retain its own records after local expiration.
+
+## Reruns and webhook management
+
+The authenticated queue lists up to 50 jobs per page. The PWA filters the current page by filename, job ID, provider or status. It refreshes every 2.5 seconds during work and every 15 seconds when idle. Inspect a job for progress, model usage, retry count and webhook status. The list reports whether callbacks are configured. Change receiver settings on the service host using the [SDK guide](LOCAL-SDK.md).
+
+A failed or cancelled job marked `retryable` accepts only a multipart `file` and a fresh `Idempotency-Key` at the retry endpoint. Keep that key for transport retries. The server verifies the name and SHA-256 of the bytes as part of the original request digest. It reuses the original provider, model, layout, mode, profile and retry policy with current server credentials. A changed destination, model or stricter budget can block a replay. The accepted response contains a new job ID. List entries identify the parent via `retry_of`. This can incur provider charges. The old result is preserved. Jobs submitted with provider-key overrides and pre-upgrade jobs have no retry recipe.
+
+The private job store includes retry metadata and any submitted template and layout for queued, failed or cancelled jobs until expiry. Successful completion removes the recipe. Uploaded files and model keys stay in memory. Treat custom templates as sensitive data.
+
+Only failed events with `can_resend` can be redelivered. The service checks the original destination fingerprint, reuses the event ID and starts a new cycle of up to three attempts. Requests while pending or already delivered return 409. A redelivery makes no extraction or ERP calls.
 
 ## Execution and storage
 

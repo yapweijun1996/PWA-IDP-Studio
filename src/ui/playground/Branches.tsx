@@ -6,7 +6,7 @@ import { displayName } from '../labels';
 
 export function Branches({rules,set,actions,hits}:{rules:Branch[];set:(next:Branch[])=>void;
   actions:Record<Branch['then'],string>;hits?:number[]}){
-  const {t,zh}=useLocale();
+  const {t}=useLocale();
   const drag=useRef<number|null>(null);
   function move(from:number,to:number){
     const next=[...rules];
@@ -16,12 +16,7 @@ export function Branches({rules,set,actions,hits}:{rules:Branch[];set:(next:Bran
   function change(i:number,patch:Partial<Branch>){
     set(rules.map((rule,j)=>j===i?{...rule,...patch}:rule));
   }
-  const label=(key:Branch['when'])=>{
-    if(key==='with_rows')return t('Has line items','有明细');
-    if(key==='without_rows')return t('No line items','无明细');
-    if(key==='adjustments')return t('Shipping or discount present','有运费或折扣');
-    return displayName(key,zh);
-  };
+  const label=useConditionLabel();
   return <div className="pg-stack">
     <div className="ds-row ds-row-between">
       <strong>{t('Transaction branches','交易分支')}</strong>
@@ -52,4 +47,15 @@ export function Branches({rules,set,actions,hits}:{rules:Branch[];set:(next:Bran
       {rules.slice(0,i).some(r=>r.when===rule.when) && <small>{t('An earlier branch already matches this condition.','前面的分支已匹配此条件。')}</small>}
     </div>)}
   </div>;
+}
+
+export function useConditionLabel(){
+  const {t,zh}=useLocale();
+  const label=(key:Branch['when'])=>{
+    if(key==='with_rows')return t('Has line items','有明细');
+    if(key==='without_rows')return t('No line items','无明细');
+    if(key==='adjustments')return t('Shipping or discount present','有运费或折扣');
+    return displayName(key,zh);
+  };
+  return label;
 }

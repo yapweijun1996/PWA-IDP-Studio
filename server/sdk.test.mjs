@@ -90,3 +90,45 @@ test('callback destination and SDK origin stay local',()=>{
   assert.throws(()=>createClient({port:'8788/path',token:randomUUID()}));
   assert.doesNotThrow(()=>createWebhook({url:'http://host.docker.internal:9090/',secret:randomUUID(),container:true}));
 });
+
+test('guarded reprocessing and redelivery retain the original job and event',async t=>{
+  const token=randomUUID(), events=[];
+  const port=await listen(t,createServer(async(req,res)=>{
+    let text='';for await(const chunk of req) text+=chunk;
+    events.push(JSON.parse(text));
+    res.writeHead(events.length<=3?503:204);res.end();
+  }));
+  const dir=mkdtempSync(join(tmpdir(),'idp-retry-'));
+  t.after(()=>rmSync(dir,{force:true,recursive:true}));
+  let calls=0;
+  const service=api({token,dir,settings:{provider:'openai',keys:{openai:randomUUID()},models:{},maxPages:10},
+    webhook:{url:'http://127.0.0.1:'+port+'/local',secret:randomUUID()},
+    run:async input=>{
+      calls++;
+      if(calls===1) throw new Error();
+      assert.deepEqual(input.layout,{});
+      return extract({...input,streamFn:fakeStream([JSON.stringify(invoice())])});
+    }});
+  const client=createClient({token,port:await listen(t,service)});
+  const original=file('job.pdf');
+  const {job_id:id}=await client.submit(original,{layout:{}});
+  assert.equal((await client.wait(id)).status,'failed');
+  for(let i=0;i<100 && (await client.get(id)).webhook.status==='pending';i++) await pause(40);
+  const job=(await client.list()).jobs[0];
+  assert.ok(job.retryable && job.webhook.can_resend);
+  await client.redeliver(id);
+  await assert.rejects(client.redeliver(id),{status:409});
+  for(let i=0;i<50 && (await client.get(id)).webhook.status==='pending';i++) await pause(20);
+  assert.equal((await client.get(id)).webhook.status,'delivered');
+  assert.deepEqual(events[3],events[0]);
+  assert.equal(calls,1);
+  const key=randomUUID();
+  await assert.rejects(client.retry(id,new File([pdf,'edited'],'job.pdf',{type:'application/pdf'}),key),{status:409});
+  const next=await client.retry(id,original,key);
+  assert.notEqual(next.job_id,id);
+  assert.deepEqual(await client.retry(id,original,key),next);
+  assert.equal((await client.wait(next.job_id)).status,'done');
+  assert.equal((await client.get(id)).status,'failed');
+  await assert.rejects(client.retry(next.job_id,original,key),{status:409});
+  assert.equal(calls,2);
+});

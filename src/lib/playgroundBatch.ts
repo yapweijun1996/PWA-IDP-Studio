@@ -49,21 +49,25 @@ export async function prepareBatch(files:File[]) {
   return items;
 }
 
-export async function sampleSuite(scans:boolean|'vendors'|'splits'|'imagegen'|'complex'=false):Promise<TestInput[]> {
+export async function sampleSuite(scans:boolean|'vendors'|'splits'|'imagegen'|'complex'|'stress'=false):Promise<TestInput[]> {
   const root=import.meta.env.BASE_URL+'playground/'+(typeof scans==='string'?scans+'/':scans?'scans/':'');
   const response=await fetch(root+'suite.json');
   if (!response.ok) throw new Error('Missing suite');
   const cases:{name:string;format?:'jpg'|'pdf';sha256:string;answers:unknown[];groups?:number[][]}[]=await response.json();
-  return Promise.all(cases.map(async item=>{
-    if (!/^[a-z-]+$/.test(item.name)) throw new Error('Invalid fixture');
-    const image=item.format ? item.format==='jpg' : scans===true || scans==='vendors';
-    const name=item.name+(image?'.jpg':'.pdf');
-    const source=await fetch(root+name);
-    if (!source.ok) throw new Error('Missing sample');
-    const file=new File([await source.blob()],name,{type:image?'image/jpeg':'application/pdf'});
-    if (await sha256(file)!==item.sha256) throw new Error('Changed sample');
-    return {file,expectedGroups:item.groups,documentType:item.format?undefined:'purchase_invoice' as const,reference:flatten(item.answers),expectedCount:item.answers.length};
-  }));
+  const results:TestInput[]=[];
+  for(let start=0;start<cases.length;start+=6) {
+    results.push(...await Promise.all(cases.slice(start,start+6).map(async item=>{
+        if (!/^[a-z0-9-]+$/.test(item.name)) throw new Error('Invalid fixture');
+        const image=item.format ? item.format==='jpg' : scans===true || scans==='vendors';
+        const name=item.name+(image?'.jpg':'.pdf');
+        const source=await fetch(root+name);
+        if (!source.ok) throw new Error('Missing sample');
+        const file=new File([await source.blob()],name,{type:image?'image/jpeg':'application/pdf'});
+        if (await sha256(file)!==item.sha256) throw new Error('Changed sample');
+        return {file,expectedGroups:item.groups,documentType:item.format?undefined:'purchase_invoice' as const,reference:flatten(item.answers),expectedCount:item.answers.length};
+    })));
+  }
+  return results;
 }
 
 export async function extractTrial(file:File, config:Settings, signal:AbortSignal, opts:{

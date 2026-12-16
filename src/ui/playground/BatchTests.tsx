@@ -101,6 +101,7 @@ export function BatchTests({visible,ready,busy,template,run,modelForItem}:{
       <Button disabled={loading || busy} onClick={()=>void prepare(()=>sampleSuite('imagegen'))}>{t('Load ImageGen samples','载入 ImageGen 样本')}</Button>
       <small>{t('3 synthetic images and the same pages in one mixed PDF. Use Auto to test all document types.','3 张模拟单据及由它们组成的混合 PDF。请用自动模式测试不同单据类型。')}</small>
       <Button disabled={loading || busy} onClick={()=>void prepare(()=>sampleSuite('complex'))}>{t('Load complex forms','载入复杂单据')}</Button>
+      <Button disabled={loading || busy} onClick={()=>void prepare(()=>sampleSuite('stress'))}>{t('Load 100 stress tests','载入 100 份压力测试单据')}</Button>
       <small>{t('24 rows across two PrintForm pages, a warehouse photo and a bilingual delivery order. All synthetic.','PrintForm 跨页 24 行发票、仓库照片及双语送货单，均为合成样本。')}</small>
       {error && <Notice tone="error">{t('Check file types, unique names and matching JSON under 1 MB. For samples, check the local server.','请检查文件格式、重名及同名 JSON（不超过 1 MB）。示例加载失败时请检查本地服务器。')}</Notice>}
       {!!files.length && <>

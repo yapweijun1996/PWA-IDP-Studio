@@ -68,3 +68,27 @@ it('migrates version one, respects drag order and stops the entire file on hold'
   expect(workflowResult(batch,config).data).toBeUndefined();
   expect(workflowResult(fixture as Batch,config).error).toBe('review');
 });
+
+it('executes shared canvas paths and rejects unreachable, cyclic and unsafe recipes',()=>{
+  const batch=cleared();
+  const graph={start:'n0',nodes:[
+    {id:'n0',x:20,y:30,when:'with_rows' as const,yes:'n1',no:'raw'},
+    {id:'n1',x:300,y:30,when:'without_rows' as const,yes:'hold',no:'raw'},
+  ]};
+  const recipe={...initialWorkflow(),graph,profile:null,version:3};
+  const importGraph=(g:unknown)=>parseWorkflow(JSON.stringify({...recipe,graph:g})).workflow;
+  expect(importGraph(graph).graph).toEqual(graph);
+  expect(workflowResult(batch,recipe).data).toEqual(batch.transactions.map(t=>t.data));
+  expect(workflowResult(batch,recipe).routes?.[0].trace).toContain('n0 +');
+  for(const no of ['n0','n2','send','']){
+    const bad={...graph,nodes:[graph.nodes[0],{...graph.nodes[1],no}]};
+    expect(()=>importGraph(bad)).toThrow();
+    expect(workflowResult(batch,{...recipe,graph:bad}).error).toBe('graph');
+  }
+  expect(()=>importGraph({...graph,start:'raw'})).toThrow();
+  expect(()=>importGraph({...graph,host:'example'})).toThrow();
+  graph.nodes[1].no='hold';
+  expect(workflowResult(batch,recipe).error).toBe('hold');
+  batch.pages[0].status='error';
+  expect(workflowResult(batch,recipe).error).toBe('review');
+});

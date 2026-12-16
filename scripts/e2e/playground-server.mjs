@@ -1,6 +1,7 @@
 // The temporary server never connects to an ERP. Live mode only processes the built-in fictional PDF.
 import { randomUUID } from 'node:crypto';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { createClient } from "../../public/sdk/idp.mjs";
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
@@ -20,11 +21,12 @@ const dir=await mkdtemp(join(tmpdir(),'idp-local-'));
 const app=await startServer('dist');
 const calls=[];
 const jobs=[];
-let discovery=false;
+let discovery=false, reruns=0;
 const alternative=invoice();
 alternative.fields.find(f=>f.key==='currency').value='MYR';
 const server=api({token,dir,settings,adminOrigin:new URL(app.url).origin,jobBudget:0.05,
   run:input=>{
+    if(!live && input.filename==='retry.pdf' && !reruns++) throw new Error('Synthetic failure');
     jobs.push({layout:input.layout,retries:input.policy.retries,budget:input.policy.budget});
     return extract(input);
   },
@@ -175,7 +177,31 @@ try {
     await radio(b,'Test mode','history');await text(b,'Cost overview');await text(b,'3 scored files');await overflow(b);
   }
   phase='queue';
+  if(!live){
+    const client=createClient({token,port:server.address().port});
+    const bytes=await readFile('public/playground/stress/pi-70100.pdf');
+    const {job_id}=await client.submit(new File([bytes],'retry.pdf',{type:'application/pdf'}));
+    assert.equal((await client.wait(job_id)).status,'failed');
+  }
   await route(b,'#/jobs','Backend jobs');await text(b,'INV-1048.pdf');
+  await text(b,'Webhook · Off');await field(b,'Search this page','missing-file');
+  await text(b,'No matches on this page');await field(b,'Search this page','INV-1048');await text(b,'INV-1048.pdf');await overflow(b);
+  if(!live){
+    phase='rerun';
+    await field(b,'Search this page','retry.pdf');await text(b,'retry.pdf');
+    await b.eval('document.querySelector(".job-list button").click()');
+    await text(b,'Original file');
+    await b.eval(`(async()=>{
+      const blob=await (await fetch('playground/stress/pi-70100.pdf')).blob();
+      const dt=new DataTransfer();
+      dt.items.add(new File([blob],'retry.pdf',{type:'application/pdf'}));
+      const input=document.querySelector('.job-details input[type=file]');
+      input.files=dt.files;
+      input.dispatchEvent(new Event('change',{bubbles:true}));
+    })()`);
+    await click(b,'Run again · openai');await text(b,'Rerun of');await text(b,'Completed');
+    assert.equal(reruns,2);
+  }
   await route(b,'#/playground','Developer Playground');await text(b,'Server model');
   if(!live){
     phase='discovery';discovery=true;
@@ -209,7 +235,7 @@ try {
   await reload(b);await radio(b,'Processing','server');await text(b,'Local API key');
   phase='swagger';
   await b.navigate(app.url+'api-docs/index.html');
-  await b.wait('document.querySelectorAll(".opblock").length===8','documented routes');
+  await b.wait('document.querySelectorAll(".opblock").length===10','documented routes');
   assert.equal(await b.eval('document.querySelectorAll(".authorize,.try-out__btn").length'),0);
   console.log(live?'Live':'Mock','Playground to local API, budget, ERP preview, tab session and reload passed.');
 } catch {

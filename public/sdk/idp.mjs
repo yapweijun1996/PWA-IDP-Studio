@@ -43,6 +43,13 @@ export function createClient({token,port=8788}={}) {
     },
     get:id=>request(pathFor(id)),
     cancel:id=>request(pathFor(id),{method:'DELETE'}),
+    redeliver:id=>request(pathFor(id)+'/webhook',{method:'POST'}),
+    retry(id,file,idempotencyKey){
+      if(!(file instanceof File)||!idempotencyKey?.trim()) throw new TypeError('Expected original file and key');
+      const body=new FormData();
+      body.set('file',file);
+      return request(pathFor(id)+'/retry',{method:'POST',body,headers:{'Idempotency-Key':idempotencyKey}});
+    },
     previewErp:id=>request(pathFor(id)+'/erp'),
     sendErp(id,previewId){
       if(!/^[a-f0-9]{64}$/.test(previewId)) throw new TypeError('Expected a reviewed preview ID');

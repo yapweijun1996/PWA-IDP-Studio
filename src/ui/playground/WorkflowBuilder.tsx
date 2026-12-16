@@ -6,6 +6,8 @@ import type { ExtractionProfile } from '../../lib/agent/contract';
 import { downloadJSON, serializeJSON } from '../../lib/jsonExport';
 import { SUPPORTED } from '../../lib/pdf';
 import { initialWorkflow, parseWorkflow, workflowResult, type Workflow } from '../../lib/workflow';
+import { Canvas } from './Canvas';
+import { toGraph, validGraph } from '../../lib/workflow';
 import { Branches } from './Branches';
 import { FieldMap } from './FieldMap';
 
@@ -21,6 +23,7 @@ export function WorkflowBuilder({batch,file,profile,ready,busy,open,edit,run,app
   const output=useMemo(()=>batch && workflowResult(batch,config,profile),[batch,config,profile]);
   const reason=output?.error;
   const message={
+    graph:t('Check the connections in Transform.','请检查转换步骤的连线。'),
     review:t('Review the extraction. Every transaction must be eligible and all pages processed.','请核对结果。所有交易均须可导出，且所有页面均须处理完成。'),
     rows:t('At least one transaction has no rows.','至少一笔交易缺少明细行。'),
     type:t('Map only purchase invoices. Route other transactions to grouped or raw data.','ERP 映射仅支持采购发票。其他交易请使用分组或原始数据。'),
@@ -35,7 +38,7 @@ export function WorkflowBuilder({batch,file,profile,ready,busy,open,edit,run,app
   const summaries=[
     batch ? batch.transactions.length+' '+t('transactions','笔交易') : profile?.name??t('Auto','自动'),
     !batch?waiting:reason==='review'||reason==='rows'?t('Blocked','未通过'):t('Passed','通过'),
-    config.branches.length?config.branches.length+' '+t('branches','个分支'):shapes[config.shape],
+    config.graph?t('Canvas','画布')+' · '+config.graph.nodes.length:config.branches.length?config.branches.length+' '+t('branches','个分支'):shapes[config.shape],
     output?.data?t('Ready for download','可下载'):waiting,
   ];
   async function restore(source:File) {
@@ -58,7 +61,7 @@ export function WorkflowBuilder({batch,file,profile,ready,busy,open,edit,run,app
       <Disclosure label={t('Reuse workflow','复用工作流')}>
         <div className="pg-stack">
           <small>{t('Includes the template and mapping. Choose a file and model separately. Import clears the current result.','包含模板和映射。文件与模型另选，导入会清除当前结果。')}</small>
-          <Button disabled={invalid} onClick={()=>downloadJSON('workflow.json',serializeJSON({version:2,profile:profile??null,...config}))}>{t('Save workflow','保存工作流')}</Button>
+          <Button disabled={invalid || !!config.graph && !validGraph(config.graph)} onClick={()=>downloadJSON('workflow.json',serializeJSON({version:config.graph?3:2,profile:profile??null,...config}))}>{t('Save workflow','保存工作流')}</Button>
           <Field label={t('Import workflow','导入工作流')}><Input type="file" accept=".json" onChange={e=>{
             const source=e.target.files?.[0];e.target.value='';if(source)void restore(source);
           }}/></Field>
@@ -83,19 +86,24 @@ export function WorkflowBuilder({batch,file,profile,ready,busy,open,edit,run,app
         {batch && <Button onClick={()=>edit(true)}>{t('Inspect transactions','查看交易')}</Button>}
       </>}
       {step===2 && <>
+        <Button onClick={()=>change({graph:config.graph?undefined:toGraph(config)})}>
+          {config.graph?t('Discard canvas and return to rules','放弃画布并返回规则'):t('Open workflow canvas','打开工作流画布')}
+        </Button>
+        {config.graph?<Canvas graph={config.graph} set={graph=>change({graph})} actions={actions}/>:<>
         <Branches actions={actions} rules={config.branches} hits={hits} set={branches=>change({branches})}/>
         <Field label={config.branches.length?t('Otherwise','其他情况'):t('Output structure','输出结构')}><Select value={config.shape} onChange={e=>change({shape:e.target.value as Workflow['shape']})}>
           {Object.entries(shapes).map(([key,label])=><option key={key} value={key}>{label}</option>)}
         </Select></Field>
-        {(config.shape==='mapped'||config.branches.some(rule=>rule.then==='mapped')) && <>
+        </>}
+        {(config.graph?[config.graph.start,...config.graph.nodes.flatMap(n=>[n.yes,n.no])].includes('mapped'):config.shape==='mapped'||config.branches.some(rule=>rule.then==='mapped')) && <>
           <small>{t('Only selected fields are exported for invoices routed to ERP mapping.','分配到 ERP 映射的发票仅输出已选字段。')}</small>
           <FieldMap draft={draft??{}} mapping={config.mapping} set={mapping=>change({mapping})}/>
         </>}
       </>}
       {step===3 && <>
         <small>{t('One local JSON array in transaction order. No ERP requests.','按交易顺序生成本地 JSON 数组，不会发送到 ERP。')}</small>
-        {!!config.branches.length && output?.routes && <div className="pg-list pg-stack">
-          {output.routes.map((r,i)=><small key={i}>#{i+1} · {r.index<0?t('Otherwise','其他情况'):t('Branch','分支')+' '+(r.index+1)} → {actions[r.action]}</small>)}
+        {(!!config.graph || !!config.branches.length) && output?.routes && <div className="pg-list pg-stack">
+          {output.routes.map((r,i)=><small key={i}>#{i+1} · {r.trace?r.trace.join(' → '):r.index<0?t('Otherwise','其他情况'):t('Branch','分支')+' '+(r.index+1)} → {actions[r.action]}</small>)}
         </div>}
         {output?.data && <pre className="ds-json">{serializeJSON(output.data)}</pre>}
         <Button variant="primary" disabled={!output?.data} onClick={()=>output?.data && downloadJSON('transactions.json',serializeJSON(output.data))}>{t('Download transactions','下载交易数据')}</Button>

@@ -2,6 +2,13 @@
 
 Updated 2026-12-16. The [product design](docs/PRODUCT-DESIGN.md) defines one project with a standalone PWA and a local preview of the background API. The two tracks can progress independently.
 
+## Stress suite and integration follow-up · 2026-12-16
+
+- [x] A · Generate 96 offline PrintForm.js PDFs and four ImageGen photos. Verify hashes, 115 pages, 936 rows and two independent 100-file model runs. [Measurements and constraints](docs/PLAYGROUND-BENCHMARK.md#stress-suite).
+- [x] B · Wire transaction conditions to other conditions and outputs on the Transform canvas. Preserve validation, hold and import safeguards.
+- [x] C · Publish Python, PHP, Java and C# clients with the Node client. Exercise all four against a disposable local API with a simulated model.
+- [x] D · Monitor jobs, rerun failures after verifying original inputs and redeliver failed signed callbacks. Keep the receiver and credentials under server control.
+
 ## Design decision
 
 - [x] Document the PWA and API boundaries, shared extraction rules and ERP responsibilities.
@@ -164,7 +171,7 @@ Follow the [server design and acceptance checks](docs/DESIGN-SERVER-MODE.md). Th
 - [x] **API-09 · Explicit page grouping.** Validate manual layouts and region hints, preserve source maps across restarts, distinguish retries and generate layout-aware clients.
 - [x] **API-10 · Model policy.** Authenticated capabilities, single-recipient routing, bounded transient retries, usage and estimated job budgets.
 - [x] **API-11 · ERP conversion.** Validate field rules and conversion values before confirmed draft transfer. Preserve eligibility, stable identity and preview fingerprints.
-- [x] **API-12 · OpenAPI.** Publish all eight service operations in the [OpenAPI definition](public/api-docs/openapi.json) and a read-only Swagger UI. Verify local rendering and required authorization headers.
-- [x] **API-13 · Local SDK and callbacks.** Cover all eight operations in Node, authenticate local job events, retry failed delivery and test with a mock receiver. See [SDK guide](docs/LOCAL-SDK.md).
+- [x] **API-12 · OpenAPI.** Publish all ten service operations in the [OpenAPI definition](public/api-docs/openapi.json) and a read-only Swagger UI. Verify local rendering and required authorization headers.
+- [x] **API-13 · Local SDK and callbacks.** Cover all ten operations in Node, authenticate local job events, retry failed delivery and test with a mock receiver. See [SDK guide](docs/LOCAL-SDK.md).
 - [ ] Compare real model quality on the six-case baseline. Add a server-backed Evaluation runner if required.
 - [ ] Before remote deployment, confirm the private ERP draft endpoint, receipt schema, mapping and unique keys, provision protected storage, choose retention and review access, HTTPS, rate limits and callback policy. Remote hosting and live ERP writes remain outside the local Docker deployment.

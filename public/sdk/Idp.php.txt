@@ -1,0 +1,58 @@
+<?php
+// PHP 8.1+ with cURL and fileinfo. Save as Idp.php outside the web root.
+final class Idp {
+    public function __construct(private string $token, private int $port = 8788) {
+        if (!trim($token) || $port < 1 || $port > 65535) throw new InvalidArgumentException('Check token and port');
+    }
+    private function job(string $id): string {
+        if (!preg_match('/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/D', $id)) throw new InvalidArgumentException('Invalid job');
+        return 'jobs/'.$id;
+    }
+    private function call(string $path, string $method='GET', ?array $form=null, array $headers=[]): array {
+        $headers[] = 'Authorization: Bearer '.$this->token;
+        foreach ($headers as $h) if (strpbrk($h, "\r\n") !== false) throw new InvalidArgumentException('Invalid header');
+        $ch = curl_init('http://127.0.0.1:'.$this->port.'/v1/'.$path);
+        curl_setopt_array($ch, [CURLOPT_PROXY=>'', CURLOPT_RETURNTRANSFER=>true, CURLOPT_FOLLOWLOCATION=>false,
+            CURLOPT_CUSTOMREQUEST=>$method, CURLOPT_HTTPHEADER=>$headers, CURLOPT_TIMEOUT=>60]);
+        if ($form !== null) curl_setopt($ch, CURLOPT_POSTFIELDS, $form);
+        $data = curl_exec($ch);
+        $status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        if ($data === false || $status < 200 || $status >= 300) throw new RuntimeException('IDP HTTP '.$status, $status);
+        return json_decode($data, true, 512, JSON_THROW_ON_ERROR);
+    }
+    private function upload(string $route, string $path, string $key, array $options): array {
+        if (!is_file($path) || !trim($key)) throw new InvalidArgumentException('Check file and idempotency key');
+        $fields = ['file'=>new CURLFile($path, mime_content_type($path), basename($path))];
+        $headers = ['Idempotency-Key: '.$key];
+        foreach (['provider'=>'X-Provider','model'=>'X-Model'] as $name=>$header)
+            if (isset($options[$name])) $headers[] = $header.': '.$options[$name];
+        foreach (['profile','layout'] as $k) if (isset($options[$k])) $fields[$k] = json_encode($options[$k], JSON_THROW_ON_ERROR);
+        foreach (['mode','retries','budget_usd'] as $k) if (isset($options[$k])) $fields[$k] = (string)$options[$k];
+        return $this->call($route, 'POST', $fields, $headers);
+    }
+    public function submit(string $path, string $key, array $options=[]): array {
+        $options['mode'] ??= isset($options['profile']) ? 'targeted' : 'auto';
+        return $this->upload('extract', $path, $key, $options);
+    }
+    public function health(): array { return $this->call('health'); }
+    public function capabilities(): array { return $this->call('capabilities'); }
+    public function jobs(int $offset=0): array { return $this->call('jobs?offset='.$offset); }
+    public function get(string $id): array { return $this->call($this->job($id)); }
+    public function cancel(string $id): array { return $this->call($this->job($id), 'DELETE'); }
+    public function retry(string $id, string $path, string $key): array { return $this->upload($this->job($id).'/retry', $path, $key, []); }
+    public function redeliver(string $id): array { return $this->call($this->job($id).'/webhook', 'POST'); }
+    public function previewErp(string $id): array { return $this->call($this->job($id).'/erp'); }
+    public function sendErp(string $id, string $preview): array {
+        if (!preg_match('/^[a-f0-9]{64}$/D', $preview)) throw new InvalidArgumentException('Expected reviewed preview ID');
+        return $this->call($this->job($id).'/erp','POST',null,['If-Match: "'.$preview.'"']);
+    }
+    public function wait(string $id, int $timeout=310): array {
+        $end = hrtime(true) + $timeout * 1e9;
+        while (hrtime(true) < $end) {
+            $result = $this->get($id);
+            if (!in_array($result['status'], ['queued','running'], true)) return $result;
+            sleep(1);
+        }
+        throw new RuntimeException('IDP job still pending');
+    }
+}

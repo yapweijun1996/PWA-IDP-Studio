@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button, Card, Field, Notice, Segmented, Select } from '../../ds';
 import { useLocale } from '../../ds/locale';
+import stress from '../../lib/stressBenchmark.json';
 import benchmark from '../../lib/complexBenchmark.json';
 import { modelMetrics, type HistoryEntry } from '../../lib/playgroundReports';
 import { downloadJSON, serializeJSON } from '../../lib/jsonExport';
@@ -9,9 +10,9 @@ export function ModelDashboard({entries}:{entries:HistoryEntry[]}){
   const {t}=useLocale();
   const [source,choose]=useState(entries.length?'history':'sample');
   const [filter,setFilter]=useState('all');
-  const sample=source==='sample';
+  const sample=source!=='history';
   const local=entries.filter(e=>filter==='all'||e.kind===filter);
-  const groups=modelMetrics(sample?benchmark:local);
+  const groups=modelMetrics(source==='stress'?stress:sample?benchmark:local);
   const maxTime=Math.max(...groups.map(g=>g.secondsPerFile??0),0)||1;
   const maxPrice=Math.max(...groups.map(g=>g.usdPerFile??0),0)||1;
   const pct=(ratio:number|null)=>ratio==null?'—':(ratio*100).toFixed(1)+'%';
@@ -21,12 +22,12 @@ export function ModelDashboard({entries}:{entries:HistoryEntry[]}){
       <div className="ds-row ds-row-between">
         <h2>{t('Model performance','模型表现')}</h2>
         <Button disabled={!groups.length} onClick={()=>downloadJSON('model-metrics.json',serializeJSON({
-          source:sample?'complex-2026-12-16':'browser',filter:sample?'all':filter,groups,
+          source:source==='stress'?'stress-2026-12-16':sample?'complex-2026-12-16':'browser',filter:sample?'all':filter,groups,
         }))}>{t('Download metrics','下载指标')}</Button>
       </div>
       <div className="ds-row ds-row-between">
         <Segmented label={t('Dashboard source','仪表盘来源')} value={source} onChange={choose} options={[
-          {value:'history',label:t('My history','我的历史')},{value:'sample',label:t('Sample benchmark','示例实测')}]}/>
+          {value:'history',label:t('My history','我的历史')},{value:'sample',label:t('Sample benchmark','示例实测')},{value:'stress',label:t('100 forms','100 份单据')}]}/>
         {!sample && <Field label={t('Test type','测试类型')}><Select value={filter} onChange={e=>setFilter(e.target.value)}>
           <option value="all">{t('All tests','全部测试')}</option>
           <option value="single">{t('Single file','单文件')}</option>
@@ -34,7 +35,7 @@ export function ModelDashboard({entries}:{entries:HistoryEntry[]}){
           <option value="compare">{t('Compare','对比')}</option>
         </Select></Field>}
       </div>
-      <small>{sample?t('16 Dec 2026 · Three synthetic forms per model, one run each. This snapshot is separate from your history.','2026 年 12 月 16 日 · 每个模型实测三份合成单据，每份一次。示例与个人记录分开统计。'):
+      <small>{source==='stress'?t('16 Dec 2026 · 96 PrintForm PDFs and four ImageGen photos per model. Scores cover reference fields only.','2026 年 12 月 16 日 · 每个模型实测 96 份 PrintForm PDF 和 4 张 ImageGen 图片。分数只覆盖预设字段。'):sample?t('16 Dec 2026 · Three synthetic forms per model, one run each. This snapshot is separate from your history.','2026 年 12 月 16 日 · 每个模型实测三份合成单据，每份一次。示例与个人记录分开统计。'):
         t('Last 30 local model summaries. Compare models on the same inputs for meaningful results.','本机最近 30 条模型摘要。建议使用相同单据对比不同模型。')}</small>
     </Card>
     {!groups.length && <Notice>{t('No matching runs. Run tests with reference answers or view the sample benchmark.','暂无匹配记录。可运行带答案的测试或查看示例实测。')}</Notice>}

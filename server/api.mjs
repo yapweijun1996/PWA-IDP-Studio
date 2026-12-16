@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { PROVIDERS, setupProblem, validateProfile, validLayouts } from './.build/engine.mjs';
+import { buildModel, PROVIDERS, setupProblem, validateProfile, validLayouts } from './.build/engine.mjs';
 import { createConnector } from './connector.mjs';
 import { createWebhook } from './webhook.mjs';
 import { createJobs } from './jobs.mjs';
@@ -47,6 +47,9 @@ export function api({ token, settings, adminOrigin, erp, maxBytes = 10485760, ru
       }
       const list = /^\/v1\/jobs(?:\?offset=(\d{1,9}))?$/.exec(req.url);
       if (list && req.method === 'GET') return send(200, jobs.list(Number(list[1] ?? 0)));
+      const resend=/^\/v1\/jobs\/([a-f0-9-]{36})\/webhook$/.exec(req.url);
+      if(resend && req.method==='POST') return jobs.redeliver(resend[1]) ?
+        send(202,{job_id:resend[1]}) : fail(409,'webhook_unavailable');
       const draft = /^\/v1\/jobs\/([a-f0-9-]{36})\/erp$/.exec(req.url);
       if (draft && ['GET', 'POST'].includes(req.method)) {
         return await connector(draft[1], req.method, req.headers['if-match'], send, fail);
@@ -56,17 +59,24 @@ export function api({ token, settings, adminOrigin, erp, maxBytes = 10485760, ru
         const job = jobs.read(match[1], req.method === 'DELETE');
         return job ? send(200, job) : fail(404, 'not_found');
       }
-      if (req.method !== 'POST' || req.url !== '/v1/extract') return fail(404, 'not_found');
+      const rerun=/^\/v1\/jobs\/([a-f0-9-]{36})\/retry$/.exec(req.url);
+      if (req.method !== 'POST' || (!rerun && req.url !== '/v1/extract')) return fail(404, 'not_found');
       const type = req.headers['content-type'];
       if (!/^multipart\/form-data;/i.test(type)) return fail(415, 'multipart_required');
+      const original=rerun && jobs.retryInfo(rerun[1]);
+      if(rerun && (!original || !req.headers['idempotency-key'] || req.headers['x-provider-key'] ||
+          req.headers['x-model'] || req.headers['x-provider'])) return fail(409,'retry_unavailable');
       const automatic = req.headers['x-provider']==='auto';
       if (automatic && (!models.length || req.headers['x-provider-key'] || req.headers['x-model'])) return fail(400,'invalid_routing');
-      const provider = automatic ? models[0].provider : req.headers['x-provider'] ?? settings.provider;
+      const provider = original ? original.provider : automatic ? models[0].provider : req.headers['x-provider'] ?? settings.provider;
       if (!PROVIDERS.some(p => p.id === provider)) return fail(400, 'invalid_provider');
-      const model = req.headers['x-model'] ?? settings.models[provider];
+      const model = original ? original.model : req.headers['x-model'] ?? settings.models[provider];
       const key = req.headers['x-provider-key'] ?? settings.keys[provider];
       const config = { ...settings, provider, models: { [provider]: model }, keys: { [provider]: key } };
       if (setupProblem(config)) return fail(400, 'provider_unconfigured');
+      const route=hash(JSON.stringify([buildModel(config).id,settings.baseUrls?.[provider]])).toString('hex');
+      if(original && original.route!==route)
+        return fail(409,'retry_mismatch');
       if (receiving >= 4) return fail(429, 'busy');
       let form;
       receiving++;
@@ -86,6 +96,14 @@ export function api({ token, settings, adminOrigin, erp, maxBytes = 10485760, ru
       if (file.size > maxBytes) return fail(413, 'too_large');
       const bytes = Buffer.from(await file.arrayBuffer());
       if (sniff(bytes) !== file.type) return fail(415, 'unsupported_file');
+      if(original) {
+        if([...form.keys()].some(k=>k!=='file')) return fail(400,'file_only');
+        form.set('mode',original.mode);
+        if(original.profile) form.set('profile',JSON.stringify(original.profile));
+        if(original.layout) form.set('layout',JSON.stringify(original.layout));
+        form.set('retries',String(original.policy.retries));
+        if(original.policy.budget!=null) form.set('budget_usd',String(original.policy.budget));
+      }
       let policy;
       try { policy=parsePolicy(form,jobBudget); } catch { return fail(400,'invalid_policy'); }
       if (policy.budget!=null && !models.some(m=>m.provider===provider && m.reserve!=null && (!model || model===m.model))) return fail(400,'unpriced_model');
@@ -109,7 +127,12 @@ export function api({ token, settings, adminOrigin, erp, maxBytes = 10485760, ru
       const retry = req.headers['idempotency-key'];
       const digest = hash(JSON.stringify([file.name, hash(bytes).toString('hex'), provider, model, profile, ...(layout ? [layout] : []), ...(mode==='ocr' ? [mode] : []),
         ...(policy.budget || policy.retries ? [policy] : [])])).toString('hex');
-      const reply = jobs.submit({ filename: file.name, bytes, settings: config, profile, layout, policy, mode, type: file.type }, retry ? hash(retry).toString('hex') : undefined, digest);
+      if(original && (digest!==original.digest || !jobs.retryInfo(rerun[1]))) return fail(409,'retry_mismatch');
+      const recipe=req.headers['x-provider-key'] ? undefined : {
+        model,profile,layout,policy,mode,
+        route,
+      };
+      const reply = jobs.submit({ retry:recipe, retryOf:rerun?.[1], filename: file.name, bytes, settings: config, profile, layout, policy, mode, type: file.type }, retry ? hash(rerun?rerun[1]+'/'+retry:retry).toString('hex') : undefined, digest);
       send(reply.error === 'queue_full' ? 429 : reply.error ? 409 : 202, reply);
     } catch { fail(500, 'server_error'); }
   });

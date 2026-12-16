@@ -1,4 +1,51 @@
-# Local Node SDK and callbacks
+# Local SDKs and callbacks
+
+Download a client in Playground → Code or copy the file below into a server-side project. All clients use the local REST service on 127.0.0.1, disable redirect following and require the service token. Keep real tokens outside the project. Use one stable key per logical submission.
+
+| Runtime | Client | Options |
+| --- | --- | --- |
+| Python 3.10+ | [idp.py](../public/sdk/idp.py) | Keyword arguments, dictionaries for profile and layout |
+| PHP 8.1+ with cURL and fileinfo | [Idp.php.txt](../public/sdk/Idp.php.txt) | Save as Idp.php outside the web root. Pass an associative array |
+| Java 17+ | [Idp.java](../public/sdk/Idp.java) | String map with serialized profile and layout. Parse JSON responses with your application library |
+| .NET 8+ | [Idp.cs](../public/sdk/Idp.cs) | String dictionary with serialized profile and layout. Responses use JsonElement |
+| Node.js 22+ | [idp.mjs](../public/sdk/idp.mjs) | Options object with native profile and layout |
+
+Each client covers health, capabilities, list, submit, get, cancel, retry, webhook redelivery, ERP preview and explicit ERP send. See [the OpenAPI contract](../public/api-docs/openapi.json). Upload options for the four additional runtimes are `provider`, `model`, `mode`, `profile`, `layout`, `retries` and `budget_usd`. Providing a profile defaults to targeted mode. The polling helpers return terminal states including failed and cancelled. Always inspect status and eligibility. Sending drafts requires a reviewed preview fingerprint. The Node client also includes the signature verification helper.
+
+### Submission examples
+
+These examples call the configured model and may incur charges. The [smoke test](../scripts/check-sdks.mjs) demonstrates polling and preview without paid calls.
+
+```python
+import os, uuid
+from idp import Idp
+api = Idp(os.environ["IDP_API_KEY"])
+job = api.submit("invoice.pdf", str(uuid.uuid4()), provider="auto")
+result = api.wait(job["job_id"])
+```
+
+```php
+require 'Idp.php';
+$api = new Idp(getenv('IDP_API_KEY'));
+$job = $api->submit('invoice.pdf', bin2hex(random_bytes(16)), ['provider'=>'auto']);
+$result = $api->wait($job['job_id']);
+```
+
+```java
+var api = new Idp(System.getenv("IDP_API_KEY"), 8788);
+String json = api.submit(java.nio.file.Path.of("invoice.pdf"),
+    java.util.UUID.randomUUID().toString(), java.util.Map.of("provider","auto"));
+```
+
+```csharp
+using var api = new Idp(Environment.GetEnvironmentVariable("IDP_API_KEY")!);
+var job = await api.Submit("invoice.pdf", Guid.NewGuid().ToString(), new() { ["provider"]="auto" });
+var result = await api.Wait(job.GetProperty("job_id").GetString()!, TimeSpan.FromSeconds(310));
+```
+
+Run `docker compose --profile test build verify` followed by `npm run test:sdks`. Python, PHP and Java run on the host. C# uses the .NET 8 SDK container sharing an isolated loopback with the test server. No port is published. Use `npm run test:sdks -- --host-only` to omit Docker and C#.
+
+## Node client
 
 Use [idp.mjs](../public/sdk/idp.mjs) from Node.js 22 or later. It uses built-in Node APIs. The Playground's API Explorer also offers a download. The service listens on loopback port 8788 for Docker or 8787 for Node. Supply the service token in the calling process environment and keep provider keys on the server.
 

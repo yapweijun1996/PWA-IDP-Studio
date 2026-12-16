@@ -13,6 +13,7 @@ export function createWebhook({url,secret,container=false}={}) {
   const destination=createHash('sha256').update(target.href).digest('hex');
   const shutdown=new AbortController();
   return {
+    matches:event=>event.destination===destination,
     pending:()=>({event_id:randomUUID(),destination,status:'pending',attempts:0}),
     close:()=>shutdown.abort(),
     async deliver({job_id,status,notification},save) {

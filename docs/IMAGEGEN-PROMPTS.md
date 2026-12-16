@@ -101,3 +101,74 @@ Generate a realistic grayscale photocopy of a complex bilingual Chinese and Engl
 发货人 __________     收货人 __________
 样本 SAMPLE ONLY      1 / 1
 ```
+
+## Stress suite photographs
+
+### copper-invoice.jpg
+
+Create one distinct realistic portrait A4 business form for OCR stress testing. Entire page fills frame, all numbers clearly legible. This is fictional. No invented text, real logos, personal data, signatures, bank information or QR codes. Use exactly the supplied document text and numbers. Oblique phone photograph of a cream sheet on an industrial cutting mat with a warm window shadow, large burnt-orange letterhead, purchase invoice, shaded columns and narrow ruled footer. Text:
+COPPER GROVE SAMPLE
+PURCHASE INVOICE
+Supplier: Copper Grove Sample
+Invoice No: PI-9021     Invoice Date: 2026-11-20
+PO No: PO-4180        Currency: MYR
+SKU | Description | Qty | UOM | Unit price | Amount
+CU-003 | Brass elbow | 4 | PCS | 12.50 | 50.00
+CU-006 | Pipe clamp | 6 | PCS | 8.00 | 48.00
+CU-055 | Seal kit | 3 | BOX | 24.00 | 72.00
+Subtotal 170.00
+Shipping 10.00
+Discount (5.00)
+Grand Total MYR 175.00
+Received by __________   Checked by __________
+SAMPLE ONLY
+
+### teal-order.jpg
+
+Create one distinct realistic portrait A4 business form for OCR stress testing. Entire page fills frame, all numbers clearly legible. This is fictional. No invented text, real logos, personal data, signatures, bank information or QR codes. Use exactly the supplied document text and numbers. Realistic grainy monochrome photocopy of a Chinese warehouse purchase order on a lightly creased sheet. Strong centered title, two-column data blocks, black rules and a faint grey rectangular sample stamp outside the table. Print Chinese verbatim:
+青溪测试商行
+采购订单
+订单编号 PO-8230    订单日期 2026-11-12
+供应商 蓝叶示例文具
+币种 CNY
+货号 SKU | 品名 | 数量 | 单价 | 金额
+BL-004 | 记号笔 | 8 | 5.00 | 40.00
+BL-007 | 笔记本 | 6 | 12.00 | 72.00
+BL-061 | 资料夹 | 9 | 4.00 | 36.00
+合计 CNY 148.00
+采购员 __________    复核 __________
+仅供测试
+
+### blue-delivery.jpg
+
+Create one distinct realistic portrait A4 business form for OCR stress testing. Entire page fills frame, all numbers clearly legible. This is fictional. No invented text, real logos, personal data, signatures, bank information or QR codes. Use exactly the supplied document text and numbers. Realistic photograph of a light blue carbon copy delivery docket on a brown clipboard tilted just two degrees, small punched holes on left edge, subtle blur. Monospaced blue ink, boxed totals area, three actual rows. Exact text:
+DELIVERY ORDER
+DO No DO-6627       Delivery Date 2026-12-05
+Supplier: Delta Sample Works
+Customer: Orbit Demo Depot
+PO No PO-3016
+SKU | Description | Lot | Ordered | Delivered | UOM
+DL-19 | Filter | C01 | 30 | 25 | PCS
+DL-19 | Filter | C02 | 5 | 5 | PCS
+DL-21 | Gasket | F07 | 20 | 16 | BOX
+Short delivery recorded
+Receiver _____________    Date ___________
+SAMPLE ONLY
+
+### violet-quote.jpg
+
+Create one distinct realistic portrait A4 business form for OCR stress testing. Entire page fills frame, all numbers clearly legible. This is fictional. No invented text, real logos, personal data, signatures, bank information or QR codes. Use exactly the supplied document text and numbers. Crisp realistic flatbed scan of an elegant white quotation with purple number block on upper right, letterhead on left, airy description-first table with fine horizontal rules, a wrinkled corner near the footer. Bold large clean black text:
+LILAC DEMO DESIGN
+QUOTATION
+Supplier: Lilac Demo Design
+Quotation No: QT-0163    Quotation Date: 2026-12-08
+Currency: SGD    Valid for 30 days
+Description | Qty | Unit Price | Amount
+Wall graphic | 2 | 125.00 | 250.00
+Floor sign | 6 | 35.00 | 210.00
+Window film | 3 | 48.00 | 144.00
+Subtotal SGD 604.00
+GST 9% 54.36
+Total SGD 658.36
+Accepted by _____________
+SAMPLE ONLY
