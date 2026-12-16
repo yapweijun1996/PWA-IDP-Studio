@@ -2,6 +2,7 @@ import { readable } from './nav';
 import { issueTitle } from './issues';
 
 const fields: Record<string, string> = {
+  address:'地址', payment_terms:'付款条款', supplier_invoice_no:'供应商发票号码', gst_amount:'GST 税额',
   invoice_no: '发票号码', invoice_date: '发票日期', supplier_name: '供应商', customer_name: '客户名称', currency: '币种',
   sku: 'SKU', line_tax_amount: '行税额', line_discount: '行折扣', tax_rate: '税率', due_date: '到期日', bill_to: '账单地址', ship_to: '送货地址',
   gross_amount: '含税金额', subtotal_amount: '小计', tax_amount: '税额', shipping_fee: '运费', shipping_amount: '运费', discount_amount: '折扣',

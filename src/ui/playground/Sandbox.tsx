@@ -11,10 +11,10 @@ import { Inspector } from './Inspector';
 
 interface Props extends Pick<EditorProps,'models'|'pages'|'apply'> {
   profiles:ExtractionProfile[]; session?:Session; payload?:ReturnType<typeof localPayload>; calls:Exchange[];
-  replay:EditorProps['apply'];send:()=>void; connect:()=>void; ready:boolean;
+  generate:(endpoint:Endpoint)=>void;replay:EditorProps['apply'];send:()=>void; connect:()=>void; ready:boolean;
 }
 
-export function Sandbox({session,payload,calls,send,connect,ready,models,pages,apply,replay,profiles}:Props) {
+export function Sandbox({session,payload,calls,send,connect,ready,models,pages,apply,replay,profiles,generate}:Props) {
   const {t}=useLocale();
   const [endpoint,pick]=useState<Endpoint>('health');
   const [job,setJob]=useState('');
@@ -88,9 +88,10 @@ export function Sandbox({session,payload,calls,send,connect,ready,models,pages,a
       </Field>}
       <small>http://127.0.0.1:{session.port}/v1/{path}</small>
       {post ? (payload ? <RequestEditor key={revision+JSON.stringify(payload)} {...{payload,models,pages,apply}} ready={ready && !pending}
-        favorite={()=>void remember('favorites')} send={()=>{void remember('recent');send();}}/> :
+        generate={()=>generate('extract')} favorite={()=>void remember('favorites')} send={()=>{void remember('recent');send();}}/> :
         <Notice>{t('Choose a document first.','请先选择单据。')}</Notice>) : <>
-        <Button size="sm" onClick={()=>void remember('favorites')} disabled={pending}>{t('Save favorite','收藏请求')}</Button>
+        <div className="ds-row"><Button size="sm" onClick={()=>generate(endpoint)} disabled={pending}>{t('Generate code','生成代码')}</Button>
+        <Button size="sm" onClick={()=>void remember('favorites')} disabled={pending}>{t('Save favorite','收藏请求')}</Button></div>
         <Button disabled={pending || (lookup && !validId)} onClick={()=>void get()}>{t('Send GET request','发送 GET 请求')}</Button>
         {reply && <pre className="ds-json" aria-live="polite">{reply}</pre>}
       </>}

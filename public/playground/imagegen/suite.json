@@ -1,0 +1,167 @@
+[
+  {
+    "name": "copier",
+    "format": "jpg",
+    "sha256": "43ea60b73e282880fb0fa3e3e181e926d34554e2156e1f4de0cdef501fda65dd",
+    "answers": [
+      {
+        "document_type": "purchase_invoice",
+        "supplier_name": "Cedar Sample Goods",
+        "invoice_no": "PI-8452",
+        "invoice_date": "2026-11-18",
+        "currency": "MYR",
+        "total_amount": 90,
+        "line_items": [
+          {
+            "description": "Desk mat",
+            "quantity": 3,
+            "unit_price": 20,
+            "amount": 60
+          },
+          {
+            "description": "Pen holder",
+            "quantity": 2,
+            "unit_price": 15,
+            "amount": 30
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "soft",
+    "format": "jpg",
+    "sha256": "ab2836c0e9443f3db5db69e06bf27a1e76fe45105edb9089975baf6e78324006",
+    "answers": [
+      {
+        "document_type": "delivery_order",
+        "supplier_name": "Dune Sample Depot",
+        "do_no": "DO-7294",
+        "delivery_date": "2026-11-20",
+        "po_no": "PO-2056",
+        "line_items": [
+          {
+            "description": "Binder",
+            "quantity": 12,
+            "uom": "PCS"
+          },
+          {
+            "description": "Folder",
+            "quantity": 25,
+            "uom": "PCS"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "chinese",
+    "format": "jpg",
+    "sha256": "6fa0cfd27f5db3a854eaa1b2340186f2afdc0b66d4bc7c65679bd5329cc9eead",
+    "answers": [
+      {
+        "document_type": "purchase_order",
+        "po_no": "PO-9386",
+        "po_date": "2026-11-22",
+        "supplier_name": "云杉示例文具",
+        "currency": "CNY",
+        "total_amount": 100,
+        "line_items": [
+          {
+            "description": "笔记本",
+            "quantity": 5,
+            "unit_price": 12,
+            "amount": 60
+          },
+          {
+            "description": "文件夹",
+            "quantity": 8,
+            "unit_price": 5,
+            "amount": 40
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "packet",
+    "format": "pdf",
+    "sha256": "d0c3f63e86403e12f398270472f422da6596a9e286cd1e58e468bd695957f33c",
+    "groups": [
+      [
+        1
+      ],
+      [
+        2
+      ],
+      [
+        3
+      ]
+    ],
+    "answers": [
+      {
+        "document_type": "purchase_invoice",
+        "supplier_name": "Cedar Sample Goods",
+        "invoice_no": "PI-8452",
+        "invoice_date": "2026-11-18",
+        "currency": "MYR",
+        "total_amount": 90,
+        "line_items": [
+          {
+            "description": "Desk mat",
+            "quantity": 3,
+            "unit_price": 20,
+            "amount": 60
+          },
+          {
+            "description": "Pen holder",
+            "quantity": 2,
+            "unit_price": 15,
+            "amount": 30
+          }
+        ]
+      },
+      {
+        "document_type": "delivery_order",
+        "supplier_name": "Dune Sample Depot",
+        "do_no": "DO-7294",
+        "delivery_date": "2026-11-20",
+        "po_no": "PO-2056",
+        "line_items": [
+          {
+            "description": "Binder",
+            "quantity": 12,
+            "uom": "PCS"
+          },
+          {
+            "description": "Folder",
+            "quantity": 25,
+            "uom": "PCS"
+          }
+        ]
+      },
+      {
+        "document_type": "purchase_order",
+        "po_no": "PO-9386",
+        "po_date": "2026-11-22",
+        "supplier_name": "云杉示例文具",
+        "currency": "CNY",
+        "total_amount": 100,
+        "line_items": [
+          {
+            "description": "笔记本",
+            "quantity": 5,
+            "unit_price": 12,
+            "amount": 60
+          },
+          {
+            "description": "文件夹",
+            "quantity": 8,
+            "unit_price": 5,
+            "amount": 40
+          }
+        ]
+      }
+    ]
+  }
+]

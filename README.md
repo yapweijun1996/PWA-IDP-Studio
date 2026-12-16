@@ -40,12 +40,37 @@ For the local path, start the [Docker service](#standalone-docker-service) on po
 
 ### First run
 
-1. Choose **Try sample with answers** or open one PDF or photo. The first screen shows the local preview and field choices. Preview does not call a model.
+1. Choose **Try sample with answers** to see a PDF next to its reference values. **Build from sample** creates an editable draft from those keys. You can also open a PDF or photo of your own. Preview and template design do not call a model.
 2. Leave **Auto · detect fields** selected and choose **Run extraction** with a configured provider. This sends the document and may incur charges.
 3. Open **Results → Edit detected schema** to start an editable draft for the selected document type. It collects fields and row columns across transactions of that type and groups totals separately. No second model call is needed. Check any skipped names, edit the draft and choose **Save a copy** to keep it. Rerunning with the draft is a separate extraction.
 4. For a keyless example open **Accuracy → Try two sample errors**. For business data choose a verified JSON file and a result JSON file up to 5 MB each, or reuse the current extraction. This comparison stays in the browser and does not update routing scores. It compares the supplied values and array sizes in order. Missing values, differences and transaction counts are shown separately. The optional report includes field values and should be treated as private.
 
 Auto asks for labeled values and repeating columns even on forms outside the built-in document types. Those forms use `unknown`. **Results → Data** groups distinct tables by the model's `table_name` and collects columns across sparse rows. The JSON keeps one ordered `line_items` array with row-level table names for multiple tables. The template editor uses a shared set of up to 30 unique field and column keys. Check missing columns, repeated headings and inferred types against the original. Unreadable labels or inconsistent table names can lead to incomplete or merged tables.
+
+### Visual schema builder
+
+Choose **Build a schema** to start without a document or **Edit invoice example** to customize the 28-field preset. Select document info, line items or totals. **Choose fields** opens a searchable checklist. **Add field** creates your own key, label, type, format hint and required flag. Select an existing field to change groups or remove it. Reorder with the arrows or drag. A template supports 30 keys in total.
+
+**Preview JSON structure** shows type names in place of values. The normal output has a header and one `line_items` array. **Each row is a transaction** creates a header transaction followed by row entries. **Download template** exports an editable copy. **Saved templates and import → Import template** accepts one exported template or one API `profile.json` up to 1 MB. The import starts as an unsaved draft. Review and save a copy to keep it.
+
+For an OCR and grouping check, open **Batch tests → Load ImageGen samples** with Auto selected. Review the [benchmark results and limitations](docs/PLAYGROUND-BENCHMARK.md) before running the four files.
+
+### Workflow Builder
+
+Select **Workflow** in the Playground. Configure the four steps in any order. Processing follows the fixed order below.
+
+1. **Extract** uses one file and the same model, template and page grouping as **Single file**. Use **Edit fields and page groups** to change them, then return to **Workflow**. **Run workflow** can incur model charges.
+2. **Validate** checks page completion, batch validity and every transaction's export eligibility. Optional checks require rows on each transaction or reject any open issue. A single failure holds the file.
+3. **Transform** selects grouped data, raw transaction data or an ERP mapping for purchase invoices. Mapping projects only selected fields and applies to every invoice. Changing checks or output rules reuses the result locally.
+4. **Output** downloads a JSON array in transaction order. This path never contacts an ERP.
+
+**Reuse workflow** saves and imports a versioned JSON file with the template, validation switches, output structure and mapping. Source files, model settings, page divisions, results and credentials stay out of the recipe. Inspect template labels and region hints before sharing. Import replaces the template and clears the current result without running a model.
+
+### API Explorer
+
+See the [read-only Swagger UI](https://yapweijun1996.github.io/PWA-IDP-Studio/api-docs/index.html) or download the [OpenAPI 3.0.3 definition](public/api-docs/openapi.json). Both links are also available in API Explorer. For local development open [the Vite reference](http://127.0.0.1:5173/PWA-IDP-Studio/api-docs/index.html). The reference uses bundled assets, has no external validator and disables request submission. Use the local sandbox for testing.
+
+Open **API Explorer** directly or choose **Code** after configuring an extraction. Select Node on port 8787 or Docker on 8788. A connected session uses its active port. The explorer generates REST, cURL, Python and JavaScript for extraction, health, capabilities and job lookup. **Generate code** in the API sandbox opens examples for the selected endpoint. Apply POST edits first. The health check needs no credential. Other scripts read `IDP_API_KEY` from the shell. For job lookup set `IDP_JOB_ID` to the returned UUID. The explorer never embeds the connected token or the last job ID. Copying a script does not send a request.
 
 ### API sandbox
 
@@ -73,6 +98,8 @@ This browser stores up to 20 distinct favorites and 20 recent sends, including t
 Choose **Results → ERP** to rename header fields and line columns and apply a conversion. Compare the source and converted example side by side. Select **Line items** and switch example rows to check multiple values. Use **Show all fields** for absent defaults. Optional and custom fields start excluded unless already mapped. Select a field and enable **Include this field** to add it. The payload preview updates while you edit. **Save mapping version** keeps up to 20 mappings in this browser. Pick a prior version to preview it and **Restore mapping as new version** to append a revision. New previews start with the latest saved mapping. **Reset mapping** loads the current server or built-in defaults into the editor. Saving and restoring affect local previews only. Download `erp.mapping.json`, set `IDP_ERP_MAPPING` to its path and restart the service to activate the rules. Previewing a transaction never sends it. Only eligible purchase invoices can be sent, through the existing explicit draft confirmation in Backend jobs.
 
 ### Batch tests and history
+
+Choose **Load split tests** for three multi-invoice PDFs. Use Auto without manual overrides to score [page grouping](docs/PLAYGROUND-BENCHMARK.md#automatic-page-grouping--2026-12-16). The report checks the exact page groups per file and the split or continue decision between every pair of adjacent pages. It also reports field checks and transaction counts separately. A manual plan disables automatic boundary scoring for that file.
 
 Select **Batch tests** in the Playground. Load three fictional PDFs, three synthetic scans or three supplier layouts with reference answers or select your own documents and optional answers together. Use unique filenames, for example `order.pdf`, `order.json` and `receipt.png`. A reference is a flat or grouped object for one transaction, or an ordered array of objects. A JSON file without a matching document stops preparation. The reference limit is 1 MB per file.
 

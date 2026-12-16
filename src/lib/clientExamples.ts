@@ -139,3 +139,38 @@ for (let i = 0; i < 300; i++) {
 }`;
   return {REST:rest,cURL:curl,Python:python,JavaScript:js};
 }
+
+// Job identifiers are runtime inputs. Never copy a live job ID into a reusable script.
+export function readExamples(endpoint:'health'|'capabilities'|'jobs',port:number):Record<Language,string> {
+  if(!Number.isInteger(port)||port<1||port>65535||!['health','capabilities','jobs'].includes(endpoint)) throw new Error('Invalid endpoint');
+  const url=`http://127.0.0.1:${port}/v1/${endpoint}`;
+  const auth=endpoint!=='health',job=endpoint==='jobs';
+  const uuid='^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$';
+  return {
+    REST:`GET ${url}${job?'/{id}':''}${auth?'\nAuthorization: Bearer <IDP_API_KEY>':''}`,
+    cURL:`#!/bin/sh
+set -eu
+${job?`printf '%s' "$IDP_JOB_ID" | grep -Eq '${uuid}' || exit 1
+`:''}${auth?`printf 'Authorization: Bearer %s\\n' "$IDP_API_KEY" | `:''}curl -fsS --max-time 45 ${auth?'-H @- ':''}"${url}${job?'/$IDP_JOB_ID':''}"`,
+    Python:`import http.client, json, os, re
+${job?`job = os.environ['IDP_JOB_ID']
+if not re.fullmatch(r'${uuid}', job):
+    raise ValueError('Invalid IDP_JOB_ID')
+`:''}conn = http.client.HTTPConnection('127.0.0.1', ${port}, timeout=45)
+try:
+    conn.request('GET', '/v1/${endpoint}${job?"/' + job":"'"}${auth?", headers={'Authorization': 'Bearer ' + os.environ['IDP_API_KEY']}":""})
+    response = conn.getresponse()
+    if response.status != 200:
+        raise RuntimeError(response.status)
+    print(json.dumps(json.load(response)))
+finally:
+    conn.close()`,
+    JavaScript:`${job?`const job = process.env.IDP_JOB_ID;
+if (!/${uuid}/.test(job)) throw new Error('Invalid IDP_JOB_ID');
+`:''}${auth?"if (!process.env.IDP_API_KEY) throw new Error('Set IDP_API_KEY');\n":''}const response = await fetch('${url}${job?"/' + job":"'"}, {
+  ${auth?"headers: {Authorization: 'Bearer ' + process.env.IDP_API_KEY},\n  ":''}redirect: 'error', signal: AbortSignal.timeout(45000)
+});
+if (!response.ok) throw new Error('HTTP ' + response.status);
+console.log(JSON.stringify(await response.json()));`,
+  };
+}

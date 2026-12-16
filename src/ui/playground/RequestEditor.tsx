@@ -9,12 +9,13 @@ export interface EditorProps {
   models:ModelChoice[];
   pages:number;
   apply:(request:RequestSettings)=>void;
+  generate:()=>void;
   favorite:()=>void;
   send:()=>void;
   ready:boolean;
 }
 
-export function RequestEditor({payload,models,pages,apply,send,ready,favorite}:EditorProps) {
+export function RequestEditor({payload,models,pages,apply,send,ready,favorite,generate}:EditorProps) {
   const {t}=useLocale();
   const initial=requestBody(payload);
   const source=payload.routing['X-Provider'];
@@ -43,6 +44,7 @@ export function RequestEditor({payload,models,pages,apply,send,ready,favorite}:E
     <div className="ds-row">
       <Button size="sm" disabled={parsed==='json'} onClick={()=>edit(JSON.stringify(JSON.parse(body),null,2))}>{t('Format JSON','格式化 JSON')}</Button>
       <Button size="sm" disabled={!dirty} onClick={()=>{edit(initial);choose(source);}}>{t('Reset request','重置请求')}</Button>
+      {!dirty && <Button size="sm" disabled={!!error} onClick={generate}>{t('Generate code','生成代码')}</Button>}
       {!dirty && <Button size="sm" disabled={!!error} onClick={favorite}>{t('Save favorite','收藏请求')}</Button>}
       {dirty && <Button size="sm" disabled={!!error} onClick={()=>{if(typeof parsed!=='string'){apply(parsed);edit(initial);choose(source);}}}>{t('Apply changes','应用修改')}</Button>}
     </div>

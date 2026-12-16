@@ -59,11 +59,12 @@ export function scoreAnswers(reference:Answers, data:Answers) {
 }
 
 // This is the printed PDF, independent of the deliberately incorrect demo extraction.
-export const invoiceAnswers = flatten({
+export const sampleInvoice = {
   invoice_no:'INV-1048', invoice_date:'2026-10-26', po_no:'PO-2084',
   supplier_name:'Northline Supply', currency:'SGD', total_amount:'100.00',
   line_items:[
     {description:'Desk lamp',quantity:2,unit_price:'40.00',amount:'80.00'},
     {description:'Cable tray',quantity:1,unit_price:'20.00',amount:'20.00'},
   ],
-});
+};
+export const invoiceAnswers=flatten(sampleInvoice);

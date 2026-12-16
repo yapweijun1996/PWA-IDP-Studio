@@ -69,6 +69,13 @@ Use the acceptance checks in the [usability review](docs/PWA-USABILITY.md). Pres
 - [x] **PWA-45 · Mixed document benchmark.** Run both providers on six synthetic document types and record reference checks, transaction counts and unmatched paths.
 - [x] **PWA-46 · Visual ERP mapping.** Pair source and converted samples, switch example rows and explicitly include selected custom fields.
 - [x] **PWA-47 · Request library.** Save sandbox favorites and recent settings, validate compatibility, then require a separate Send. Keep document content and credentials out of storage.
+- [x] **PWA-48 · Schema design.** Select multiple common fields, edit custom fields, preview the output structure and exchange a single template as JSON.
+- [x] **PWA-49 · Automatic split scoring.** Verify ordered page groups and individual page transitions on three synthetic multi-transaction PDFs. Track transaction counts and reference values separately.
+- [x] **PWA-50 · API Explorer.** Generate REST, Python, JavaScript and cURL samples for four endpoints with session-aware ports and no embedded credentials.
+- [x] **PWA-51 · First use.** Show a keyless invoice with reference values and separate routes to local file preview, field design and API examples.
+- [x] **PWA-52 · ImageGen fixtures.** Verify a synthetic photocopy, blurred photo and Chinese purchase order separately and in a mixed PDF. Record both [benchmark passes](docs/PLAYGROUND-BENCHMARK.md).
+- [x] **PWA-53 · Workflow Builder.** Connect single-file extraction, batch eligibility, optional checks, invoice mapping and local JSON output. Import and export a credential-free recipe.
+- [ ] Evaluate anonymized physical scans with independently checked answers and explicit permission for the selected model service.
 - [ ] Complete localization of technical diagnostics, raw rule descriptions and remaining specialist labels. Verify terminology and keyboard access with reviewers.
 
 The [implementation follow-up](docs/PWA-USABILITY.md#implementation-follow-up) maps the original findings to regression coverage.
@@ -81,6 +88,10 @@ The production build and `npm run check` passed with 1,217 Vitest cases and seve
 A private, local arithmetic check exercised six rows with and without separate row tax values. The contradictory subtotal remained blocked. The matching subtotal passed after shipping and the signed discount were supplied. This initial arithmetic check used only local inputs. These checks verify calculations on supplied values, not extraction accuracy.
 
 ### Playground verification · 2026-12-16
+
+The [multi-invoice suite](docs/PLAYGROUND-BENCHMARK.md#automatic-page-grouping--2026-12-16) matched all three page plans, eight transitions, seven transactions and 122 reference checks per model. Both models processed the same synthetic PDFs. All 33 runnable client combinations passed against a temporary mock server.
+
+The local suite passed 1,274 Vitest checks and 12 API tests. The Chrome Playground scenarios exercised the sample, visual field selection, JSON preview, code generation, and a deliberately incorrect automatic split. Targeted template and workflow tests passed after limiting the new reserved-key checks to the builder, discovery and import. Mobile layout checks used browser emulation.
 
 [Six synthetic document types](docs/PLAYGROUND-BENCHMARK.md#mixed-document-types--2026-12-16) produced eight transactions on each provider. OpenAI matched 83/83 reference checks and Anthropic matched 82/83. The missed inspection path was `[1].site`. These small samples do not estimate production accuracy.
 
@@ -151,5 +162,6 @@ Follow the [server design and acceptance checks](docs/DESIGN-SERVER-MODE.md). Th
 - [x] **API-09 · Explicit page grouping.** Validate manual layouts and region hints, preserve source maps across restarts, distinguish retries and generate layout-aware clients.
 - [x] **API-10 · Model policy.** Authenticated capabilities, single-recipient routing, bounded transient retries, usage and estimated job budgets.
 - [x] **API-11 · ERP conversion.** Validate field rules and conversion values before confirmed draft transfer. Preserve eligibility, stable identity and preview fingerprints.
+- [x] **API-12 · OpenAPI.** Publish all eight service operations in the [OpenAPI definition](public/api-docs/openapi.json) and a read-only Swagger UI. Verify local rendering and required authorization headers.
 - [ ] Compare real model quality on the six-case baseline. Add a server-backed Evaluation runner if required.
 - [ ] Before remote deployment, confirm the private ERP draft endpoint, receipt schema, mapping and unique keys, provision protected storage, choose retention and review access, HTTPS, rate limits and callback policy. Remote hosting and live ERP writes remain outside the local Docker deployment.

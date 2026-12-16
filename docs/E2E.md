@@ -58,7 +58,6 @@ The same Chrome scenario draws a box with pointer events, switches to generated 
 
 - The browser scenario checks that an insufficient batch cap sends zero requests. The connected server scenario exercises read-only API checks, an extraction submission and polling, request inspection, schema editing without a new model call, a partial budget stop, cost overview, accuracy routing and ERP mapping rollback in an isolated Chrome profile. Run it with `npm run test:playground:server`.
 - `npm run fixtures:vendors` builds three fictional supplier layouts. `npm run benchmark:playground:live -- --vendors` checks both providers against 46 reference values per provider and incurs API charges.
-- `npm run test:clients` runs the generated cURL, Python and JavaScript clients against a disposable loopback server with a simulated provider. Both PDF and PNG run in Auto and Targeted mode with default and explicit grouping (24 combinations). It requires Node.js 23+, sh, curl, jq and Python 3.9+.
 - `npm run e2e:playground:live` is an opt-in **billable** check. It builds the app, uses a temporary Chrome profile with both provider credentials from the ignored `.env`, opens the bundled fictional PDF, applies a field location and runs Compare. It expects one transaction and 15 passing checks per model, inspects the displayed API panel and checks that no batch was saved. The browser profile is discarded. This command is excluded from regular checks.
 
 - `npm run fixtures:playground` regenerates three small fictional PDFs with independent reference totals and source hashes in `public/playground`. The immutable 72-case evaluation set is unchanged.
@@ -67,6 +66,12 @@ The same Chrome scenario draws a box with pointer events, switches to generated 
 The browser Playground scenario switches between two sample PDFs, marks a new document on page 2 of one file and divides the other in half. It verifies that both plans survive switching files without a model call. The connected scenario inspects the actual submitted retry limit, budget and page plans, reads a job back by ID, checks two virtual pages and renders two tables on a simulated unfamiliar form. These deterministic checks cover UI and contract handling. Measuring recognition accuracy requires separate provider runs against labeled documents.
 
 ### Connected Playground
+
+The Playground scenario loads the four checksum-verified ImageGen fixtures, checks that a workflow waits for input, runs a simulated extraction and switches to invoice mapping without another model request. The connected test also loads the production Swagger page and checks all eight operations. Run `npm run server:test` to validate the OpenAPI schema. The separate `npm run benchmark:playground:live -- --imagegen` command makes paid requests to both providers.
+
+- `npm run test:clients` executes 24 extraction combinations and nine read examples against a disposable local server with simulated model responses. It requires Node 23, Python 3, sh, curl and jq.
+- `npm run e2e -- --only=playground` exercises the field checklist, structure preview, code endpoint selection, grouping controls and existing template flow. The connected mock deliberately merges invoices to test that the page score detects mistakes.
+- `npm run benchmark:playground:live -- --splits` uses paid calls on three generated multi-invoice PDFs. See [the page grouping results](PLAYGROUND-BENCHMARK.md#automatic-page-grouping--2026-12-16).
 
 - `npm run benchmark:playground:live -- --mixed` submits six generated PDFs to both providers and may incur charges. Append `--case=inspection` for a single case. A missing check or wrong transaction count yields a nonzero exit. See [the mixed results](PLAYGROUND-BENCHMARK.md#mixed-document-types--2026-12-16).
 - In mock mode the connected scenario checks custom field opt-in, header and row conversions, saved request privacy, deletion and replay. Loading a favorite must create zero jobs. An explicit send must create one job with the restored settings.

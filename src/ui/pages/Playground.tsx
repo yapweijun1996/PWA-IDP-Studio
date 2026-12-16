@@ -1,3 +1,5 @@
+import { WorkflowBuilder } from '../playground/WorkflowBuilder';
+import { SampleInvoice } from '../playground/SampleInvoice';
 import { Accuracy } from '../playground/Accuracy';
 import { Sandbox } from '../playground/Sandbox';
 import { callBudget } from '../../lib/callBudget';
@@ -7,17 +9,18 @@ import { LocalLogin, ServerControls } from '../playground/LocalConnection';
 import { localPayload, localRequest, localTrial, type Capabilities, type Connection, type LocalOptions } from '../../lib/localApi';
 import { useEffect, useRef, useState } from 'react';
 import { fieldLocations } from '../../lib/fieldRegion';
+import type { Endpoint } from '../../lib/requestLibrary';
 import { Integration } from '../playground/Integration';
 import { Compare } from '../playground/Compare';
 import type { ProviderId } from '../../lib/types';
-import { invoiceAnswers, type Trial, type Answers } from '../../lib/playgroundCompare';
+import { invoiceAnswers, sampleInvoice, type Trial, type Answers } from '../../lib/playgroundCompare';
 import { extractTrial, type TestInput } from '../../lib/playgroundBatch';
 import { historyEntries, writeHistory, batchRemaining, summarize, testResult, type HistoryEntry, type TestResult } from '../../lib/playgroundReports';
 import { BatchTests, History } from '../playground/BatchTests';
 import sample from '../demo/INV-1048.pdf?raw';
-import invoice from '../../../examples/developer-invoice.json?raw';
+import {importDesign,invoiceProfile as example} from '../../lib/schemaDesign';
 import type { Batch } from '../../contract/types';
-import { Button, Card, Dropzone, Field, Input, Notice, PageHeader, Segmented, Select, Tabs, useOnlineStatus } from '../../ds';
+import { Button, Card, Disclosure, Dropzone, Field, Icon, Input, Notice, PageHeader, Segmented, Select, Tabs, useOnlineStatus } from '../../ds';
 import { useLocale } from '../../ds/locale';
 import type { ExtractionProfile } from '../../lib/agent/contract';
 import { createPageSource } from '../../lib/agent/pageSource';
@@ -25,7 +28,7 @@ import { loadAgentConfig } from '../../lib/agentConfig';
 import { pageManifest, SUPPORTED, type RenderedPage } from '../../lib/pdf';
 import { inspectStream, transcribe, type Exchange } from '../../lib/playgroundApi';
 import { dividePages, groupLabels, type Layout } from '../../lib/playgroundPages';
-import { loadProfiles, profileVersions, parseProfileImport, saveProfiles, uniqueProfileName, validateProfile } from '../../lib/profiles';
+import { loadProfiles, profileVersions, saveProfiles, uniqueProfileName, validateProfile } from '../../lib/profiles';
 import { recipientFor, setupProblem } from '../../lib/providers';
 import { modelFor, type Settings } from '../../lib/settings';
 import { Results } from '../playground/Inspector';
@@ -33,7 +36,7 @@ import { SchemaBuilder } from '../playground/SchemaBuilder';
 import { Source } from '../playground/Source';
 import '../playground/style.css';
 
-const example = parseProfileImport(invoice).profiles[0];
+
 type Original = {file:File; pages:Awaited<ReturnType<typeof pageManifest>>};
 export function Playground({settings:browser,session,connect}: {settings:Settings} & Connection) {
   const [local,setLocal]=useState(!!session);
@@ -57,6 +60,8 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
   const [loaded, setPreview] = useState<{image:RenderedPage;text:string}>();
   const preview = loaded?.image.page === page ? loaded : undefined;
   const [ocr, setOcr] = useState<Record<number,string>>({});
+  const [codeEndpoint,setCodeEndpoint]=useState<Endpoint>('extract');
+  function generate(endpoint:Endpoint){setCodeEndpoint(endpoint);show('code');}
   const [tab, show] = useState('schema');
   const initial=!file && !profile && tab==='schema';
   const [calls, log] = useState<Exchange[]>([]);
@@ -120,7 +125,7 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
   }
   function change(p?:ExtractionProfile) { invalidate(); setProfile(p); }
   function reset() {
-    invalidate(); setReference(undefined); log([]); setOcr({}); setLayouts({}); go(1); toggle(false); setFile(undefined); show('schema');
+    invalidate(); setCodeEndpoint('extract'); setReference(undefined); log([]); setOcr({}); setLayouts({}); go(1); toggle(false); setFile(undefined); show('schema');
   }
   async function open(f:File, demo=false) {
     reset(); setBusy(true);
@@ -186,7 +191,7 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
         const trial=local ? await localTrial(session!,item.file,choice!,{...options,selection:choice!.provider,budget},ctrl.signal,{profile,layouts:item.layouts})
           : await extractTrial(item.file,settings,ctrl.signal,{profile,layouts:item.layouts,budget:remaining});
         ctrl.signal.throwIfAborted();
-        rows.push(testResult(item.file.name,trial,item.reference,item.expectedCount,type));
+        rows.push(testResult(item.file.name,trial,item.reference,item.expectedCount,type,item.layouts?undefined:item.expectedGroups));
         update([...rows],trial.batch);
       }
     } catch { fail(ctrl.signal.aborted ? t('Batch stopped. Completed results are available.','批量测试已停止，可查看已完成结果。') : t('Batch interrupted','批量测试中断')); }
@@ -258,11 +263,27 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
     const first = next.documents[0]?.page_refs[0];
     if (first) go(parts[first.page_number-1].original);
   }
+  function blank(){
+    change({id:'new',name:t('New template','新模板'),fields:[],rowFields:[]});
+  }
+  function fromSample(){
+    change({id:'new',name:t('Sample invoice','示例发票'),
+      fields:example.fields.filter(f=>Object.hasOwn(sampleInvoice,f.key)),
+      rowFields:example.rowFields.filter(f=>Object.hasOwn(sampleInvoice.line_items[0],f.key))});
+  }
+  async function loadDesign(input:File){
+    setBusy(true);
+    try {
+      if(input.size>1_000_000) throw new Error();
+      change(importDesign(await input.text()));
+    } catch {fail(t('Choose a JSON file containing one valid template under 1 MB.','请选择小于 1 MB 且只包含一个有效模板的 JSON 文件。'));}
+    finally {setBusy(false);}
+  }
   const templates = [...profiles, ...(profiles.some(p=>p.id===example.id) ? [] : [example])];
   const schema = <div className="pg-stack">
     <Field label={t('Extraction template','提取模板')}><Select value={profile?.id ?? ''} onChange={e=>{
       const id = e.target.value;
-      change(id==='new' ? {id:'new',name:t('New template','新模板'),fields:[],rowFields:[]} : templates.find(p=>p.id===id));
+      if(id==='new') blank();else change(templates.find(p=>p.id===id));
     }}>
       <option value="">{t('Auto · detect fields','自动识别字段')}</option>
       <option value="new">{t('Create a blank template','创建空白模板')}</option>
@@ -287,14 +308,19 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
         </Button>
       </div>}
       <SchemaBuilder key={profile.id} profile={profile} change={change}/>
-      {errors.length>0 && <small className="ds-tone-warning">{errors.join(' ')}</small>}
+      {errors.length>0 && (profile.fields.length+profile.rowFields.length>0) && <small className="ds-tone-warning">{errors.join(' ')}</small>}
     </> : <>
-      <p>{t('Auto reads labeled fields, table columns and totals, including unfamiliar forms. Check the detected schema after extraction.','自动识别表单字段、表格列和合计，也支持未预设的单据。提取后可检查并编辑识别出的结构。')}</p>
-      <div className="pg-example">
-        <strong>{t('Developer invoice','开发者发票示例')}</strong>
-        <p>{t('11 document fields · 12 line columns · 5 totals','11 个单据字段 · 12 个明细列 · 5 个合计字段')}</p>
+      {reference && <SampleInvoice design={fromSample}/>}
+      {!reference && !initial && <p>{t('Auto reads labeled fields, table columns and totals, including unfamiliar forms. Check the detected schema after extraction.','自动识别表单字段、表格列和合计，也支持未预设的单据。提取后可检查并编辑识别出的结构。')}</p>}
+      {!initial && <div className="ds-row">
+        <Button onClick={blank}>{t('Build a schema','设计字段')}</Button>
         <Button onClick={()=>change(example)}>{t('Edit invoice example','编辑发票示例')}</Button>
-      </div>
+      </div>}
+      <Disclosure label={t('Import template','导入模板')}>
+        <Field label={t('Template JSON','模板 JSON')}><Input type="file" accept=".json" onChange={e=>{
+          const selected=e.target.files?.[0];e.target.value='';if(selected) void loadDesign(selected);
+        }}/></Field>
+      </Disclosure>
     </>}
   </div>;
   const text = <div className="pg-stack">
@@ -304,7 +330,8 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
     <small>{t('Sends the entire original page, including all split regions.','将发送整页原件，包含该页所有分区。')}</small>
     {ocr[page] && <pre className="ds-json">{ocr[page]}</pre>}
   </div>;
-  const processing=mode==='single'||mode==='batch';
+  const processing=mode==='single'||mode==='batch'||mode==='workflow';
+  const showProvider=local ? !!selected && !(automatic && mode==='batch') : mode==='batch'||!!file;
   return <section className="studio-page ds-sheet pg">
     <PageHeader title={t('Developer Playground','开发者试验台')} description={t('Preview a file, extract its fields and check the result.','预览文件，提取字段，核对结果。')}
       actions={busy ? <Button onClick={()=>active.current?.abort()} disabled={!active.current}>{t('Cancel','取消')}</Button> :
@@ -312,6 +339,7 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
     <div className="pg-toolbar">
     <Segmented label={t('Test mode','测试模式')} value={mode} onChange={next=>{setMode(next);report('');fail('');}}
       options={[{value:'single',label:t('Single file','单文件'),disabled:busy},
+        {value:'workflow',label:t('Workflow','工作流'),disabled:busy},
         {value:'batch',label:t('Batch tests','批量测试'),disabled:busy},{value:'accuracy',label:t('Accuracy','准确率'),disabled:busy},
         {value:'history',label:t('History','历史'),disabled:busy}]}/>
     {processing && <Segmented label={t('Processing','处理方式')} value={local?'server':'browser'} onChange={v=>{invalidate();log([]);setLocal(v==='server');}}
@@ -323,7 +351,7 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
       change={value=>{if(value.selection!==options.selection) invalidate();setOptions(value);}}
       disconnect={()=>{connect(undefined);setCaps(undefined);setOptions({...options,selection:'auto'});invalidate();log([]);}}/>)}
     {budgetError && <Notice tone="warning">{t('Use a priced model and allow at least one estimated call per job.','请选择有价格的模型，预算需至少覆盖一次调用预留额。')}</Notice>}
-    {(!local || (selected && !(automatic && mode==='batch'))) && <div className="ds-row pg-model">
+    {showProvider && <div className="ds-row pg-model">
       <strong>{modelFor(settings,settings.provider)}</strong><span>{recipientFor(settings)}</span>
       <span>{!online ? t('Offline','离线') : !local && !ready ? t('Configure a provider before running.','运行前请先配置模型。') :
         t('Extraction and OCR send pages to this provider and may incur charges.','提取和 OCR 会向该服务发送页面，可能产生费用。')}</span>
@@ -332,7 +360,7 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
     </>}
     {mode==='accuracy' && <Accuracy batch={batch}/>}
     {storageError && <Notice tone="warning">{t('History changes are limited to this session.','历史更改仅保留在本次会话中。')}</Notice>}
-    {mode==='single' && limit && <Notice tone="warning">{t('Pages including split parts exceed the configured limit of ','含分区的页数超出设置上限 ')+settings.maxPages}</Notice>}
+    {(mode==='single'||mode==='workflow') && limit && <Notice tone="warning">{t('Pages including split parts exceed the configured limit of ','含分区的页数超出设置上限 ')+settings.maxPages}</Notice>}
     {error && <Notice tone="error">{error}</Notice>}
     {status && <Notice>{status}</Notice>}
     {mode==='history' && <History entries={entries} profiles={profiles} forget={id=>updateHistory(entries.filter(e=>e.id!==id))}/>}
@@ -345,29 +373,46 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
         template={profile ? profile.name+(version ? ' · v'+version : '') : t('Auto','自动')} run={runBatch}/>
     </div>
     <div hidden={mode!=='single'}>
-    <fieldset disabled={busy} className={initial?'pg-grid pg-start':'pg-grid'}>
+    <fieldset disabled={busy} className={initial?'pg-grid pg-start':file?'pg-grid':'pg-grid pg-design'}>
+      {initial && <Card className="pg-guide"><SampleInvoice open={()=>void open(new File([sample],'INV-1048.pdf',{type:'application/pdf'}),true)} design={fromSample}/></Card>}
       <Card className="pg-original">
         {file ? <Source key={page} profile={profile} change={change} name={file.file.name} image={preview?.image} page={page} go={go} length={file.pages.length} clear={reset}
           manual={manual} toggle={v=>{invalidate();toggle(v);}} layout={layouts[page] ?? {}} update={v=>{invalidate();setLayouts({...layouts,[page]:v});}}
           groups={groupLabels(groups,parts)}/> :
           <div className="pg-stack"><Dropzone label={t('Choose a test document','选择测试单据')} accept={SUPPORTED.join(',')} hint={t('PDF, PNG, JPG or WebP · Local preview','PDF、PNG、JPG 或 WebP · 本地预览')} onFiles={files=>{if (!busy) void open(files[0]);}}/>
-          <Button onClick={()=>void open(new File([sample],'INV-1048.pdf',{type:'application/pdf'}),true)}>{t('Try sample with answers','使用带标准答案的发票示例')}</Button></div>}
+          {!initial && <Button onClick={()=>void open(new File([sample],'INV-1048.pdf',{type:'application/pdf'}))}>{t('Use sample PDF','使用示例 PDF')}</Button>}
+          {initial && <small>{t('Your file stays on this device until you run extraction or OCR.','运行提取或 OCR 前，文件只保留在本机。')}</small>}</div>}
       </Card>
-      <Card className="pg-controls">
-        {initial ? <div className="pg-stack">
-          <h2>{t('What should we extract?','要提取什么？')}</h2>
-          {schema}
-          <Button variant="ghost" onClick={()=>show('api')}>{t('Open API sandbox','打开 API 调试台')}</Button>
-        </div> : <>
-        {!file && !profile && <Button variant="ghost" onClick={()=>show('schema')}>{t('Back to setup','返回设置')}</Button>}
+      {initial ? <Card className="pg-controls pg-paths">
+        <div>
+          <h2><Icon name="sliders"/>{t('Define the fields','选择提取字段')}</h2>
+          <p>{t('Choose document details, repeating columns and totals.','选择单据资料、重复明细列和合计字段。')}</p>
+          <div className="ds-row">
+            <Button onClick={blank}>{t('Build a schema','设计字段')}</Button>
+            <Button variant="ghost" onClick={()=>change(example)}>{t('Edit invoice example','编辑发票示例')}</Button>
+          </div>
+          <Disclosure label={t('Saved templates and import','已保存模板与导入')}>
+            {schema}
+          </Disclosure>
+        </div>
+        <div>
+          <h2><Icon name="code-file"/>{t('Explore the API','探索 API')}</h2>
+          <p>{t('Generate Python, JavaScript or cURL, or test the local API.','生成 Python、JavaScript 或 cURL 示例，也可调试本机接口。')}</p>
+          <div className="ds-row">
+            <Button onClick={()=>generate('extract')}>{t('API Explorer','API 浏览器')}</Button>
+            <Button variant="ghost" onClick={()=>show('api')}>{t('Open API sandbox','打开 API 调试台')}</Button>
+          </div>
+        </div>
+      </Card> : <Card className="pg-controls">
+        {!file && !profile && <Button variant="ghost" onClick={()=>{setCodeEndpoint('extract');show('schema');}}>{t('Back to setup','返回设置')}</Button>}
         <Tabs label={t('Playground','试验台')} value={tab} onChange={show} items={[
           {id:'schema',label:t('Fields','字段'),content:schema},
           {id:'result',label:t('Results','结果'),disabled:!batch,content:batch && <Results edit={draft=>{change(draft);show('schema');}} mapping={local?caps?.mapping:undefined} key={batch.batch.batch_id} batch={batch} parts={parts} profile={profile} jump={go}/>},
           {id:'text',label:t('Text / OCR','文字 / OCR'),disabled:!file,content:text},
           {id:'compare',label:t('Compare','对比'),content:<Compare allowed={local ? caps?.models.map(m=>m.provider)??[] : undefined} settings={settings} second={second} choose={v=>{otherProvider(v);setTrials([]);}}
             ready={canRun && !errors.length} compare={()=>void run(false,true)} trials={trials} view={view} reference={reference} setReference={setReference}/>},
-          {id:'code',label:t('Code','代码'),content:<Integration policy={local && session ? {...policy,port:session.port} : undefined} mime={file?.file.type} provider={settings.provider} model={modelFor(settings,settings.provider)} profile={profile} layout={manual ? layouts : undefined} invalid={!!errors.length || limit}/>},
-          {id:'api',label:'API'+(calls.length?' · '+calls.length:''),content:<Sandbox key={local && session?session.port:'browser'} session={local?session:undefined} calls={calls}
+          {id:'code',label:t('Code','代码'),content:<Integration endpoint={codeEndpoint} pick={setCodeEndpoint} policy={local && session ? {...policy,port:session.port} : undefined} mime={file?.file.type} provider={settings.provider} model={modelFor(settings,settings.provider)} profile={profile} layout={manual ? layouts : undefined} invalid={!!errors.length || limit}/>},
+          {id:'api',label:'API'+(calls.length?' · '+calls.length:''),content:<Sandbox generate={generate} key={local && session?session.port:'browser'} session={local?session:undefined} calls={calls}
             profiles={profile?[profile,...templates]:templates}
             replay={draft=>{
               invalidate();log([]);setOptions(draft.options);setProfile(draft.profile);
@@ -383,10 +428,14 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
             payload={file && local && selected ? localPayload(file.file,selected,policy,{profile,layouts:manual?layouts:undefined}):undefined}
             connect={()=>{setLocal(true);log([]);document.querySelector('.pg-toolbar')?.scrollIntoView({block:'center'});}}
             ready={canRun && !errors.length} send={()=>void run(false,false,true)}/>},
-        ]}/>
-        </>}
-      </Card>
+        ].filter(item=>file||!['text','compare','result'].includes(item.id))}/>
+      </Card>}
     </fieldset>
+    </div>
+    <div hidden={mode!=='workflow'}>
+      <WorkflowBuilder file={file?.file} batch={batch} busy={busy} profile={profile} ready={canRun && !errors.length}
+        invalid={!!errors.length} apply={change} open={f=>{if(!busy) void open(f);}} run={()=>void run(false)}
+        edit={results=>{setMode('single');show(results?'result':'schema');}}/>
     </div>
   </section>;
 }

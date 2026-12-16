@@ -92,6 +92,10 @@ try {
     const id=await b.eval('JSON.parse(document.querySelector(".pg-controls [role=tabpanel]:not([hidden]) .ds-json").textContent).submission.job_id');
     phase='sandbox-get';
     await endpoint('jobs');await field(b,'Job ID',id);await click(b,'Send GET request');await text(b,'HTTP 200');
+    phase='sandbox-code';
+    await click(b,'Generate code');await text(b,'IDP_JOB_ID');await text(b,'GET http://127.0.0.1:'+server.address().port+'/v1/jobs/{id}');
+    assert.equal(await b.eval('document.body.innerText.includes('+JSON.stringify(id)+')'),false);
+    await click(b,'API · 1');
     phase='sandbox-history';
     const saved=await b.eval('localStorage.getItem("idp-studio.api-requests.v1")');
     assert.deepEqual(JSON.parse(saved).recent.map(e=>e.recipe.endpoint),['jobs','extract','capabilities','health']);
@@ -163,6 +167,10 @@ try {
     phase='split-result';
     await text(b,'Extracted transactions · 2');
     await text(b,'Failed 0');
+    phase='automatic-split-report';
+    await click(b,'Load split tests');await text(b,'sandwich.pdf');await click(b,'Run batch · 3');
+    await text(b,'Exact page groups 0/3');await text(b,'Page transitions 4/8');
+    await text(b,'Expected pages 1, 2 | 3 · Actual 1, 2, 3');await overflow(b);
     phase='dashboard';
     await radio(b,'Test mode','history');await text(b,'Cost overview');await text(b,'3 scored files');await overflow(b);
   }
@@ -199,6 +207,10 @@ try {
   const store=await b.eval('JSON.stringify([localStorage,sessionStorage])');
   if([token,...Object.values(settings.keys)].filter(Boolean).some(key=>store.includes(key))) throw new Error();
   await reload(b);await radio(b,'Processing','server');await text(b,'Local API key');
+  phase='swagger';
+  await b.navigate(app.url+'api-docs/index.html');
+  await b.wait('document.querySelectorAll(".opblock").length===8','documented routes');
+  assert.equal(await b.eval('document.querySelectorAll(".authorize,.try-out__btn").length'),0);
   console.log(live?'Live':'Mock','Playground to local API, budget, ERP preview, tab session and reload passed.');
 } catch {
   console.error('Playground server check failed at',phase);process.exitCode=1;

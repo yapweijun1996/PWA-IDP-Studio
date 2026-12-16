@@ -9,6 +9,7 @@ export { validateProfile } from '../src/lib/profiles';
 export { fakeStream } from '../src/lib/fakeStream';
 export { buildModel } from '../src/lib/providers';
 export { meteredStream, newUsage } from '../src/lib/eval/usage';
+export { splitScore } from '../src/lib/splitScore';
 export { flatten, valuesOf, equivalent, scoreAnswers } from '../src/lib/playgroundCompare';
 export { dividePages, regionSource, validLayouts } from '../src/lib/playgroundPages';
 export { fieldLocations } from '../src/lib/fieldRegion';

@@ -42,10 +42,18 @@ function render(doc, part, count) {
   text(42,48,'Synthetic document for software tests',10);
   return lines.join('\n')+'\n';
 }
-const out='public/playground';
+const splits=process.argv.includes('--splits');
+const continued=packs.continuation[0];
+const [short,other]=packs['two-invoices'];
+const suites=splits ? {
+  'continued-first': {answers:[continued,short],groups:[[1,2],[3]]},
+  'continued-last': {answers:[other,continued],groups:[[1],[2,3]]},
+  'sandwich': {answers:[continued,short,{...continued,invoice_no:'PI-705'}],groups:[[1,2],[3],[4,5]]},
+} : Object.fromEntries(Object.entries(packs).map(([name,answers])=>[name,{answers}]));
+const out='public/playground'+(splits?'/splits':'');
 await mkdir(out,{recursive:true});
 const manifest=[];
-for(const [name,answers] of Object.entries(packs)) {
+for(const [name,{answers,groups}] of Object.entries(suites)) {
   const pages=answers.flatMap(d=>{
     const n=Math.ceil(d.line_items.length/3);
     return Array.from({length:n},(_,i)=>render(d,i+1,n));
@@ -58,6 +66,6 @@ for(const [name,answers] of Object.entries(packs)) {
     `<< /Length ${Buffer.byteLength(s)} >>\nstream\n${s}endstream`));
   const bytes=assemble(objects);
   await writeFile(out+'/'+name+'.pdf',bytes);
-  manifest.push({name,sha256:createHash('sha256').update(bytes).digest('hex'),answers});
+  manifest.push({name,sha256:createHash('sha256').update(bytes).digest('hex'),answers,groups});
 }
 await writeFile(out+'/suite.json',JSON.stringify(manifest,null,2)+'\n');

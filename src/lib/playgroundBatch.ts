@@ -15,7 +15,7 @@ import { dividePages, regionSource, type Layout } from './playgroundPages';
 import { modelFor, type Settings } from './settings';
 import { runWindowedExtraction } from './windowed';
 
-export interface TestInput { file:File; layouts?:Record<number,Layout>; documentType?:DocumentType; detected?:DocumentType; reference?:Answers; expectedCount?:number }
+export interface TestInput { file:File; expectedGroups?:number[][]; layouts?:Record<number,Layout>; documentType?:DocumentType; detected?:DocumentType; reference?:Answers; expectedCount?:number }
 
 export async function matchFiles(files: File[]):Promise<TestInput[]> {
   const documents = files.filter(isSupported);
@@ -49,19 +49,20 @@ export async function prepareBatch(files:File[]) {
   return items;
 }
 
-export async function sampleSuite(scans:boolean|'vendors'=false):Promise<TestInput[]> {
-  const root=import.meta.env.BASE_URL+'playground/'+(scans==='vendors'?'vendors/':scans?'scans/':'');
+export async function sampleSuite(scans:boolean|'vendors'|'splits'|'imagegen'=false):Promise<TestInput[]> {
+  const root=import.meta.env.BASE_URL+'playground/'+(typeof scans==='string'?scans+'/':scans?'scans/':'');
   const response=await fetch(root+'suite.json');
   if (!response.ok) throw new Error('Missing suite');
-  const cases:{name:string;sha256:string;answers:unknown[]}[]=await response.json();
+  const cases:{name:string;format?:'jpg'|'pdf';sha256:string;answers:unknown[];groups?:number[][]}[]=await response.json();
   return Promise.all(cases.map(async item=>{
     if (!/^[a-z-]+$/.test(item.name)) throw new Error('Invalid fixture');
-    const name=item.name+(scans?'.jpg':'.pdf');
+    const image=scans==='imagegen' ? item.format==='jpg' : scans && scans!=='splits';
+    const name=item.name+(image?'.jpg':'.pdf');
     const source=await fetch(root+name);
     if (!source.ok) throw new Error('Missing sample');
-    const file=new File([await source.blob()],name,{type:scans?'image/jpeg':'application/pdf'});
+    const file=new File([await source.blob()],name,{type:image?'image/jpeg':'application/pdf'});
     if (await sha256(file)!==item.sha256) throw new Error('Changed sample');
-    return {file,documentType:'purchase_invoice' as const,reference:flatten(item.answers),expectedCount:item.answers.length};
+    return {file,expectedGroups:item.groups,documentType:scans==='imagegen'?undefined:'purchase_invoice' as const,reference:flatten(item.answers),expectedCount:item.answers.length};
   }));
 }
 

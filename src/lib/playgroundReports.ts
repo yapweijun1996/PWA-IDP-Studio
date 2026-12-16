@@ -1,3 +1,4 @@
+import { splitScore } from './splitScore';
 import type { DocumentType } from './types';
 import { referenceType, type TypeScore } from './playgroundRouting';
 import { costUsd, KNOWN_PRICES, priceKey } from './eval/pricing';
@@ -8,7 +9,7 @@ export function trialCost({usd,usage,model,provider}:Trial) {
   return usage.input+usage.output ? costUsd(usage,KNOWN_PRICES[priceKey(provider,model)]) : null;
 }
 
-export function testResult(name:string,trial:Trial,reference?:Answers,expectedCount?:number,hint?:DocumentType) {
+export function testResult(name:string,trial:Trial,reference?:Answers,expectedCount?:number,hint?:DocumentType,groups?:number[][]) {
   const data=valuesOf(trial);
   const keys=Object.keys(reference??{});
   const missed=keys.filter(k=>!equivalent(k,reference?.[k],data[k]));
@@ -18,6 +19,7 @@ export function testResult(name:string,trial:Trial,reference?:Answers,expectedCo
   const found=new Set(batch?.documents.map(d=>d.document_type));
   const documentType=referenceType(reference)??hint??(found.size===1 ? [...found][0] : undefined);
   return {name,model,provider,usage,documentType,debit:trial.debit,retries:trial.retries??0,ms,error,failed,transactions,expectedCount,
+    boundaries:groups?splitScore(groups,batch):undefined,
     countMismatch:expectedCount!==undefined && transactions!==expectedCount,
     correct:keys.length-missed.length,total:keys.length,missed,
     issues:batch?.issues.filter(i=>i.status==='open').length??0,
@@ -27,6 +29,8 @@ export type TestResult = ReturnType<typeof testResult>;
 export function summarize(results:TestResult[]) {
   const sum=(fn:(r:TestResult)=>number)=>results.reduce((s,r)=>s+fn(r),0);
   return {
+    splitFiles:results.filter(r=>r.boundaries).length,exactSplits:results.filter(r=>r.boundaries?.exact).length,
+    splitCorrect:sum(r=>r.boundaries?.correct??0),splitTotal:sum(r=>r.boundaries?.total??0),
     files:results.length, failed:results.filter(r=>r.failed).length,
     scored:results.filter(r=>r.total).length, countMismatch:results.filter(r=>r.countMismatch).length,
     transactions:sum(r=>r.transactions),correct:sum(r=>r.correct),total:sum(r=>r.total),

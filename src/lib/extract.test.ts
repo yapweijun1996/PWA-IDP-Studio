@@ -10,6 +10,8 @@ import { AUTO_HEADER_KEYS, AUTO_ROW_KEYS } from './standards';
 
 it('asks Auto mode for every standard header and row key, including the item code and unit of measure', () => {
   for (const key of [...AUTO_HEADER_KEYS, ...AUTO_ROW_KEYS]) expect(SYSTEM_PROMPT).toContain(key);
+  expect(SYSTEM_PROMPT).toContain('purchase_order (采购订单) use po_no and po_date');
+  expect(SYSTEM_PROMPT).toContain('sales_order (销售订单) use order_no and order_date');
   expect(AUTO_ROW_KEYS).toEqual(expect.arrayContaining(['stock_code', 'uom']));
   // The item code must be copied as printed: models used to build descriptions out of article and EAN numbers.
   expect(SYSTEM_PROMPT).toContain('never built from other columns');

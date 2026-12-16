@@ -13,6 +13,7 @@ function Summary({stats:s}:{stats:ReturnType<typeof summarize>}) {
   const {t}=useLocale();
   return <div className="pg-stack">
     <strong>{s.total ? s.correct+'/'+s.total+' · '+(100*s.correct/s.total).toFixed(1)+'%' : t('Unscored','未评分')}</strong>
+    {!!s.splitFiles && <strong>{t('Exact page groups','分页完全正确')} {s.exactSplits}/{s.splitFiles} · {t('Page transitions','相邻页判断')} {s.splitCorrect}/{s.splitTotal}</strong>}
     <span>{t('Files scored','已评分文件')} {s.scored}/{s.files} · {t('Failed','失败')} {s.failed} · {t('Transactions','交易')} {s.transactions} · {t('Count mismatches','笔数不符')} {s.countMismatch}</span>
     <small>{(s.ms/1000).toFixed(2)} s · {s.requests} {t('calls','次调用')} · {s.retries??0} {t('retries','次重试')} · {s.input} / {s.output} Tokens · {t('Est. USD','预估美元')} {s.usd==null?'—':s.usd.toFixed(6)}</small>
   </div>;
@@ -92,9 +93,13 @@ export function BatchTests({visible,ready,busy,template,run,modelForItem}:{
       </Field>
       <Button disabled={loading || busy} onClick={()=>void prepare(sampleSuite)}>{t('Load 3 sample PDFs','载入 3 份示例 PDF')}</Button>
       <small>{t('Tax, shipping and discount · Continued rows · Two invoices','税费、运费与折扣 · 跨页明细 · 多笔交易')}</small>
+      <Button disabled={loading || busy} onClick={()=>void prepare(()=>sampleSuite('splits'))}>{t('Load split tests','载入自动拆单测试')}</Button>
+      <small>{t('3 PDFs · 11 pages · 7 invoices. Keep automatic grouping to score page boundaries.','3 份 PDF，共 11 页、7 张发票。保持自动分组以评估分页。')}</small>
       <Button disabled={loading || busy} onClick={()=>void prepare(()=>sampleSuite(true))}>{t('Load scan, blurred photo and bilingual invoice','载入扫描件、模糊照片和中英双语发票')}</Button>
       <Button disabled={loading || busy} onClick={()=>void prepare(()=>sampleSuite('vendors'))}>{t('Load 3 supplier layouts','载入 3 种供应商版式')}</Button>
       <small>{t('Reordered columns · Narrow receipt · Low-resolution cards','不同列序 · 窄幅小票 · 低清卡片')}</small>
+      <Button disabled={loading || busy} onClick={()=>void prepare(()=>sampleSuite('imagegen'))}>{t('Load ImageGen samples','载入 ImageGen 样本')}</Button>
+      <small>{t('3 synthetic images and the same pages in one mixed PDF. Use Auto to test all document types.','3 张模拟单据及由它们组成的混合 PDF。请用自动模式测试不同单据类型。')}</small>
       {error && <Notice tone="error">{t('Check file types, unique names and matching JSON under 1 MB. For samples, check the local server.','请检查文件格式、重名及同名 JSON（不超过 1 MB）。示例加载失败时请检查本地服务器。')}</Notice>}
       {!!files.length && <>
         <div className="pg-list">{files.map((item,index)=><div className="pg-diff" key={item.file.name}>
@@ -146,6 +151,10 @@ export function BatchTests({visible,ready,busy,template,run,modelForItem}:{
           <strong>{r.name} · {r.model} · {r.total ? r.correct+'/'+r.total : t('Unscored','未评分')}</strong>
           <span>{t('Transactions','交易')} {r.transactions}{r.expectedCount!=null && '/'+r.expectedCount} · {t('Issues','问题')} {r.issues} · {(r.ms/1000).toFixed(2)} s</span>
           {r.failed && <Notice tone="error">{r.error==='budget'?t('Job budget reached','任务预算不足'):r.error==='pages'?t('Check page limit','检查页数限制'):r.error==='region'?t('Check field locations','检查字段框位置'):t('Extraction incomplete','提取未完成')}</Notice>}
+          {r.boundaries && <Notice tone={r.boundaries.exact?'info':'warning'}>
+            {t('Expected pages','预期分页')} {r.boundaries.expected.map(g=>g.join(', ')).join(' | ')} · {t('Actual','实际')} {r.boundaries.actual.map(g=>g.join(', ')).join(' | ')||'—'}
+            {!r.boundaries.exact && <div>{r.boundaries.complete?t('Check before page ','请检查这些页之前的分隔 ')+r.boundaries.missed.join(', '):t('Incomplete page coverage','页面覆盖不完整')}</div>}
+          </Notice>}
           {r.countMismatch && <Notice tone="warning">{t('Transaction count differs','交易笔数不符')}</Notice>}
           {!!r.missed.length && <small>{t('Check','需核对')} {r.missed.join(' · ')}</small>}
         </div>)}

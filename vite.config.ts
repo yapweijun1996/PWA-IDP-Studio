@@ -50,12 +50,33 @@ function pdfjsAssets(): Plugin {
   };
 }
 
+// Keep API documentation independent of the installed app and its offline cache.
+function swaggerAssets(): Plugin {
+  const assets = ['swagger-ui.css', 'swagger-ui-bundle.js', 'swagger-ui-bundle.js.LICENSE.txt', 'LICENSE', 'NOTICE'];
+  const read = (file:string) => readFileSync(resolve('node_modules/swagger-ui-dist', file));
+  return {
+    name: 'swagger-assets',
+    generateBundle() {
+      for (const file of assets) this.emitFile({type:'asset', fileName:'api-docs/'+file, source:read(file)});
+    },
+    configureServer(server) {
+      server.middlewares.use(base+'api-docs/', (req,res,next)=>{
+        const file=(req.url??'').split('?')[0].slice(1);
+        if (!assets.includes(file)) return next();
+        res.setHeader('Content-Type', file.endsWith('.css')?'text/css':file.endsWith('.js')?'text/javascript':'text/plain');
+        res.end(read(file));
+      });
+    },
+  };
+}
+
 export default defineConfig({
   base,
   define: { __APP_VERSION__: JSON.stringify(version), __BUILD_ID__: JSON.stringify(BUILD), __PRECACHE_ID__: JSON.stringify(`${BUILD}-${Date.now()}`) },
   plugins: [
     react(),
     pdfjsAssets(),
+    swaggerAssets(),
     { name: 'build-identity', generateBundle() { this.emitFile({ type: 'asset', fileName: 'build-info.json', source: JSON.stringify({ build: BUILD }) }); } },
     VitePWA({
       // User-controlled update: the new worker waits until the user clicks Update.
@@ -84,7 +105,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,mjs,pfb,ttf}'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         // Provider SDK chunks that are lazy-loaded and unused by the supported providers.
-        globIgnores: ['**/testsets/**', '**/mistral-*', '**/anthropic-*', '**/google-vertex-*', '**/azure-openai-*', '**/openai-codex-*', '**/bedrock-*'],
+        globIgnores: ['api-docs/**', '**/testsets/**', '**/mistral-*', '**/anthropic-*', '**/google-vertex-*', '**/azure-openai-*', '**/openai-codex-*', '**/bedrock-*'],
       },
     }),
   ],

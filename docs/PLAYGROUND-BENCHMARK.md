@@ -1,5 +1,36 @@
 # Playground benchmarks
 
+## ImageGen documents · 2026-12-16
+
+Three fictional pages were generated with [these prompts](IMAGEGEN-PROMPTS.md), visually checked and encoded as JPEG. The [mixed packet](../public/playground/imagegen/packet.pdf) embeds the same three images in order without a text layer. The [manifest](../public/playground/imagegen/suite.json) includes SHA-256 digests, transcribed answers and expected groups. The server engine used Auto mode without a profile or manual layout. The scorer compares normalized reference values, including document type and row count. Additional unreferenced fields are unscored.
+
+| Input | OpenAI gpt-6-luna first run | OpenAI retest | Anthropic claude-haiku-5-5 first run | Anthropic retest |
+| --- | ---: | ---: | ---: | ---: |
+| [Photocopy-style invoice](../public/playground/imagegen/copier.jpg) | 15/15 | 15/15 | 15/15 | 15/15 |
+| [Soft-focus delivery order](../public/playground/imagegen/soft.jpg) | 12/12 | 12/12 | 12/12 | 12/12 |
+| [Chinese purchase order](../public/playground/imagegen/chinese.jpg) | 14/15 | 15/15 | 15/15 | 15/15 |
+| Mixed PDF | 40/42 | 42/42 | 42/42 | 42/42 |
+| **Reference checks** | **81/84** | **84/84** | **84/84** | **84/84** |
+
+OpenAI initially missed `po_date` on the standalone order and both `po_no` and `po_date` in the packet. The Auto prompt now distinguishes purchase and sales order keys for generic order labels. The retest used the same files and references. Both models returned one transaction per image and three in the PDF with exact page groups on both runs. Each run evaluates just three distinct, large-print synthetic pages twice. A single retest cannot isolate model variability or measure real-world accuracy.
+
+Run `npm run benchmark:playground:live -- --imagegen` with both provider keys for a paid check. Append `--case=packet` for the PDF alone. The command returns nonzero for mismatches and failed calls.
+
+## Automatic page grouping · 2026-12-16
+
+Both providers processed each of three generated PDFs once through the server extraction engine, using Auto grouping without a template or layout. Each file repeats one fictional supplier and date. A vertical bar separates invoices. The [reference manifest](../public/playground/splits/suite.json) stays local.
+
+| PDF | Expected page groups | Transactions | OpenAI gpt-6-luna transitions | Anthropic claude-haiku-5-5 transitions | Field checks per model |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [Continuation first](../public/playground/splits/continued-first.pdf) | 1, 2 ∣ 3 | 2 | 2/2 | 2/2 | 32/32 |
+| [Continuation last](../public/playground/splits/continued-last.pdf) | 1 ∣ 2, 3 | 2 | 2/2 | 2/2 | 36/36 |
+| [Two continuations](../public/playground/splits/sandwich.pdf) | 1, 2 ∣ 3 ∣ 4, 5 | 3 | 4/4 | 4/4 | 54/54 |
+| **Total** | **3/3 exact files per model** | **7** | **8/8** | **8/8** | **122/122** |
+
+The [scorer](../src/lib/splitScore.ts) compares ordered page references. A missing, repeated or out-of-order page invalidates all transitions in that file. An extra split or merge loses the corresponding transition. Counts alone can conceal shifted boundaries. These 11 clean English pages reuse rows and layouts. They do not establish performance on scans, photographs, same-page splits or unseen layouts.
+
+Regenerate with `npm run fixtures:playground -- --splits`. Run `npm run benchmark:playground:live -- --splits` with both provider keys for paid testing. Any grouping, transaction count or reference mismatch returns a nonzero exit status.
+
 ## Mixed document types · 2026-12-16
 
 The local server ran Auto extraction against six [fictional, single-page English PDFs](../scripts/playground-mixed.mjs). Both providers returned eight transactions. The table counts matching reference checks.

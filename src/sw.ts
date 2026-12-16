@@ -42,7 +42,9 @@ self.addEventListener('activate', event => {
 });
 cleanupOutdatedCaches();
 registerRoute(new PrecacheRoute(precache, { ignoreURLParametersMatching: [/.*/] }));
-registerRoute(new NavigationRoute(precache.createHandlerBoundToURL(`${base}index.html`)));
+registerRoute(new NavigationRoute(precache.createHandlerBoundToURL(`${base}index.html`), {
+  denylist: [/\/api-docs(?:\/|$)/],
+}));
 self.addEventListener('message', event => {
   if (event.data?.type === 'SKIP_WAITING') event.waitUntil(self.skipWaiting());
 });

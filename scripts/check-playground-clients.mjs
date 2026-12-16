@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { promisify } from 'node:util';
 import { createCanvas } from '@napi-rs/canvas';
-import { clientExamples } from '../src/lib/clientExamples.ts';
+import { clientExamples, readExamples } from '../src/lib/clientExamples.ts';
 import { api } from '../server/api.mjs';
 import { extract } from '../server/runner.mjs';
 import { fakeStream } from '../server/.build/engine.mjs';
@@ -37,12 +37,14 @@ try {
   canvas.getContext('2d').fillText('Synthetic test invoice',30,30);
   await writeFile(join(dir,'invoice.png'), canvas.toBuffer('image/png'));
   await writeFile(join(dir,'layout.json'),JSON.stringify({1:{cuts:[50]}}));
+  let jobId;
   for (const manual of [false,true]) for (const mime of ['application/pdf','image/png']) for (const targeted of [false,true]) {
     const code=clientExamples('openai','test-model',targeted,mime,manual,manual?{selection:'auto',retries:1,budget:'0.05',port:server.address().port}:undefined);
     for (const [language,cmd,file] of [['cURL','sh','client.sh'],['Python','python3','client.py'],['JavaScript',process.execPath,'client.mjs']]) {
       await writeFile(join(dir,file),manual?code[language]:code[language].replaceAll('8787',String(server.address().port)));
       const {stdout}=await promisify(execFile)(cmd,[file],{cwd:dir,env:{PATH:process.env.PATH,IDP_API_KEY:token},timeout:20000});
       const job=JSON.parse(stdout);
+      jobId=job.job_id;
       assert.equal(job.status,'done');
       assert.equal(job.batch.transactions.length,manual ? 2 : 1);
       if (manual) assert.equal(job.source_parts[1].crop.y,0.5);
@@ -50,6 +52,19 @@ try {
       assert.equal(!!job.batch.transactions[0].data.line_items,!targeted);
       assert.ok(!stdout.includes(token));
       console.log(mime,language,manual?"split":"default",targeted?'targeted':'auto','passed');
+    }
+  }
+  for(const endpoint of ['health','capabilities','jobs']){
+    const code=readExamples(endpoint,server.address().port);
+    for(const [language,cmd,file] of [['cURL','sh','read.sh'],['Python','python3','read.py'],['JavaScript',process.execPath,'read.mjs']]){
+      await writeFile(join(dir,file),code[language]);
+      const {stdout}=await promisify(execFile)(cmd,[file],{cwd:dir,env:{PATH:process.env.PATH,IDP_API_KEY:token,IDP_JOB_ID:jobId},timeout:20000});
+      const result=JSON.parse(stdout);
+      if(endpoint==='jobs') assert.equal(result.job_id,jobId);
+      else if(endpoint==='health') assert.equal(result.running,0);
+      else assert.equal(result.maxPages,5);
+      assert.ok(!stdout.includes(token));
+      console.log(endpoint,language,'passed');
     }
   }
 } finally {

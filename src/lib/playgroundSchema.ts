@@ -3,6 +3,8 @@ import type { ExtractionProfile } from './agent/contract';
 import { templateFromTransaction } from './template';
 import { defaultSection } from './sections';
 
+export const reservedSchemaKey=(key:string)=>['line_items','document_type','constructor','prototype'].includes(key);
+
 // Include columns appearing only on later pages. Keep unrelated document types separate.
 export function detectedSchema(batch:Batch,transactionId:string,name:string) {
   const types=new Map(batch.documents.map(d=>[d.document_id,d.document_type]));
@@ -20,7 +22,7 @@ export function detectedSchema(batch:Batch,transactionId:string,name:string) {
       for(const field of inferred[group]){
         const {key}=field;
         if(seen.get(key)===group) continue;
-        if(seen.has(key) || ['constructor','line_items'].includes(key) || !/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/.test(key) || seen.size>=30){
+        if(seen.has(key) || reservedSchemaKey(key) || !/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/.test(key) || seen.size>=30){
           omitted.add(group+'.'+key);
           continue;
         }
