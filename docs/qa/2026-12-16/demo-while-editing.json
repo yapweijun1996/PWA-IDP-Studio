@@ -1,0 +1,24 @@
+{
+  "document_type": "purchase_invoice",
+  "supplier_name": "Northline Supply",
+  "po_no": "PO-2084",
+  "customer_name": "Rivermark Co.",
+  "invoice_no": "INV-1048",
+  "invoice_date": "2026-10-25",
+  "currency": "SGD",
+  "total_amount": "100.00",
+  "line_items": [
+    {
+      "description": "Desk lamp",
+      "quantity": "2",
+      "unit_price": "40.00",
+      "amount": "80.00"
+    },
+    {
+      "description": "Cable tray",
+      "quantity": "1",
+      "unit_price": "20.00",
+      "amount": "20.00"
+    }
+  ]
+}

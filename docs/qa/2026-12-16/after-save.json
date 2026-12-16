@@ -1,0 +1,16 @@
+{
+  "document_type": "purchase_invoice",
+  "supplier_name": "E2E Supplier",
+  "invoice_no": "INV-E2E-001",
+  "invoice_date": "2026-10-27",
+  "currency": "SGD",
+  "total_amount": "10.00",
+  "line_items": [
+    {
+      "description": "E2E service",
+      "quantity": "1",
+      "unit_price": "10.00",
+      "amount": "10.00"
+    }
+  ]
+}

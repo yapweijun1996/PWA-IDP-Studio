@@ -1,0 +1,276 @@
+{
+  "results": [
+    {
+      "name": "statement-entries",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "pdf-fonts",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "upload-types",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "label-studio",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "templates",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "validation",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "json-explorer",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "ai-agents",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "targeted-mode",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "playground",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "developer-invoice",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "invoice-line-checks",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "invoice-adjustments",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "sections",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "add-row",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "template-library",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "footer-lines",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "customize-fields",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "shell",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "agent-tools",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "upload-single-image",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "split-match",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "server-parity",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "tools-zh",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "split-demo",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "guided-workspace",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "demo-invoice",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "demo-orders",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "workspace-desktop",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "workspace-divider",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "review-navigation",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "review-flow",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "repair-turn",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "byok",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "evaluation",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "evaluation-leaderboard",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "evaluation-own-documents",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "network-failure-retry",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "page-limit",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "windowed-multi-doc",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "six-page-document",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "migration",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "theme-sidebar",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "sidebar-layout",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "mobile",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "offline",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "sw-update",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "settings-updates",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "top-bar-scroll",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "top-bar-scroll-mobile",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "top-bar-boundaries",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "unknown-route-update",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "install-integrity",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "search-docs",
+      "status": "PASS",
+      "flaky": false
+    }
+  ],
+  "failed": 0,
+  "flaky": 0
+}
