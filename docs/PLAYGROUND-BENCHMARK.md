@@ -1,5 +1,7 @@
 # Playground benchmarks
 
+Open [Benchmarks](https://yapweijun1996.github.io/PWA-IDP-Studio/#/benchmarks) to choose from seven bundled test suites. Each suite provides synthetic files and reference answers. A suite link preloads the files and opens the batch setup. Connect a model and select Run batch to generate your own results. Recorded results appear below the test library.
+
 ## Stress suite
 
 On 16 December 2026 each model processed the same 100 fictional documents once in Auto mode. The [manifest](../public/playground/stress/suite.json) contains the expected page groups, fields, row values and SHA-256 checksums. The [per-file snapshot](../src/lib/stressBenchmark.json) records 200 results. Open **Playground → Dashboard → 100 forms** to compare them without submitting a file.

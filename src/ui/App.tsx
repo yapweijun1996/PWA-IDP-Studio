@@ -18,6 +18,7 @@ import { useLocale } from '../ds/locale';
 import { DisplayControls } from './DisplayControls';
 import { Match, type MatchSelection } from './pages/Match';
 import { Jobs } from './pages/Jobs';
+import { benchmarkSuiteHref, type BenchmarkSuiteId } from '../lib/benchmarkSuites';
 import { Benchmarks } from './playground/ModelDashboard';
 import { Playground } from './pages/Playground';
 import { Tools } from './pages/Tools';
@@ -64,14 +65,15 @@ export function App() {
   const [pendingFiles, setPendingFiles] = useState<File[]>([]);
   const [intakePage, setIntakePage] = useState<'home' | 'documents'>('home');
   const picker = useRef<HTMLInputElement>(null);
-  const playgroundActive = route.name === 'playground' || route.name === 'batch-tests' || route.name === 'stress-tests';
-  const [lastPlayground, setLastPlayground] = useState<string>();
+  const activePlayground = route.name === 'playground' || route.name === 'batch-tests' || route.name === 'stress-tests' ? route.name : undefined;
+  const activeSuite: BenchmarkSuiteId | undefined = route.name === 'stress-tests' ? 'stress' : route.name === 'batch-tests' ? route.suite : undefined;
+  const [lastPlayground, setLastPlayground] = useState<{ name: string; suite?: BenchmarkSuiteId }>();
   const demoSession = useDemoSession();
   useEffect(() => {
-    if (playgroundActive) setLastPlayground(route.name);
+    if (activePlayground) setLastPlayground({ name: activePlayground, suite: activeSuite });
     else if (route.name !== 'settings') setLastPlayground(undefined);
-  }, [route, playgroundActive]);
-  const playground = playgroundActive ? route.name : route.name === 'settings' ? lastPlayground : undefined;
+  }, [route.name, activePlayground, activeSuite]);
+  const playground = activePlayground ? { name: activePlayground, suite: activeSuite } : route.name === 'settings' ? lastPlayground : undefined;
   const chooseUpload = (page: 'home' | 'documents') => {
     if (busy) return;
     if (pendingFiles.length) {
@@ -285,7 +287,7 @@ export function App() {
 
   let body;
   if (route.name === 'settings') body = <SettingsPage extracting={blockUpdate} settings={settings} onChange={setSettings} migration={migration} batchCount={docs.length} onCleared={async () => { connect(undefined); setMatchSelection({}); setPendingFiles([]); setQueueFilters(emptyQueueFilters); setSearch(''); setCurrent(undefined); setMigration({ migrated: 0, skipped: 0 }); await refresh(); }} />;
-  else if (route.name === 'demo' || playgroundActive) body = null;
+  else if (route.name === 'demo' || activePlayground) body = null;
   else if (route.name === 'match') body = <Match docs={docs} chosen={matchSelection} onChange={setMatchSelection} />;
   else if (route.name === 'jobs') body = <Jobs session={apiSession} connect={connect} />;
   else if (route.name === 'benchmarks') body = <Benchmarks />;
@@ -327,9 +329,9 @@ export function App() {
       {route.name === 'settings' && pendingFiles.length > 0 && <Notice>
         {t(`${pendingFiles.length} ${pendingFiles.length === 1 ? 'file' : 'files'} waiting in this tab.`, `此标签页有 ${pendingFiles.length} 份文件等待提取。`)} <a href={intakePage === 'documents' ? '#/documents' : '#/'}>{t('Return to upload','返回上传')}</a>
       </Notice>}
-      {route.name === 'settings' && playground && <Notice>{t('Your test setup is still open in this tab.', '测试设置仍保留在本标签页。')} <a href={'#/' + playground}>{t('Return to test','返回测试')}</a></Notice>}
-      {playground && <div hidden={!playgroundActive} className={playgroundActive ? 'studio-active-playground' : undefined}><Playground onBusy={setTesting} key={playground}
-        initialMode={playground === 'playground' ? 'single' : 'batch'} initialStress={playground === 'stress-tests'} settings={settings} session={apiSession} connect={connect} /></div>}
+      {route.name === 'settings' && playground && <Notice>{t('Your test setup is still open in this tab.', '测试设置仍保留在本标签页。')} <a href={playground.suite ? benchmarkSuiteHref(playground.suite) : '#/' + playground.name}>{t('Return to test','返回测试')}</a></Notice>}
+      {playground && <div hidden={!activePlayground} className={activePlayground ? 'studio-active-playground' : undefined}><Playground onBusy={setTesting} key={playground.suite ?? playground.name}
+        initialMode={playground.name === 'playground' ? 'single' : 'batch'} initialSuite={playground.suite} settings={settings} session={apiSession} connect={connect} /></div>}
       {body}
       <UpdatePrompt busy={blockUpdate} />
     </AppShell>}

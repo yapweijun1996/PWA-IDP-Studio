@@ -956,6 +956,33 @@ export const scenarios = [
     await b.eval(`(()=>{const select=document.querySelector('.pg-dashboard select');select.value='blue-delivery';select.dispatchEvent(new Event('change',{bubbles:true}))})()`);
     await text(b,'25/25 checks');
     await radio(b,'Dashboard source','sample'); await text(b,'241/241 checks');
+    const suites = [
+      ['Load 3 sample PDFs', 'Invoice essentials', 3, 'two-invoices.pdf'],
+      ['Load split tests', 'Multiple transactions', 3, 'sandwich.pdf'],
+      ['Load scan, blurred photo and bilingual invoice', 'Scans and phone photos', 3, 'blur.jpg'],
+      ['Load 3 supplier layouts', 'Supplier layouts', 3, 'orchid.jpg'],
+      ['Load ImageGen samples', 'Mixed document types', 4, 'packet.pdf'],
+      ['Load complex forms', 'Complex forms', 3, 'printform.pdf'],
+    ];
+    assert.equal(await b.eval('document.querySelectorAll(".pg-suite-grid a").length'), suites.length + 1);
+    await setProfile(b, 'phone');
+    for (const [action, title, count, file] of suites) {
+      await route(b, '#/benchmarks', 'Benchmarks');
+      await click(b, action, 'a');
+      await text(b, title);
+      await text(b, `Run batch · ${count}`);
+      assert.deepEqual(await b.eval(`[document.querySelector('.pg-split select').options.length, [...document.querySelector('.pg-split select').options].some(item=>item.textContent===${js(file)})]`), [count, true]);
+      if (file === 'sandwich.pdf') {
+        await field(b, 'Batch budget (USD)', '0.25');
+        await settings(b);
+        await click(b, 'Return to test', 'a');
+        await text(b, 'Multiple transactions');
+        assert.equal(await b.eval("location.hash"), '#/batch-tests/splits');
+        assert.equal(await b.eval("document.querySelector('input[inputmode=decimal]').value"), '0.25');
+      }
+      await overflow(b);
+    }
+    await route(b, '#/benchmarks', 'Benchmarks');
     await click(b,'Try these 100 documents','a'); await b.wait(`document.body.innerText.includes('100 documents selected')`, '100-file suite loaded', 60000);
     await field(b,'Batch budget (USD)','1.25');
     await settings(b); await click(b,'Return to test','a');

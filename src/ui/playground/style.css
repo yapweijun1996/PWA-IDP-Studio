@@ -276,3 +276,14 @@
 .benchmark-link small { color: var(--muted); font-size: var(--font-sm); }
 .pg-dashboard .ds-field { min-width: 0; max-width: 100%; }
 .pg-metrics b { color: var(--primary); font-size: var(--font-sm); }
+
+.pg-suite-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--excerpt-width)), 1fr));
+  gap: var(--space-4);
+}
+.pg-suite {
+  grid-template-rows: auto 1fr auto;
+}
+.pg-suite h3, .pg-suite p { margin: 0; }
+.pg-suite .studio-upload-link { justify-self: start; }

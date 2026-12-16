@@ -16,6 +16,10 @@ it('keeps home aliases and rejects unknown, malformed and extra path segments', 
     expect(parse(hash)).toMatchObject({ name: 'demo', sample: { id, href: hash } });
   }
   for (const hash of ['#/demo/extra', '#/unknown', '#/doc', '#/doc/%', '#/doc/a/b/c', '#/settings/extra', '#//', '#/doc/a/', '#settings', 'documents']) expect(parse(hash)).toEqual({ name: 'notfound' });
+  expect(parse('#/batch-tests')).toEqual({ name: 'batch-tests' });
+  expect(parse('#/batch-tests/splits')).toEqual({ name: 'batch-tests', suite: 'splits' });
+  expect(parse('#/batch-tests/missing')).toEqual({ name: 'notfound' });
+  expect(parse('#/stress-tests')).toEqual({ name: 'stress-tests' });
   expect(parse('#/doc/a%20b/c')).toEqual({ name: 'doc', id: 'a b', transactionId: 'c' });
 });
 it('checks once per mount and uses the shared available prompt', () => {

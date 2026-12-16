@@ -4,6 +4,8 @@ Updated 2026-12-16. The [product design](docs/PRODUCT-DESIGN.md) defines one pro
 
 ## PWA workflow rollout
 
+- [x] List all seven benchmark suites and their reference coverage on the Benchmark page. Deep-link into the selected batch and keep it available through Settings.
+
 - [x] Implement the approved Home, sample, review and export flows using the production PWA.
 - [x] Put the file picker and waiting files in Documents. Add a direct entry into the 100-document benchmark suite.
 - [x] Preserve Playground state while Settings is open and provide a reachable connection destination control at mobile widths.

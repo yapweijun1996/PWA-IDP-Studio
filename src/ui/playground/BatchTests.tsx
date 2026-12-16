@@ -6,6 +6,8 @@ import { Button, Card, Disclosure, Field, Input, Notice, Select, Spinner } from 
 import { useLocale } from '../../ds/locale';
 import { prepareBatch, sampleSuite, type TestInput } from '../../lib/playgroundBatch';
 import { batchRemaining, costBreakdown, summarize, type HistoryEntry, type TestResult } from '../../lib/playgroundReports';
+import { benchmarkSuites, type BenchmarkSuiteId } from '../../lib/benchmarkSuites';
+import catalog from '../../lib/benchmarkSuites.json';
 import { downloadJSON, serializeJSON } from '../../lib/jsonExport';
 import type { ExtractionProfile } from '../../lib/agent/contract';
 
@@ -56,8 +58,8 @@ export function History({entries,forget,profiles}:{entries:HistoryEntry[];forget
   </Card>;
 }
 
-export function BatchTests({visible,ready,busy,template,run,modelForItem,initialStress,prerequisite}:{
-  initialStress?: boolean; prerequisite?: ReactNode;
+export function BatchTests({visible,ready,busy,template,run,modelForItem,initialSuite,prerequisite}:{
+  initialSuite?: BenchmarkSuiteId; prerequisite?: ReactNode;
   modelForItem:(item:TestInput)=>string|undefined;
   visible:boolean;ready:boolean;busy:boolean;template:string;run:(items:TestInput[],update:(results:TestResult[],batch?:Batch)=>void,limit?:number)=>Promise<void>;
 }) {
@@ -69,31 +71,37 @@ export function BatchTests({visible,ready,busy,template,run,modelForItem,initial
   function clearResults(){setResults([]);remember(new Map());}
   const item=files[active];
   const [error,fail]=useState(false);
-  const [loading,load]=useState(!!initialStress);
+  const [loading,load]=useState(!!initialSuite);
+  const [suite, setSuite] = useState(initialSuite);
+  const selectedSuite = suite && catalog[suite];
   useEffect(() => {
-    if (!initialStress) return;
-    let live = true;
-    sampleSuite('stress').then(items => { if (live) setFiles(items); })
-      .catch(() => { if (live) fail(true); }).finally(() => { if (live) load(false); });
-    return () => { live = false; };
-  }, [initialStress]);
+    if (!initialSuite) return;
+    const controller = new AbortController();
+    sampleSuite(initialSuite, controller.signal)
+      .then(items => { if (!controller.signal.aborted) setFiles(items); })
+      .catch(() => { if (!controller.signal.aborted) fail(true); })
+      .finally(() => { if (!controller.signal.aborted) load(false); });
+    return () => controller.abort();
+  }, [initialSuite]);
   const [label,setLabel]=useState('');
   const [budget,setBudget]=useState('');
   const [limit,setLimit]=useState<number>();
   const invalid=!!budget && (!/^\d+(\.\d{1,10})?$/.test(budget) || !(Number(budget)>0) || !Number.isFinite(Number(budget)));
   const remaining=limit==null ? null : batchRemaining(limit,results);
   const [running,setRunning]=useState(false);
-  async function prepare(source:()=>Promise<TestInput[]>) {
-    load(true); fail(false); setFiles([]); select(0); clearResults();
+  async function prepare(source:()=>Promise<TestInput[]>, nextSuite?: BenchmarkSuiteId) {
+    setSuite(nextSuite); load(true); fail(false); setFiles([]); select(0); clearResults();
     try { setFiles(await source()); } catch { fail(true); } finally { load(false); }
   }
-  const report={template:label,limit,remaining,model:[...new Set(results.map(r=>r.model))].join(' · '),partial:results.length!==files.length,summary:summarize(results),results};
+  const report={template:label,suite,limit,remaining,model:[...new Set(results.map(r=>r.model))].join(' · '),partial:results.length!==files.length,summary:summarize(results),results};
   return <div className="pg-grid">
     <Card className="pg-stack">
-      <strong>{t('Batch tests','批量测试')}</strong>
+      <strong>{selectedSuite ? t(selectedSuite.title[0], selectedSuite.title[1]) : t('Batch tests','批量测试')}</strong>
+      {selectedSuite && <small>{t(selectedSuite.description[0], selectedSuite.description[1])}</small>}
       <small>{t('Set page groups per file. All files use the template from Single file.','可分别设置每份文件的拆单方式。所有文件使用“单文件”中选择的模板。')} · {template}</small>
-      {loading && <Spinner label={initialStress ? t('Loading 100 documents…','正在加载 100 份单据…') : t('Preparing files…','正在准备文件…')} />}
+      {loading && <Spinner label={selectedSuite ? t(`Loading ${selectedSuite.files} documents…`, `正在加载 ${selectedSuite.files} 份单据…`) : t('Preparing files…','正在准备文件…')} />}
       {error && <Notice tone="error">{t('Check file types, unique names and matching JSON under 1 MB. For samples, check the local server.','请检查文件格式、重名及同名 JSON（不超过 1 MB）。示例加载失败时请检查本地服务器。')}</Notice>}
+      {error && suite && <Button disabled={loading || busy} onClick={() => void prepare(() => sampleSuite(suite), suite)}>{t('Retry loading suite','重试加载测试集')}</Button>}
       {!!files.length && <>
         <strong>{t(`${files.length} documents selected`, `已选 ${files.length} 份单据`)}</strong>
         <small>{t('Check each recipient before running. Only documents are sent. Charges may apply per file.','请核对每份文件的接收服务，可能按文件产生费用。标准答案仅在本地使用。')}</small>
@@ -111,7 +119,7 @@ export function BatchTests({visible,ready,busy,template,run,modelForItem,initial
             if(batch) remember(prev=>new Map(prev).set(rows[rows.length-1].name,batchBoundaries(batch)));
           },amount); } finally { setRunning(false); }
         }}>{t('Run batch','运行批量测试')} · {files.length}</Button>
-        <Button disabled={busy} onClick={()=>{setFiles([]);select(0);clearResults();}}>{t('Clear batch','清空本批')}</Button>
+        <Button disabled={busy} onClick={()=>{setSuite(undefined);setFiles([]);select(0);clearResults();}}>{t('Clear batch','清空本批')}</Button>
         <Disclosure label={t('Selected files','已选文件')}>
         <div className="pg-list">{files.map((item,index)=><div className="pg-diff" key={item.file.name}>
           <div className="ds-row">
@@ -122,7 +130,7 @@ export function BatchTests({visible,ready,busy,template,run,modelForItem,initial
         </div>)}</div>
 </Disclosure>
       </>}
-      <Disclosure label={t('Choose files or another suite','选择文件或其他测试集')} initialOpen={!initialStress}>
+      <Disclosure label={t('Choose files or another suite','选择文件或其他测试集')} initialOpen={!initialSuite}>
       <Field label={t('Select documents and optional answers','选择单据与可选标准答案')}
         hint={t('Select files together. Pair order.pdf with order.json. Use an ordered JSON array for several transactions.','一次选择多份文件。用 order.json 配对 order.pdf，多笔交易请按顺序提供 JSON 数组。')}>
         <Input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.json" disabled={loading || busy} onChange={e=>{
@@ -130,18 +138,10 @@ export function BatchTests({visible,ready,busy,template,run,modelForItem,initial
           if (picked.length) void prepare(()=>prepareBatch(picked));
         }}/>
       </Field>
-      <Button disabled={loading || busy} onClick={()=>void prepare(sampleSuite)}>{t('Load 3 sample PDFs','载入 3 份示例 PDF')}</Button>
-      <small>{t('Tax, shipping and discount · Continued rows · Two invoices','税费、运费与折扣 · 跨页明细 · 多笔交易')}</small>
-      <Button disabled={loading || busy} onClick={()=>void prepare(()=>sampleSuite('splits'))}>{t('Load split tests','载入自动拆单测试')}</Button>
-      <small>{t('3 PDFs · 11 pages · 7 invoices. Keep automatic grouping to score page boundaries.','3 份 PDF，共 11 页、7 张发票。保持自动分组以评估分页。')}</small>
-      <Button disabled={loading || busy} onClick={()=>void prepare(()=>sampleSuite(true))}>{t('Load scan, blurred photo and bilingual invoice','载入扫描件、模糊照片和中英双语发票')}</Button>
-      <Button disabled={loading || busy} onClick={()=>void prepare(()=>sampleSuite('vendors'))}>{t('Load 3 supplier layouts','载入 3 种供应商版式')}</Button>
-      <small>{t('Reordered columns · Narrow receipt · Low-resolution cards','不同列序 · 窄幅小票 · 低清卡片')}</small>
-      <Button disabled={loading || busy} onClick={()=>void prepare(()=>sampleSuite('imagegen'))}>{t('Load ImageGen samples','载入 ImageGen 样本')}</Button>
-      <small>{t('3 synthetic images and the same pages in one mixed PDF. Use Auto to test all document types.','3 张模拟单据及由它们组成的混合 PDF。请用自动模式测试不同单据类型。')}</small>
-      <Button disabled={loading || busy} onClick={()=>void prepare(()=>sampleSuite('complex'))}>{t('Load complex forms','载入复杂单据')}</Button>
-      <Button disabled={loading || busy} onClick={()=>void prepare(()=>sampleSuite('stress'))}>{t('Load 100 stress tests','载入 100 份压力测试单据')}</Button>
-      <small>{t('24 rows across two PrintForm pages, a warehouse photo and a bilingual delivery order. All synthetic.','PrintForm 跨页 24 行发票、仓库照片及双语送货单，均为合成样本。')}</small>
+      {benchmarkSuites.map(([id, details]) => <div className="pg-stack" key={id}>
+        <Button disabled={loading || busy} onClick={() => void prepare(() => sampleSuite(id), id)}>{t(details.load[0], details.load[1])}</Button>
+        <small>{t(details.description[0], details.description[1])}</small>
+      </div>)}
       </Disclosure>
     </Card>
     <Card className="pg-stack">

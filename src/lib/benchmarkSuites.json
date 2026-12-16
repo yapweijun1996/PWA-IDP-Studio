@@ -1,0 +1,44 @@
+{
+  "starter": {
+    "files": 3,
+    "title": ["Invoice essentials", "发票入门"],
+    "description": ["Check tax, shipping, discounts and line items continued onto another page.", "核对税费、运费、折扣和跨页明细。"],
+    "load": ["Load 3 sample PDFs", "载入 3 份示例 PDF"]
+  },
+  "splits": {
+    "files": 3,
+    "title": ["Multiple transactions", "多笔交易与拆单"],
+    "description": ["Find the page groups for seven invoices across eleven pages.", "从 11 页 PDF 中找出 7 张发票各自的页码。"],
+    "load": ["Load split tests", "载入自动拆单测试"]
+  },
+  "scans": {
+    "files": 3,
+    "title": ["Scans and phone photos", "扫描件与手机照片"],
+    "description": ["Read a scan, a blurred photo and a bilingual invoice.", "测试扫描件、模糊照片和中英双语发票。"],
+    "load": ["Load scan, blurred photo and bilingual invoice", "载入扫描件、模糊照片和中英双语发票"]
+  },
+  "vendors": {
+    "files": 3,
+    "title": ["Supplier layouts", "不同供应商版式"],
+    "description": ["Compare reordered columns, a narrow receipt and low-resolution cards.", "测试不同列序、窄幅小票和低清单据。"],
+    "load": ["Load 3 supplier layouts", "载入 3 种供应商版式"]
+  },
+  "imagegen": {
+    "files": 4,
+    "title": ["Mixed document types", "混合单据类型"],
+    "description": ["Test three synthetic images separately and together in one PDF.", "分别测试三张合成图片，再测试包含这三页的混合 PDF。"],
+    "load": ["Load ImageGen samples", "载入 ImageGen 样本"]
+  },
+  "complex": {
+    "files": 3,
+    "title": ["Complex forms", "复杂表单"],
+    "description": ["Check a 24-row invoice, a warehouse photo and a bilingual delivery order.", "核对 24 行发票、仓库照片和双语送货单。"],
+    "load": ["Load complex forms", "载入复杂单据"]
+  },
+  "stress": {
+    "files": 100,
+    "title": ["Volume and layout variations", "批量与版式压力测试"],
+    "description": ["Run 96 PrintForm PDFs and four synthetic photos with varied layouts.", "测试 96 份不同版式的 PrintForm PDF 和 4 张合成照片。"],
+    "load": ["Load 100 stress tests", "载入 100 份压力测试单据"]
+  }
+}

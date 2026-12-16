@@ -1,3 +1,4 @@
+import type { BenchmarkSuiteId } from './benchmarkSuites';
 import { textType } from './playgroundRouting';
 import { streamSimple } from '@mariozechner/pi-ai';
 import { callBudget } from './callBudget';
@@ -49,18 +50,20 @@ export async function prepareBatch(files:File[]) {
   return items;
 }
 
-export async function sampleSuite(scans:boolean|'vendors'|'splits'|'imagegen'|'complex'|'stress'=false):Promise<TestInput[]> {
-  const root=import.meta.env.BASE_URL+'playground/'+(typeof scans==='string'?scans+'/':scans?'scans/':'');
-  const response=await fetch(root+'suite.json');
+export async function sampleSuite(selection: boolean | BenchmarkSuiteId = 'starter', signal?: AbortSignal): Promise<TestInput[]> {
+  // Older scripts pass a boolean for the starter and scan suites.
+  const suite = typeof selection === 'boolean' ? selection ? 'scans' : 'starter' : selection;
+  const root = import.meta.env.BASE_URL + 'playground/' + (suite === 'starter' ? '' : suite + '/');
+  const response=await fetch(root+'suite.json', { signal });
   if (!response.ok) throw new Error('Missing suite');
   const cases:{name:string;format?:'jpg'|'pdf';sha256:string;answers:unknown[];groups?:number[][]}[]=await response.json();
   const results:TestInput[]=[];
   for(let start=0;start<cases.length;start+=6) {
     results.push(...await Promise.all(cases.slice(start,start+6).map(async item=>{
         if (!/^[a-z0-9-]+$/.test(item.name)) throw new Error('Invalid fixture');
-        const image=item.format ? item.format==='jpg' : scans===true || scans==='vendors';
+        const image = item.format ? item.format === 'jpg' : suite === 'scans' || suite === 'vendors';
         const name=item.name+(image?'.jpg':'.pdf');
-        const source=await fetch(root+name);
+        const source=await fetch(root+name, { signal });
         if (!source.ok) throw new Error('Missing sample');
         const file=new File([await source.blob()],name,{type:image?'image/jpeg':'application/pdf'});
         if (await sha256(file)!==item.sha256) throw new Error('Changed sample');

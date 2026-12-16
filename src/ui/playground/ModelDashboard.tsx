@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Button, Card, Icon, PageHeader, Field, Notice, Segmented, Select } from '../../ds';
+import { Badge, Button, Card, Icon, PageHeader, Field, Notice, Segmented, Select } from '../../ds';
 import { useLocale } from '../../ds/locale';
+import { benchmarkSuiteHref, benchmarkSuites } from '../../lib/benchmarkSuites';
 import stress from '../../lib/stressBenchmark.json';
 import benchmark from '../../lib/complexBenchmark.json';
 import { historyEntries, modelMetrics, type HistoryEntry } from '../../lib/playgroundReports';
@@ -27,10 +28,31 @@ export function Benchmarks() {
   const [entries] = useState(historyEntries);
   return <section className="studio-page ds-sheet pg">
     <PageHeader title={t('Benchmarks','基准测试')}
-      description={t('Compare saved results without an API key. Viewing them makes no model calls.','直接查看已有成绩，无需 API 密钥，也不会调用模型。')}
-      actions={<><a href="#/batch-tests">{t('Open batch tests','打开批量测试')}</a>
-      <a className="studio-upload-link" href="#/stress-tests">{t('Try these 100 documents','试跑这 100 份单据')} <Icon name="chevron-right" size="sm" /></a></>} />
-    <ModelDashboard entries={entries} initialSource="stress" />
+      description={t('Choose a test suite with reference answers. Preview its files before running your model.', '选择带标准答案的测试集，预览文件后再运行模型。')}
+      actions={<a href="#/batch-tests">{t('Open batch tests','打开批量测试')}</a>} />
+    <section className="pg-stack" aria-labelledby="benchmark-suites">
+      <div className="ds-row ds-row-between">
+        <h2 id="benchmark-suites">{t('Test suites','测试集')}</h2>
+        <small>{t('Synthetic files · Ready to load','合成单据 · 可直接载入')}</small>
+      </div>
+      <div className="pg-suite-grid">
+        {benchmarkSuites.map(([id, details]) => <Card key={id} className="pg-stack pg-suite">
+          <div className="ds-row ds-row-between">
+            <h3>{t(details.title[0], details.title[1])}</h3>
+            <Badge>{t(`${details.files} files`, `${details.files} 份文件`)}</Badge>
+          </div>
+          <p>{t(details.description[0], details.description[1])}</p>
+          <a className="studio-upload-link" href={benchmarkSuiteHref(id)}>
+            {id === 'stress' ? t('Try these 100 documents','试跑这 100 份单据') : t(details.load[0], details.load[1])}
+            <Icon name="chevron-right" size="sm" />
+          </a>
+        </Card>)}
+      </div>
+    </section>
+    <section className="pg-stack" aria-labelledby="benchmark-results">
+      <h2 id="benchmark-results">{t('Recorded results','历史实测结果')}</h2>
+      <ModelDashboard entries={entries} initialSource="stress" />
+    </section>
   </section>;
 }
 
