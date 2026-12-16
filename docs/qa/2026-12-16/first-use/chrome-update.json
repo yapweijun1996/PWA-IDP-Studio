@@ -1,0 +1,11 @@
+{
+  "results": [
+    {
+      "name": "sw-update",
+      "status": "PASS",
+      "flaky": false
+    }
+  ],
+  "failed": 0,
+  "flaky": 0
+}

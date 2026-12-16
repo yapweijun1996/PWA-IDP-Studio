@@ -91,3 +91,9 @@ The next full run passed 56 of 57. Sidebar layout, keyboard focus, version disco
 The selection fix keeps the user's choice when the registry arrives and ignores stale manifests. A production rebuild passed [six focused Chrome scenarios](chrome-retest.json) covering the failing private set, the built-in set, leaderboard, benchmark page, extraction history and sidebar. These are separate runs. The usability findings above remain open.
 
 [V0.2.0 on Pages](https://github.com/yapweijun1996/PWA-IDP-Studio/actions/runs/49803670096) passed 1,289 unit tests and a read-only public smoke test. Manual update checks succeeded in both the installed build and the corrected Vite development flow. The English and Chinese benchmark views showed 6,721 matching checks per model. The 100-file results are an existing snapshot. The review did not rerun either paid model or test a real local LM Studio model.
+
+### Release follow-up
+
+The [0.2.1 deployment](https://github.com/yapweijun1996/PWA-IDP-Studio/actions/runs/49805097463) passed 1,291 tests. In an isolated browser on GitHub Pages, build `58bfbd4` detected `5c17258` and displayed **Update now · v0.2.1**. There were zero navigations before approval. The loading placeholder covered the entire 1366 × 768 viewport and exactly one navigation installed the new version. The read-only hosted smoke test also passed. Live mode intentionally excludes the 57 local scenarios.
+
+The [complete local 0.2.1 run](chrome-full.json) passed 56 of 57, including the private-set test. During activation the test helper read the text of a document whose body had not mounted yet. The failure capture showed the new build. After making the helper wait for the body, [the upgrade retest](chrome-update.json) passed with the original full-screen, target-version and single-reload assertions. This establishes coverage across separate runs. The remaining P1 findings are still open.

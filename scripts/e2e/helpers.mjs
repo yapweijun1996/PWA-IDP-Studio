@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 export const js = JSON.stringify;
-export async function text(b, value) { await b.wait(`document.body.innerText.includes(${js(value)})`, `visible text: ${value}`); }
+// A service-worker activation may replace the document between polling attempts.
+export async function text(b, value) { await b.wait(`document.body?.innerText.includes(${js(value)})`, `visible text: ${value}`); }
 export async function click(b, label, selector = 'button,[role="tab"],[role="menuitem"]') {
   const expression = `(() => { const nodes = [...document.querySelectorAll(${js(selector)})].filter(e => e.getClientRects().length && (e.getAttribute('aria-label') === ${js(label)} || e.textContent.trim().replace(/ [↑↓]$/, '') === ${js(label)})); if (nodes.length !== 1) throw new Error('Expected one control: ' + ${js(label)} + ', found ' + nodes.length); if(nodes[0].disabled || nodes[0].getAttribute('aria-disabled') === 'true') throw new Error('Disabled control: ' + ${js(label)}); nodes[0].focus(); nodes[0].click(); return true; })()`;
   await b.eval(expression);
