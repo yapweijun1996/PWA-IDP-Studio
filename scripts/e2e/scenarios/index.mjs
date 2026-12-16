@@ -1020,7 +1020,7 @@ export const scenarios = [
   } },
   { name: 'benchmarks', async run({b,mocks}) {
     const requests = mocks.requests.length;
-    await text(b,'7 suites · 119 sample files');
+    await text(b,'8 suites · 119 sample files');
     await b.eval('document.querySelector("main .benchmark-link").click()');
     await text(b,'Latest live run');
     await text(b,'119 files');
@@ -1043,6 +1043,7 @@ export const scenarios = [
       ['Load 3 supplier layouts', 'Supplier layouts', 3, 'orchid.jpg'],
       ['Load ImageGen samples', 'Mixed document types', 4, 'packet.pdf'],
       ['Load complex forms', 'Complex forms', 3, 'printform.pdf'],
+      ['Load the 24-document benchmark', '24-document concurrency benchmark', 24, 'po-70139.pdf'],
     ];
     assert.equal(await b.eval('document.querySelectorAll(".pg-suite-grid a").length'), suites.length + 1);
     await setProfile(b, 'phone');
@@ -1547,7 +1548,7 @@ export const scenarios = [
     await click(b,'JSON'); assert.equal(await buttonDisabled(b,'Download JSON'),true);
     await route(b,`#/doc/${batch.batch.batch_id}/${batch.transactions[0].transaction_id}`,'multi.pdf');
     await b.wait(`[...document.querySelectorAll('button')].some(e=>e.textContent.trim()==='Approve'&&!e.disabled)`,'unaffected document approval');
-    await click(b,'Approve'); await click(b,'JSON');
+    await click(b,'Approve'); await text(b,'Approved · Ready for export'); await click(b,'JSON');
     assert.equal(await buttonDisabled(b,'Download JSON'),false,'Boundary blocker belongs only to the uncertain document');
   } },
   { name: 'six-page-document', async run({b,mocks}) {

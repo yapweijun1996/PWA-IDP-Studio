@@ -33,17 +33,22 @@ const expectedNames = {
   imagegen: ['copier', 'soft', 'chinese', 'packet'],
   complex: ['warehouse', 'dispatch', 'printform'],
 };
-const chosen = selection === 'all' ? Object.keys(catalog) : [study ? 'stress' : selection];
-const singles = new Set(['pi-70100', 'pi-70116', 'po-70124', 'po-70140', 'do-70148', 'do-70162', 'qt-70172', 'qt-70190']);
+const panel = 'concurrency-panel';
+const chosen = selection === 'all' ? Object.keys(catalog).filter(suite => !catalog[suite].source) : [study ? panel : selection];
 let manifestSha256;
 const cases = [];
 // Verify every file and answer before the first request, even when scoring one case.
 for (const suite of chosen) {
-  const root = new URL('../public/playground/' + (suite === 'starter' ? '' : suite + '/'), import.meta.url);
+  const folder = catalog[suite]?.source ?? suite;
+  const members = catalog[suite]?.cases;
+  const root = new URL('../public/playground/' + (folder === 'starter' ? '' : folder + '/'), import.meta.url);
   const manifest = suite === 'mixed' ? undefined : await readFile(new URL('suite.json', root));
   const fixtures = manifest ? JSON.parse(manifest) : mixedCases;
   if (study) manifestSha256 = createHash('sha256').update(manifest).digest('hex');
-  if (catalog[suite] && fixtures.length !== catalog[suite].files) throw new Error('Fixture count changed.');
+  if (catalog[folder] && fixtures.length !== catalog[folder].files) throw new Error('Fixture count changed.');
+  if (members && JSON.stringify(fixtures.filter(fixture => members.includes(fixture.name)).map(fixture => fixture.name)) !== JSON.stringify(members)) {
+    throw new Error('Changed benchmark panel');
+  }
   const names = new Set();
   for (const fixture of fixtures) {
     const { name, answers, sha256 } = fixture;
@@ -51,12 +56,12 @@ for (const suite of chosen) {
       throw new Error('Invalid fixture.');
     }
     names.add(name);
-    const image = fixture.format ? fixture.format === 'jpg' : suite === 'scans' || suite === 'vendors';
+    const image = fixture.format ? fixture.format === 'jpg' : folder === 'scans' || folder === 'vendors';
     const filename = name + (image ? '.jpg' : '.pdf');
     const bytes = suite === 'mixed' ? fixture.bytes : await readFile(new URL(filename, root));
     if (suite !== 'mixed' && createHash('sha256').update(bytes).digest('hex') !== sha256) throw new Error('Fixture changed.');
-    if (study && !image && !fixture.groups?.some(group => group.length > 1) && !singles.has(name)) continue;
-    if (only === undefined || name === only) cases.push({ suite, fixture, filename, bytes, image, ref: flatten(answers) });
+    if (members && !members.includes(name)) continue;
+    if (only === undefined || name === only) cases.push({ suite: study ? folder : suite, fixture, filename, bytes, image, ref: flatten(answers) });
   }
 }
 if (!cases.length) throw new Error('Unknown case.');
@@ -190,5 +195,5 @@ if (study) {
   }));
 } else {
   const jobs = cases.flatMap(fixture => providers.map(provider => [fixture, provider]));
-  await runPool(jobs, ['all', 'stress'].includes(selection) ? 6 : 1);
+  await runPool(jobs, ['all', 'stress', panel].includes(selection) ? 6 : 1);
 }

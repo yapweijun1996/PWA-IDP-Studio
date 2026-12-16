@@ -1,6 +1,6 @@
 # Playground benchmarks
 
-Open [Benchmarks](https://yapweijun1996.github.io/PWA-IDP-Studio/#/benchmarks) to choose from seven bundled test suites. Each suite provides synthetic files and reference answers. A suite link preloads the files and opens the batch setup. Connect a model and select Run batch to generate your own results. Recorded results appear below the test library.
+Open [Benchmarks](https://yapweijun1996.github.io/PWA-IDP-Studio/#/benchmarks) to choose from eight bundled test suites. Each suite provides synthetic files and reference answers. A suite link preloads the files and opens the batch setup. Connect a model and select Run batch to generate your own results. Recorded results appear below the test library.
 
 ## Latest real-model run
 
@@ -18,6 +18,8 @@ The [GPT-6 Luna retest](qa/2026-12-17/benchmark-concurrency-retest/README.md) re
 The [four-round GPT-6 Luna comparison](qa/2026-12-17/benchmark-concurrency-rounds/README.md) alternates which setting runs first within each pair. It reports per-round scores, batch time, file p95 ranges and recurrence of the original seven reference misses. Use `--gpt-concurrency-rounds` for the four paired rounds.
 
 Playground batch tests run up to six files at a time by default. A batch with a shared USD budget runs one file at a time so each file can reserve against the settled balance. The local API also runs up to six jobs by default and accepts an `IDP_CONCURRENCY` override. See the [rollout verification](qa/2026-12-17/benchmark-concurrency-rounds/README.md#six-worker-default).
+
+Select **Load the 24-document benchmark** to rerun the study's 20 PDFs and four synthetic photos from the web app. The panel reuses the original files and reference answers from the 100-document suite. Select GPT-6 Luna and leave the optional batch budget blank to exercise the six-worker default. The scripted Chrome check is a paid run using the local OpenAI credential. Run `node scripts/e2e/benchmark-panel-live.mjs`. See the [PWA run](qa/2026-12-17/benchmark-concurrency-rounds/README.md#live-pwa-run-at-six-workers).
 
 ## Stress suite
 

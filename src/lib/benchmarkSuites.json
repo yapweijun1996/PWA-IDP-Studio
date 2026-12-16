@@ -35,6 +35,19 @@
     "description": ["Check a 24-row invoice, a warehouse photo and a bilingual delivery order.", "核对 24 行发票、仓库照片和双语送货单。"],
     "load": ["Load complex forms", "载入复杂单据"]
   },
+  "concurrency-panel": {
+    "files": 24,
+    "title": ["24-document concurrency benchmark", "24 份单据并发基准测试"],
+    "description": ["Repeat the concurrency study on 20 PDFs and four synthetic photos from the 100-document suite.", "复跑并发研究，使用 100 份测试集中原有的 20 份 PDF 和 4 张合成照片。"],
+    "load": ["Load the 24-document benchmark", "载入 24 份并发测试单据"],
+    "source": "stress",
+    "cases": [
+      "pi-70100", "pi-70107", "pi-70115", "pi-70116", "pi-70123", "po-70124",
+      "po-70131", "po-70139", "po-70140", "po-70147", "do-70148", "do-70155",
+      "do-70162", "do-70163", "do-70171", "qt-70172", "qt-70179", "qt-70187",
+      "qt-70190", "qt-70195", "copper-invoice", "teal-order", "blue-delivery", "violet-quote"
+    ]
+  },
   "stress": {
     "files": 100,
     "title": ["Volume and layout variations", "批量与版式压力测试"],

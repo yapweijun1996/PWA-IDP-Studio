@@ -54,4 +54,24 @@ Reproduce with `npm run e2e -- --only=batch-concurrency-default` and `npm run se
 
 The full Chrome regression passed all 59 scenarios. `npm run check` passed 1,291 application tests and 17 backend, SDK and API contract tests.
 
+## Live PWA run at six workers
+
+On 2026-12-17 Singapore time, desktop Chrome opened **Benchmarks → Load the 24-document benchmark**, verified the original ordered file list and ran GPT-6 Luna with the optional batch budget blank. All 24 fixture hashes and the stress manifest matched the study inputs. Chrome observed exactly six simultaneous OpenAI requests at peak. All 41 model requests returned HTTP 200, with no transport or browser errors.
+
+| Measurement | Result |
+| --- | ---: |
+| Reference checks matched | 2,578 / 2,578 |
+| Exact page groups | 24 / 24 |
+| Transactions | 24 |
+| Failed files or transaction count mismatches | 0 |
+| Batch time from Run to results | 47.86 s |
+| File p95 | 17.58 s |
+| Estimated token cost | USD 0.043151 |
+
+The downloaded batch JSON matched the page totals and preserved the selection order. It contained no configured API key, and the live run created no records in My files. The previous exceptions `po-70131`, `po-70139` and `do-70163` passed every check in this run. These are results from one run on the fixed synthetic panel. Browser batch time includes UI dispatch and rendering for this PWA workflow.
+
+All 59 Chrome regression scenarios passed on the rerun, including mobile navigation into the 24-file panel. The multi-document export scenario now waits for approval to finish saving before asserting that download is enabled. `npm run check` also passed.
+
+Reproduce with `node scripts/e2e/benchmark-panel-live.mjs` using the local OpenAI credential. [PWA per-file measurements](pwa-live-measurements.json)
+
 [Per-file measurements](measurements.json) · [Original study](../../2026-12-16/benchmark-concurrency/README.md) · [Single-pair retest](../benchmark-concurrency-retest/README.md)

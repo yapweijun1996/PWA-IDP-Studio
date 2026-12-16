@@ -8,7 +8,8 @@ import benchmark from '../../lib/complexBenchmark.json';
 import { historyEntries, modelMetrics, type HistoryEntry } from '../../lib/playgroundReports';
 import { downloadJSON, serializeJSON } from '../../lib/jsonExport';
 
-const files = benchmarkSuites.reduce((count, [, suite]) => count + suite.files, 0);
+const publishedSuites = benchmarkSuites.filter(([, suite]) => !('source' in suite));
+const files = publishedSuites.reduce((count, [, suite]) => count + suite.files, 0);
 
 export function BenchmarkLink() {
   const { t } = useLocale();
@@ -94,7 +95,7 @@ export function ModelDashboard({entries,initialSource}:{entries:HistoryEntry[];i
           {value:'history',label:t('My history','我的历史')},{value:'sample',label:t('Sample benchmark','示例实测')},{value:'stress',label:t('Earlier 100-file run','此前实测 100 份')}]}/>
         {latest && <Field label={t('Benchmark suite','实测测试集')}><Select value={suite} onChange={e => { setSuite(e.target.value); setForm(''); }}>
           <option value="all">{t('All seven suites','全部 7 组')}</option>
-          {benchmarkSuites.map(([id, details]) => <option key={id} value={id}>{t(details.title[0], details.title[1])}</option>)}
+          {publishedSuites.map(([id, details]) => <option key={id} value={id}>{t(details.title[0], details.title[1])}</option>)}
         </Select></Field>}
         {sample && <Field label={t('Test document','测试单据')}><Select value={form} onChange={e=>setForm(e.target.value)}>
           <option value="">{t('All documents','全部单据')} ({forms.length})</option>
