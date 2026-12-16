@@ -79,14 +79,32 @@ export function EvaluationPage({ settings, docs }: { settings: Settings; docs: B
 
   const refresh = useCallback(async () => { setRuns(await listEvalRuns()); setMine(await listPrivateSets()); }, []);
   const privateEntry = (s: PrivateSet): RegistryEntry => ({ id: s.id, version: 1, set_hash: s.set_hash, scorer_version: '1', cases: s.cases.length });
-  useEffect(() => { void refresh(); loadRegistry().then(r => { setSets(r); if (r[0]) setSetKey(`${r[0].id}@${r[0].version}`); }).catch(e => setError(String(e.message ?? e))); }, [refresh]);
   useEffect(() => {
-    const own = mine.find(s => `${s.id}@1` === setKey);
-    const entry = sets.find(s => `${s.id}@${s.version}` === setKey);
-    if (!entry && !own) return;
+    let current = true;
+    void refresh();
+    loadRegistry().then(entries => {
+      if (!current) return;
+      setSets(entries);
+      const first = entries[0];
+      if (first) setSetKey(key => key || `${first.id}@${first.version}`);
+    }).catch(e => { if (current) setError(String(e.message ?? e)); });
+    return () => { current = false; };
+  }, [refresh]);
+
+  const own = mine.find(s => `${s.id}@1` === setKey);
+  const entry = sets.find(s => `${s.id}@${s.version}` === setKey);
+  useEffect(() => {
     setManifest(undefined);
-    (own ? privateManifest(own) : loadManifest(entry!)).then(m => { setManifest(m); setSuites(m.suites.map(s => s.id)); }).catch(e => setError(String(e.message ?? e)));
-  }, [sets, mine, setKey]);
+    if (!entry && !own) return;
+    // A slow built-in manifest must never replace a later user selection.
+    let current = true;
+    (own ? privateManifest(own) : loadManifest(entry!)).then(m => {
+      if (!current) return;
+      setManifest(m);
+      setSuites(m.suites.map(s => s.id));
+    }).catch(e => { if (current) setError(String(e.message ?? e)); });
+    return () => { current = false; };
+  }, [entry, own]);
 
   // The run uses the provider and model picked here; keys and the custom endpoint address come from Settings.
   const live: Settings = { ...settings, provider, models: { ...settings.models, [provider]: modelName.trim() } };
@@ -146,7 +164,7 @@ export function EvaluationPage({ settings, docs }: { settings: Settings; docs: B
       <div className="ds-row"><Field label={t("Price in, USD per million tokens","输入单价（美元 / 百万令牌）")} hint={t("Optional. Known models and OpenRouter models are priced automatically.","可选。已知模型和 OpenRouter 模型会自动计价。")}><Input type="number" min={0} step="any" value={priceIn} onChange={e => setPriceIn(e.target.value)} disabled={busy} /></Field>
         <Field label={t("Price out, USD per million tokens","输出单价（美元 / 百万令牌）")}><Input type="number" min={0} step="any" value={priceOut} onChange={e => setPriceOut(e.target.value)} disabled={busy} /></Field></div>
       </Disclosure>
-      <Field label={t("Test set","测试集")}><Select value={setKey} onChange={e => setSetKey(e.target.value)} disabled={busy}>{sets.map(s => <option key={`${s.id}@${s.version}`} value={`${s.id}@${s.version}`}>{s.id} {t("v","v")}{s.version} · {s.cases} {t("cases","个样例")}</option>)}{mine.map(s => <option key={s.id} value={`${s.id}@1`}>{s.name} {t("(mine) ·","（我的）·")} {s.cases.length} {t("cases","个样例")}</option>)}</Select></Field>
+      <Field label={t("Test set","测试集")}><Select value={setKey} onChange={e => { setManifest(undefined); setSetKey(e.target.value); }} disabled={busy}>{!setKey && <option disabled value="">{t('Choose a test set','选择测试集')}</option>}{sets.map(s => <option key={`${s.id}@${s.version}`} value={`${s.id}@${s.version}`}>{s.id} {t("v","v")}{s.version} · {s.cases} {t("cases","个样例")}</option>)}{mine.map(s => <option key={s.id} value={`${s.id}@1`}>{s.name} {t("(mine) ·","（我的）·")} {s.cases.length} {t("cases","个样例")}</option>)}</Select></Field>
       {manifest && <fieldset className="ds-field"><legend>{t("Suites","测试组")}</legend>{manifest.suites.map(s => <Checkbox key={s.id} label={`${s.id} (${s.cases.length})`} checked={suites.includes(s.id)} disabled={busy} onChange={e => setSuites(e.target.checked ? [...suites, s.id] : suites.filter(x => x !== s.id))} />)}</fieldset>}
       <Field label={t("Only the first N cases","仅运行前 N 个样例")} hint={t("Leave empty to run everything selected.","留空则运行全部所选样例。")}><Input type="number" min={1} value={limit} onChange={e => setLimit(e.target.value)} disabled={busy} /></Field>
       <div className="ds-row"><Button variant="primary" disabled={!manifest || busy || count === 0 || !!missing || !modelName.trim()} onClick={() => void start()}>{t("Start run (","开始评估（")}{count} {t("cases)","个样例）")}</Button>{busy && <Button onClick={() => abort.current?.abort()}>{t("Pause","暂停")}</Button>}</div>

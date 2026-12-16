@@ -2,7 +2,9 @@
 
 Updated 2026-12-16. The [product design](docs/PRODUCT-DESIGN.md) defines one project with a standalone PWA and a local preview of the background API. The two tracks can progress independently.
 
-## 0.2.0 release and first-use review
+## 0.2.x releases and first-use review
+
+- [x] Keep the selected evaluation set when the built-in registry or manifest resolves late. Both delayed-response tests and [six focused E2E scenarios](docs/qa/2026-12-16/first-use/chrome-retest.json) passed after the patch.
 
 - [x] Show the [100-document comparison](https://yapweijun1996.github.io/PWA-IDP-Studio/#/benchmarks) on Home and in navigation. Compare elapsed time, estimated cost and matching checks by document. Link directly to batch preparation.
 - [x] Track the page range and peak context per call, distinguish missing usage and retain compact counters in extraction history.

@@ -1,0 +1,36 @@
+{
+  "results": [
+    {
+      "name": "ai-agents",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "benchmarks",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "evaluation",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "evaluation-leaderboard",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "evaluation-own-documents",
+      "status": "PASS",
+      "flaky": false
+    },
+    {
+      "name": "sidebar-layout",
+      "status": "PASS",
+      "flaky": false
+    }
+  ],
+  "failed": 0,
+  "flaky": 0
+}
