@@ -10,14 +10,17 @@ import { callBudget, costUsd, splitScore, buildModel, flatten, valuesOf, equival
 const { settings } = loadConfig();
 const catalog = JSON.parse(await readFile(new URL('../src/lib/benchmarkSuites.json', import.meta.url)));
 const flags = process.argv.slice(2);
-const suiteFlags = flags.filter(flag => flag === '--all' || flag === '--mixed' || flag === '--concurrency-study' || flag === '--gpt-concurrency-retest' || Object.hasOwn(catalog, flag.slice(2)) && flag.startsWith('--'));
+const suiteFlags = flags.filter(flag => flag === '--all' || flag === '--mixed' || flag === '--concurrency-study' || flag === '--gpt-concurrency-retest' || flag === '--gpt-concurrency-rounds' || Object.hasOwn(catalog, flag.slice(2)) && flag.startsWith('--'));
 const onlyFlags = flags.filter(flag => flag.startsWith('--case='));
 if (suiteFlags.length > 1 || onlyFlags.length > 1 || flags.length !== suiteFlags.length + onlyFlags.length) {
-  throw new Error('Select one known suite, --all, --concurrency-study, or --gpt-concurrency-retest. An individual suite also accepts --case=NAME.');
+  throw new Error('Select one known suite or one of --all, --concurrency-study, --gpt-concurrency-retest, and --gpt-concurrency-rounds. An individual suite also accepts --case=NAME.');
 }
 const selection = suiteFlags[0]?.slice(2) ?? 'starter';
 const only = onlyFlags[0]?.slice(7);
-const retest = selection === 'gpt-concurrency-retest';
+const repeated = selection === 'gpt-concurrency-rounds';
+const retest = selection === 'gpt-concurrency-retest' || repeated;
+// Leave room for in-flight reserves across eight stages of the repeated study.
+const budget = repeated ? 0.65 : 0.50;
 const study = selection === 'concurrency-study' || retest;
 if (only !== undefined && (!only || selection === 'all' || study)) throw new Error('--case requires one suite.');
 if (selection === 'stress') await import('./stress-printforms.mjs');
@@ -80,10 +83,10 @@ const providers = Object.entries(hosts).filter(([provider]) => !retest || provid
     ...(retest && { models: { ...settings.models, openai: 'gpt-6-luna' } }),
   };
   const model = buildModel(config);
-  const meter = callBudget(config, 0.50);
+  const meter = callBudget(config, budget);
   if (!settings.keys[provider]) throw new Error(provider + ' credential missing.');
   if (new URL(model.baseUrl).origin !== 'https://' + host) throw new Error('Unexpected provider endpoint.');
-  if (!meter.price || meter.maximum === null || meter.maximum > 0.50) throw new Error('Configure a priced model within the benchmark budget.');
+  if (!meter.price || meter.maximum === null || meter.maximum > budget) throw new Error('Configure a priced model within the benchmark budget.');
   return { provider, model, config, meter };
 });
 
@@ -145,6 +148,7 @@ async function runCase({suite, fixture, filename, bytes, image, ref}, {provider,
   const transactions = batch?.transactions.length ?? 0;
   console.log(JSON.stringify({
     ...(stage && { type: 'case', workers: stage.workers }),
+    ...(stage?.round && { round: stage.round }),
     suite, name, provider, model: model.id, boundaries, transactions, expected: answers.length, ...scoreAnswers(ref, data),
     missed, failed, ...(failed && { failure: failure ?? 'extraction' }), ms: Math.round(performance.now()-start),
     usage, calls, unmeteredCalls: Math.max(unidentifiedUsage, calls-usage.requests), usd: costUsd(usage, meter.price),
@@ -161,21 +165,25 @@ async function runPool(jobs, workers, stage) {
 
 if (study) {
   const workers = retest ? [6, 12] : [1, 6, 12];
+  // Each setting goes first in two rounds to reduce fixed order effects.
+  const schedule = repeated ? [[6, 12], [12, 6], [6, 12], [12, 6]] : [workers];
   console.log(JSON.stringify({
     type: 'study', startedAt: new Date().toISOString(), manifestSha256, workers,
-    ...(retest && { mode: 'gpt-retest' }),
+    ...(retest && { mode: repeated ? 'gpt-rounds' : 'gpt-retest' }),
+    ...(repeated && { schedule }),
     files: cases.map(({ fixture }) => fixture.name),
     models: providers.map(({ provider, model, meter }) => ({ provider, model: model.id, price: meter.price })),
-    estimatedBudgetUsdPerProvider: 0.50,
+    estimatedBudgetUsdPerProvider: budget,
   }));
   await Promise.all(providers.map(async provider => {
     const jobs = cases.map(fixture => [fixture, provider]);
-    for (const count of workers) {
-      const stage = { workers: count, activeCalls: 0, peakCalls: 0, capacityErrors: 0 };
+    for (const [index, order] of schedule.entries()) for (const count of order) {
+      const stage = { workers: count, round: repeated ? index + 1 : undefined, activeCalls: 0, peakCalls: 0, capacityErrors: 0 };
       const start = performance.now();
       await runPool(jobs, count, stage);
       console.log(JSON.stringify({
         type: 'stage', provider: provider.provider, model: provider.model.id, workers: count,
+        ...(stage.round && { round: stage.round }),
         wallMs: Math.round(performance.now() - start), peakCalls: stage.peakCalls, capacityErrors: stage.capacityErrors,
       }));
     }

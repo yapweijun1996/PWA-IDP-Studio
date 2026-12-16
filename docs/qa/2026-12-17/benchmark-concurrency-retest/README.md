@@ -15,6 +15,8 @@ The two worker settings earned the same total reference score in the retest. On 
 
 [Original study](../../2026-12-16/benchmark-concurrency/README.md)
 
+A [four-round follow-up](../benchmark-concurrency-rounds/README.md) repeats both settings in alternating order and tracks accuracy and tail latency across batches.
+
 ## Speed and estimated cost
 
 | Model | Workers | Peak in-flight calls | Batch seconds | Speedup vs. 6 | Successful files/min | File p50 (s) | File p95 (s) | Est. USD |

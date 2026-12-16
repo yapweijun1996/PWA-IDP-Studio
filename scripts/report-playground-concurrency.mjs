@@ -4,22 +4,28 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 
 const [path, ...extra] = process.argv.slice(2);
-if (!path || extra.length) throw new Error('Pass the log from --concurrency-study or --gpt-concurrency-retest.');
+if (!path || extra.length) throw new Error('Pass a concurrency study, GPT retest, or GPT rounds log.');
 
 const records = (await readFile(path, 'utf8')).split('\n').filter(line => line.startsWith('{')).map(line => JSON.parse(line));
 const [metadata] = records;
 const root = new URL('../', import.meta.url);
 const manifest = await readFile(new URL('public/playground/stress/suite.json', root));
 const hash = createHash('sha256').update(manifest).digest('hex');
-const retest = metadata?.mode === 'gpt-retest';
+const repeated = metadata?.mode === 'gpt-rounds';
+const retest = metadata?.mode === 'gpt-retest' || repeated;
 const workers = retest ? [6, 12] : [1, 6, 12];
 const providerIds = retest ? ['openai'] : ['openai', 'anthropic'];
+const schedule = repeated ? [[6, 12], [12, 6], [6, 12], [12, 6]] : [workers];
+const plan = schedule.flatMap((order, index) =>
+  order.map(concurrency => ({ concurrency, round: repeated ? index + 1 : undefined }))
+);
 const started = new Date(metadata?.startedAt);
 const expectedFiles = new Set(JSON.parse(manifest).map(item => item.name));
 const nonnegative = value => Number.isFinite(value) && value >= 0;
 const count = value => Number.isInteger(value) && value >= 0;
 if (metadata?.type !== 'study' || !Number.isFinite(started.valueOf()) || metadata.manifestSha256 !== hash ||
-  JSON.stringify(metadata.workers) !== JSON.stringify(workers) || metadata.files?.length !== 24 ||
+  JSON.stringify(metadata.workers) !== JSON.stringify(workers) ||
+  (repeated && JSON.stringify(metadata.schedule) !== JSON.stringify(schedule)) || metadata.files?.length !== 24 ||
   new Set(metadata.files).size !== 24 || metadata.files.some(file => !expectedFiles.has(file)) ||
   metadata.models?.length !== providerIds.length || !nonnegative(metadata.estimatedBudgetUsdPerProvider) ||
   providerIds.some(id => !metadata.models.some(model => model.provider === id && /^[a-z0-9][a-z0-9._-]*$/i.test(model.model) &&
@@ -33,9 +39,13 @@ if (prior && (metadata.models[0].model !== 'gpt-6-luna' || prior.manifestSha256 
 
 const stageRows = records.filter(row => row.type === 'stage');
 const caseRows = records.filter(row => row.type === 'case');
-const stages = workers.length * providerIds.length;
+const stages = plan.length * providerIds.length;
 if (stageRows.length !== stages || caseRows.length !== stages * metadata.files.length ||
   records.length !== 1 + stageRows.length + caseRows.length) throw new Error('Incomplete study.');
+if (repeated && stageRows.some((row, index) =>
+  row.round !== plan[index].round || row.workers !== plan[index].concurrency)) {
+  throw new Error('Observed stage order does not match the planned rounds.');
+}
 
 const quantile = (values, q) => {
   const ordered = [...values].sort((a, b) => a - b);
@@ -46,8 +56,8 @@ const rounded = value => Number(value.toFixed(10));
 const baseTotals = new Map(priorCases.map(row => [row.name, row.total]));
 const detail = [];
 const results = [];
-for (const { provider, model, price } of metadata.models) for (const concurrency of workers) {
-  const combination = row => row.provider === provider && row.workers === concurrency;
+for (const { provider, model, price } of metadata.models) for (const { concurrency, round } of plan) {
+  const combination = row => row.provider === provider && row.workers === concurrency && row.round === round;
   const [stage, duplicate] = stageRows.filter(combination);
   const found = caseRows.filter(combination);
   const files = new Map(found.map(row => [row.name, row]));
@@ -77,7 +87,7 @@ for (const { provider, model, price } of metadata.models) for (const concurrency
 
   const successful = rows.filter(row => !row.failed).length;
   results.push({
-    provider, model, workers: concurrency, files: rows.length, successful,
+    provider, model, workers: concurrency, ...(round && { round }), files: rows.length, successful,
     wallMs: stage.wallMs, p50Ms: quantile(rows.map(row => row.ms), 0.50), p95Ms: quantile(rows.map(row => row.ms), 0.95),
     peakCalls: stage.peakCalls, capacityErrors: stage.capacityErrors,
     correct: sum(rows, row => row.correct), total: sum(rows, row => row.total),
@@ -87,22 +97,33 @@ for (const { provider, model, price } of metadata.models) for (const concurrency
     input: sum(rows, row => row.input), output: sum(rows, row => row.output),
     estimatedUsd: rounded(sum(rows, row => row.usd)),
   });
-  detail.push({ provider, model, workers: concurrency, rows });
+  detail.push({ provider, model, workers: concurrency, ...(round && { round }), rows });
 }
 
 const date = retest ? new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Asia/Singapore', year: 'numeric', month: '2-digit', day: '2-digit',
 }).format(started) : started.toISOString().slice(0, 10);
 const source = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
-const directory = new URL('docs/qa/' + date + (retest ? '/benchmark-concurrency-retest/' : '/benchmark-concurrency/'), root);
+const directory = new URL('docs/qa/' + date + (
+  repeated ? '/benchmark-concurrency-rounds/' : retest ? '/benchmark-concurrency-retest/' : '/benchmark-concurrency/'
+), root);
 await mkdir(directory, { recursive: true });
 await writeFile(new URL('measurements.json', directory), JSON.stringify({
   date, engineSource: source, startedAt: started.toISOString(), manifestSha256: hash,
   estimatedBudgetUsdPerProvider: metadata.estimatedBudgetUsdPerProvider,
   ...(retest && { comparison: '../../' + priorPath + 'measurements.json' }),
+  ...(repeated && { schedule }),
   workers, models: metadata.models, results,
 }, null, 2).replace(/\n}$/, ',\n  "cases": [\n') + detail.flatMap(({ rows, ...stage }) =>
   rows.map(row => '    ' + JSON.stringify({ ...stage, ...row }))).join(',\n') + '\n  ]\n}\n');
+
+if (repeated) {
+  const { formatRounds } = await import('./playground-concurrency-rounds.mjs');
+  await writeFile(new URL('README.md', directory), formatRounds({
+    date, source, results, detail, prior, schedule, budget: metadata.estimatedBudgetUsdPerProvider,
+  }));
+  process.exit();
+}
 
 const sec = ms => (ms / 1000).toFixed(2);
 const summary = results.map(r => {
