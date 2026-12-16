@@ -7,9 +7,9 @@ On 16 December 2026 each model processed the same 100 fictional documents once i
 | Model | Expected checks matched | Exact page groups | Failed files | Calls | Mean seconds per file | Estimated USD |
 | --- | --- | --- | --- | --- | --- | --- |
 | OpenAI gpt-6-luna | 6,721 / 6,721 | 100 / 100 | 0 | 133 | 8.77 | 0.127334 |
-| Anthropic claude-haiku-5-5 | 6,721 / 6,721 | 100 / 100 | 0 | 128 | 6.66 | 0.170538 |
+| Anthropic claude-haiku-5-5 | 6,721 / 6,721 | 100 / 100 | 0 | 128 | 6.66 | 0.171538 |
 
-Each file contains one transaction. Row counts are included in reference checks. Extra fields outside the references, visual bounding boxes and real customer scan quality are unscored. The examples share product data and template structures. Results on this set cannot predict accuracy on unfamiliar suppliers. Use the separate multi-transaction suite for split decisions. Estimates use the project's token prices and exclude image generation.
+Each file contains one transaction. Row counts are included in reference checks. Extra fields outside the references, visual bounding boxes and real customer scan quality are unscored. The examples share product data and template structures. Results on this set cannot predict accuracy on unfamiliar suppliers. Use the separate multi-transaction suite for split decisions. Estimates use the project's token prices and exclude image generation. The recorded usage totals are 734,190 input and 107,829 output tokens for OpenAI and 865,512 input and 169,974 output tokens for Anthropic.
 
 ### Documents and layout coverage
 
