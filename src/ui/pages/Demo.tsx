@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Batch } from '../../contract/types';
-import { AppShell, Badge, Card, Icon, Notice, PageHeader, Spinner } from '../../ds';
+import { AppShell, Badge, Button, Card, Icon, Notice, PageHeader, Spinner } from '../../ds';
 import { useLocale } from '../../ds/locale';
 import { useMobile } from '../../ds/useMobile';
 import { DisplayControls } from '../DisplayControls';
@@ -8,11 +8,34 @@ import { createDemoDocument, fixtures } from '../demo/documents';
 import { samples } from '../demo/catalog';
 import { navItems } from '../nav';
 import type { Route } from '../useHash';
+import { SamplePreview } from './SamplePreview';
 import { SplitDemo } from './SplitDemo';
 import { Match } from './Match';
 import { Workspace } from './Workspace';
 
 export function Demo({ route }: { route: Extract<Route, { name: 'demo' }> }) {
+  const [started, setStarted] = useState(false);
+  const { t, zh } = useLocale();
+  if (!started && 'tab' in route && route.tab === 'split') {
+    return <AppShell brand="IDP Studio" right={<DisplayControls />} items={navItems('home', 0, zh)}>
+      <section className="studio-page ds-sheet">
+        <PageHeader title={t('Split deliveries and invoices','分批送货与开票')}
+          description={t('Compare two deliveries and two invoices for ten lamps on order PO-4021.', '核对采购单 PO-4021 中十盏灯的两次送货和两张发票。')} />
+        <div><Button variant="primary" onClick={() => setStarted(true)}>{t('Proceed','开始核对')}</Button></div>
+      </section>
+    </AppShell>;
+  }
+  if (!started) {
+    const selected = 'sample' in route ? route.sample : samples[0];
+    return <SamplePreview key={selected.id} selected={selected} onStart={() => {
+      if ('tab' in route && route.tab === 'workspace') location.hash = selected.href;
+      setStarted(true);
+    }} />;
+  }
+  return <DemoReview route={route} />;
+}
+
+function DemoReview({ route }: { route: Extract<Route, { name: 'demo' }> }) {
   const mobile = useMobile();
   const { t, zh } = useLocale();
   const [docs, setDocs] = useState<Batch[]>([]);

@@ -13,7 +13,7 @@ import { isSupported, pageManifest } from './pdf';
 import { flatten, type Answers, type Trial } from './playgroundCompare';
 import { dividePages, regionSource, type Layout } from './playgroundPages';
 import { modelFor, type Settings } from './settings';
-import { runWindowedExtraction } from './windowed';
+import { runWindowedExtraction, type WindowedOptions } from './windowed';
 
 export interface TestInput { file:File; expectedGroups?:number[][]; layouts?:Record<number,Layout>; documentType?:DocumentType; detected?:DocumentType; reference?:Answers; expectedCount?:number }
 
@@ -72,7 +72,7 @@ export async function sampleSuite(scans:boolean|'vendors'|'splits'|'imagegen'|'c
 
 export async function extractTrial(file:File, config:Settings, signal:AbortSignal, opts:{
   profile?:ExtractionProfile; layouts?:Record<number,Layout>; pages?:Awaited<ReturnType<typeof pageManifest>>;
-  budget?:number; stream?:StreamFn; progress?:(phase:string,done:number,total:number)=>void;
+  budget?:number; onContext?:WindowedOptions['onContext']; stream?:StreamFn; progress?:(phase:string,done:number,total:number)=>void;
 }):Promise<Trial> {
   const usage=newUsage();
   const start=performance.now();
@@ -99,7 +99,7 @@ export async function extractTrial(file:File, config:Settings, signal:AbortSigna
       signal.throwIfAborted();
       const output=await runWindowedExtraction({
         batchId:'batch_'+crypto.randomUUID(),createdAt:new Date().toISOString(),file:info,manifest,
-        settings:config,profile:located?.profile,streamFn:meteredStream(usage,meter?stream:opts.stream),
+        settings:config,onContext:opts.onContext,profile:located?.profile,streamFn:meteredStream(usage,meter?stream:opts.stream),
         signal,pageSource:source,pageGroups:opts.layouts ? groups : undefined,
         onProgress:({phase,done,total})=>opts.progress?.(phase,done,total),
       });

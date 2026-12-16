@@ -72,13 +72,35 @@ export async function installMocks(b, { baseURL, live = false } = {}) {
       await b.send('Fetch.continueRequest', { requestId: e.requestId }); return;
     }
     requests.push({ url: r.url, method: r.method, headers: r.headers, body: r.postData || '' });
-    if (!providers.has(u.hostname) || live) {
+    const lm = u.origin === 'http://127.0.0.1:1234' && ['/api/v1/models', '/v1/models', '/v1/chat/completions'].includes(u.pathname);
+    if ((!providers.has(u.hostname) && !lm) || live) {
       violations.push(`Blocked ${r.method} ${u.origin}${u.pathname}`);
       await b.send('Fetch.failRequest', { requestId: e.requestId, errorReason: 'BlockedByClient' }); return;
     }
-    const cors = [ { name: 'Access-Control-Allow-Origin', value: origin }, { name: 'Access-Control-Allow-Methods', value: 'POST, OPTIONS' }, { name: 'Access-Control-Allow-Headers', value: r.headers['Access-Control-Request-Headers'] || r.headers['access-control-request-headers'] || '*' }, { name: 'Access-Control-Allow-Credentials', value: 'true' } ];
+    const cors = [ { name: 'Access-Control-Allow-Origin', value: origin }, { name: 'Access-Control-Allow-Methods', value: 'GET, POST, OPTIONS' }, { name: 'Access-Control-Allow-Headers', value: r.headers['Access-Control-Request-Headers'] || r.headers['access-control-request-headers'] || '*' }, { name: 'Access-Control-Allow-Credentials', value: 'true' } ];
     const fulfill = (status, body, type = 'application/json') => b.send('Fetch.fulfillRequest', { requestId: e.requestId, responseCode: status, responseHeaders: [...cors, { name: 'Content-Type', value: type }], body: Buffer.from(body).toString('base64') });
     if (r.method === 'OPTIONS') { await fulfill(204, ''); return; }
+    if (r.method === 'GET' && lm && u.pathname === '/api/v1/models') {
+      await fulfill(200,JSON.stringify({models:[
+        {key:'text-only',type:'llm',capabilities:{vision:false}},
+        {key:'vision',type:'llm',capabilities:{vision:true,trained_for_tool_use:true},max_context_length:65536,
+          loaded_instances:[{id:'vision-local',config:{context_length:16384}}]},
+      ]})); return;
+    }
+    if (r.method === 'GET' && lm && u.pathname === '/v1/models') {
+      await fulfill(200,JSON.stringify({data:[{id:'vision-local'}]})); return;
+    }
+    if (lm && r.method === 'POST' && u.pathname === '/v1/chat/completions') {
+      const chunk = (delta,finish_reason) => 'data: ' + JSON.stringify({id:'local',object:'chat.completion.chunk',model:'vision-local',choices:[{index:0,delta,finish_reason}]}) + '\n\n';
+      await fulfill(200, chunk({role:'assistant',content:JSON.stringify(invoice())},null) + chunk({},'stop') + 'data: [DONE]\n\n','text/event-stream'); return;
+    }
+    if (r.method === 'GET' && u.hostname === 'api.openai.com' && u.pathname === '/v1/models') {
+      if (variant === 'invalid-key') { await fulfill(401,'{}'); return; }
+      await fulfill(200,JSON.stringify({data:[{id:'gpt-4o'},{id:'gpt-6-luna'},{id:'text-embedding-3-small'}]})); return;
+    }
+    if (r.method === 'GET' && u.hostname === 'openrouter.ai' && u.pathname === '/api/v1/models/user') {
+      await fulfill(200,JSON.stringify({data:[{id:'google/gemini-2.5-flash',architecture:{input_modalities:['image'],output_modalities:['text']},supported_parameters:['tools'],pricing:{prompt:'0.000001',completion:'0.000002'}}]})); return;
+    }
     if (variant === 'network-error' && r.method === 'POST' && u.pathname.endsWith('/responses')) { await b.send('Fetch.failRequest', { requestId: e.requestId, errorReason: 'ConnectionReset' }); return; }
     if (variant === 'rate-limit') { await fulfill(429, JSON.stringify({ error: { message: 'E2E rate limit', type: 'rate_limit_error' } })); return; }
     if (r.method === 'POST' && u.hostname === 'api.openai.com' && u.pathname === '/v1/responses') {

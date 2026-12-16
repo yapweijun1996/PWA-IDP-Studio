@@ -115,3 +115,20 @@ describe('update controller', () => {
     expect(s.activate).not.toHaveBeenCalled();
   });
 });
+
+it('checks an open foreground tab periodically, then waits for explicit activation', async () => {
+  vi.useFakeTimers();
+  try {
+    const s = setup();
+    s.options().onRegisteredSW?.('sw.js', s.registration);
+    await s.controller.check();
+    s.tick(AUTO_CHECK_INTERVAL_MS);
+    await vi.advanceTimersByTimeAsync(AUTO_CHECK_INTERVAL_MS);
+    expect(s.registration.update).toHaveBeenCalledTimes(2);
+    s.options().onNeedRefresh?.();
+    s.tick(AUTO_CHECK_INTERVAL_MS);
+    await vi.advanceTimersByTimeAsync(AUTO_CHECK_INTERVAL_MS);
+    expect(s.registration.update).toHaveBeenCalledTimes(2);
+    expect(s.activate).not.toHaveBeenCalled();
+  } finally { vi.useRealTimers(); }
+});

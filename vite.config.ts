@@ -4,7 +4,21 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
-import { version } from './package.json';
+import { version as baseVersion } from './package.json';
+import { execFileSync } from 'node:child_process';
+
+// A new package version resets the release line. Rebuilding the same commit keeps its patch.
+function releaseVersion() {
+  const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore','pipe','ignore'] }).trim();
+  try {
+    const anchor = git('log', '-1', '--first-parent', '--format=%H', '-S', `"version": "${baseVersion}"`, '--', 'package.json');
+    if (!anchor) return baseVersion;
+    const count = git('rev-list', '--first-parent', '--count', anchor + '..HEAD');
+    const [major, minor, patch] = baseVersion.split('.');
+    return [major, minor, Number(patch) + Number(count)].join('.');
+  } catch { return baseVersion; } // Source archive without Git metadata.
+}
+const version = releaseVersion();
 
 function buildId() {
   try {
@@ -77,7 +91,16 @@ export default defineConfig({
     react(),
     pdfjsAssets(),
     swaggerAssets(),
-    { name: 'build-identity', generateBundle() { this.emitFile({ type: 'asset', fileName: 'build-info.json', source: JSON.stringify({ build: BUILD }) }); } },
+    {
+      name: 'build-identity',
+      configureServer(server) {
+        server.middlewares.use(base + 'build-info.json', (_req, res) => {
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ build: BUILD, version }));
+        });
+      },
+      generateBundle() { this.emitFile({ type: 'asset', fileName: 'build-info.json', source: JSON.stringify({ build: BUILD, version }) }); },
+    },
     VitePWA({
       // User-controlled update: the new worker waits until the user clicks Update.
       registerType: 'prompt',

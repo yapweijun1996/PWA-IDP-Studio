@@ -37,3 +37,4 @@ export * from './components/ScrollTopButton';
 export * from './components/JsonTree';
 export * from './components/IssueNavigator';
 export * from './components/Disclosure';
+export * from './components/BlockingLoader';

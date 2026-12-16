@@ -13,7 +13,7 @@ The receiving system owns business decisions such as supplier matching, duplicat
 
 ## Try a demo without an API key
 
-On your first visit, choose **Explore sample workspace** (`#/demo/workspace`) or open any one of the three samples. They belong to the same order, PO-2084. Open Documents (`#/demo/documents`) to see all three or Review Queue (`#/demo/review`) for samples awaiting approval. The fictional PDFs and simulated extractions are bundled locally. No AI provider is contacted for these exercises.
+On your first visit, choose **Explore sample workspace** (`#/demo/workspace`) or open any one of the three samples. Preview the original PDF, switch between the samples, then choose **Proceed** to start the exercise. Only then does the app prepare the simulated results and show the review queue, highlights and checks. Starting once unlocks the demo workspace until exit or reload. The PDFs belong to the same order, PO-2084. Open Documents (`#/demo/documents`) to see all three or Review Queue (`#/demo/review`) for samples awaiting approval. The fictional PDFs and simulated extractions are bundled locally. No AI provider is contacted for these exercises.
 
 | Document | Route | Values to check |
 | --- | --- | --- |
@@ -31,6 +31,12 @@ The demo has its own library and queue. It never changes saved batches. Download
 ### Practice split deliveries and invoices
 
 Open **Try split deliveries and invoices** (`#/demo/split`) from the sample workspace or Three-way match. Order PO-4021 covers ten lamps. Include DO-32 to complete the 4 + 6 deliveries, then INV-52 to complete the 5 + 5 invoices. Simulate a price error to see how a two-dollar unit increase changes the total by SGD 10. Restoring the price reconciles the order. This independent exercise resets when you leave it.
+
+## Find the prepared benchmarks
+
+Open [Benchmarks](https://yapweijun1996.github.io/PWA-IDP-Studio/#/benchmarks) from Home or the sidebar. The default comparison covers 96 PrintForm PDFs and four synthetic ImageGen images per model. Pick a test document to compare just that file. **Sample benchmark** shows three complex forms and **My history** uses this browser's summaries. Browsing saved scores is free and runs no model. Reference accuracy measures checked answers only. Recorded time and estimated price depend on the test workload.
+
+To prepare a new run, choose **Open batch tests → Load 100 stress tests**. Configure a provider first. Leaving the batch for Settings can currently clear the selection. Running a batch sends files to the configured provider and may incur charges. See the [first-use E2E review](docs/qa/2026-12-16/first-use/README.md).
 
 ## Developer Playground
 
@@ -125,6 +131,17 @@ Under **Split documents**, pick a file and keep automatic grouping or enable **M
 
 **History** groups known estimated costs, file counts and provider calls by model. Reports flag files with incomplete prices or usage. Standalone OCR, unrelated jobs and in-flight cancelled files are excluded. History keeps the latest 30 model summaries in this browser, excluding file names, originals and extracted values. Delete individual summaries or export them as JSON. For custom templates, use **Save new version** and select an earlier version to review it. **Restore as new version** creates a fresh revision. **Save a copy** creates an independent template. Each custom template retains up to 20 revisions. Deleting a template also deletes its revisions.
 
+## Choose an extraction model in the PWA
+
+1. In **Settings → Connection**, choose OpenAI, Anthropic, Gemini or OpenRouter and enter the corresponding API key. After a short pause the browser requests the model list from that provider. This sends the key in a header without uploading any pages. Use **Refresh models** to check an existing key or retry. Saving settings persists the choice in this browser.
+2. The automatic selection compares estimated USD for 4,000 input and 1,000 output tokens. It ranks eligible vision models returned by the provider using the project's price table, bundled pi-ai metadata or the OpenRouter response. Rates may be stale. Actual document sizes, caching, reasoning and image charges can change the ranking. Models without verified rates stay out of automatic selection. Choose another model or enter an ID manually to override. A refresh preserves manual choices.
+3. For local inference, choose **LM Studio**. Start its local server, allow browser access for the PWA and use a vision model that supports tools. The PWA connects to `127.0.0.1` on port `1234` by default. The optional LM Studio token is separate from cloud credentials and clears when editing the port. The [native model list](https://lmstudio.ai/docs/developer/rest/list) identifies available models and loaded instances. Loaded vision models with tool support take priority. Extraction uses the selected ID at `/v1/chat/completions`. Generic OpenAI-compatible URLs remain under **Custom**.
+4. Set the loaded context length in LM Studio and refresh the list. **Context budget** can lower the application's working limit. The PWA caps it at the reported loaded context and model maximum when known, with an 8,192-token fallback when no loaded length or budget is available. This setting does not reload a model. The app reserves at most one third of the context for output, capped at 8,192 tokens and any known output limit. Small windows reduce pages per request and tool images. These heuristics cannot guarantee a dense page will fit. Increase the loaded context if needed.
+
+The extraction pipeline keeps overlapping windows for page grouping, processes long documents in smaller chunks and preserves each row's source page. It does not summarize source evidence or enable automatic conversation compaction. Demo PDFs never need a provider. These settings apply to browser extraction. The separate local API has its own configuration.
+
+**Context & paging** shows the current page range, grouping or extraction phase, output limit and peak tokens in one call against the working context budget. Input includes separately reported cache reads and writes. Totals accumulate across calls and can exceed a single context window. A dash means there is no measured usage. Check the number of measured calls before comparing totals. In the regular workspace open **Settings → Extraction history** for the last page range and counters. Browser Playground trials show the most recent file and model in the current test. Server jobs have no browser token monitor.
+
 ## Test a custom invoice in the PWA
 
 1. Configure a provider in **Settings**. The PWA uses its own browser settings. The local API keeps its server keys separate.
@@ -182,12 +199,18 @@ Open the [design gallery](docs/design/pages-v1/index.html) locally or visit `/PW
 The [usability review](docs/PWA-USABILITY.md) tracks the original findings and changes.
 See [task.md](task.md) for implementation status and independent API milestones.
 
+## PWA releases and updates
+
+The expanded workspace sidebar shows **Check for updates** with the installed version and short build ID. Its compact refresh icon and **Settings → Data & app** also check manually. The installed PWA checks on startup, at ten-minute intervals while visible, and when a tab returns to the foreground after the interval. The waiting worker reports its own candidate version. Save changes before choosing **Update now**. Installation blocks interaction with a full-screen placeholder, respects reduced motion and reloads after the new worker takes control. An activation timeout allows retry. Development uses Vite live reload and a build identity check.
+
+The release line starts at `0.2.0`. The package and lockfile store the base semantic version. Raise that base together for a new minor or major release. The Vite build adds the number of first-parent commits since the base was introduced to its patch number. With full Git history, successive main commits produce 0.2.0, 0.2.1 and 0.2.2. A rebuild of the same commit keeps its version. The release workflow fetches full history. A source archive without Git metadata falls back to the base. Inspect `build-info.json` for the generated version and build ID. The document schema has its own version.
+
 ## Using the PWA
 
 The PWA uses React, Vite and TypeScript and can be hosted on GitHub Pages. Choose an AI provider in Settings and supply its required credentials before extraction.
 Auto mode needs no template. Reviewers can customize fields and columns without editing JSON.
 
-- AI harness: `@mariozechner/pi-agent-core` + `@mariozechner/pi-ai` (browser). Providers: OpenAI / Anthropic / OpenRouter / Gemini (BYOK) and a custom OpenAI-compatible endpoint. Default models: `gpt-6-luna` (OpenAI), `claude-haiku-5-5` (Anthropic), and `unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M` for the custom endpoint (enter your server's base URL in Settings).
+- AI harness: `@mariozechner/pi-agent-core` + `@mariozechner/pi-ai` (browser). Providers: OpenAI / Anthropic / OpenRouter / Gemini (BYOK), LM Studio and a custom OpenAI-compatible endpoint. Fallback models: `gpt-6-luna` (OpenAI), `claude-haiku-5-5` (Anthropic), and `unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M` for the custom endpoint (enter your server's base URL in Settings).
 - The browser stores originals, results and settings locally (IndexedDB / localStorage). AI extraction sends page content and any required provider credentials to the selected endpoint.
 - BBoxes are drawn by the AI as read-only evidence; the canonical batch uses normalized `{x,y,width,height}` coordinates, origin top-left. Users correct values, never boxes.
 - Data uses the v2.0.0 Batch contract with decimal-string amounts, explicit issues and human reviews. All physical pages remain in the manifest; the configurable extraction limit defaults to 100 pages (1–500, set in Settings), and unprocessed pages block export.

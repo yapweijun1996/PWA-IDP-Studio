@@ -9,6 +9,10 @@ import { join } from 'node:path';
 
 const posts = mocks => mocks.requests.filter(r => r.method === 'POST' && r.url.endsWith('/responses'));
 const buttonDisabled = (b, label) => b.eval(`[...document.querySelectorAll('button')].find(e=>e.textContent.trim()===${js(label)})?.disabled`);
+async function saveConnection(b) {
+  await b.wait(`[...document.querySelectorAll('button')].some(e=>e.textContent.trim()==='Save extraction settings'&&!e.disabled)`, 'model lookup settled');
+  await click(b,'Save extraction settings');
+}
 async function home(b) { await route(b, '#/'); await b.wait('!!document.querySelector(".studio-intake")', 'Home upload controls'); }
 async function settings(b) { await route(b, '#/settings', 'Settings'); }
 async function correct(b, name, value) {
@@ -29,7 +33,7 @@ async function shell(b, live = false) {
       reason:ids.length && descriptions.every(Boolean) ? descriptions.map(d=>d.textContent.trim()).join(' ') : null,
       badge:badge?.textContent, badgeVisible:!!badge && badge.checkVisibility()};
   })`);
-  assert.deepEqual(nav.map(n => n.label), ['Home','Documents','Review Queue','Three-way match','More tools','Settings']);
+  assert.deepEqual(nav.map(n => n.label), ['Home','Documents','Review Queue','Three-way match','Benchmarks','More tools','Settings']);
   assert.deepEqual(nav.filter(n => n.disabled === 'true').map(n => n.label), []);
   assert.equal(await b.eval('!!document.querySelector("aside:not(.ds-collapsed) button[aria-expanded=true]")'), true, 'Expanded sidebar');
   for (const n of nav.filter(n => n.disabled === 'true')) {
@@ -38,7 +42,7 @@ async function shell(b, live = false) {
     assert.equal(n.badgeVisible, true, `${n.label} badge visible when expanded`);
     assert.equal(n.href, null);
   }
-  assert.deepEqual(nav.filter(n => n.href).map(n => n.href), ['#/','#/documents','#/review','#/match','#/tools','#/settings']);
+  assert.deepEqual(nav.filter(n => n.href).map(n => n.href), ['#/','#/documents','#/review','#/match','#/benchmarks','#/tools','#/settings']);
   const footer = await b.eval('document.querySelector("aside footer")?.textContent');
   assert.match(footer || '', /Version \S+ · Build \S+/);
   if (!live) assert.ok(footer.endsWith('Build e2e-1'), 'Expected deterministic build ID');
@@ -358,6 +362,7 @@ export const scenarios = [
     await b.eval(`[...document.querySelectorAll('button')].find(e => e.textContent.startsWith('agents-history.png ·')).click()`);
     await b.wait(`!!document.querySelector('ol[aria-label="Step timeline"]')`, 'step timeline');
     assert.ok(await b.eval('document.querySelectorAll("ol[aria-label=\\"Step timeline\\"] li").length > 0'));
+    await text(b,'Context & paging'); await text(b,'Peak tokens per call · 200 /');
     const outcome = await b.eval(`document.querySelector('[aria-label="Run details"] p').textContent.split(' · ')[0]`);
     await b.eval(`(() => { const e = document.querySelector('main select'); e.value = 'cancelled'; e.dispatchEvent(new Event('change', {bubbles:true})); })()`);
     await text(b, 'No runs');
@@ -875,7 +880,7 @@ export const scenarios = [
     const count = posts(mocks).length;
     const initial = await batches(b);
     await route(b, '#/demo/split', 'Split deliveries and invoices');
-    await text(b, 'Six lamps are missing'); await overflow(b);
+    await click(b, 'Proceed'); await text(b, 'Six lamps are missing'); await overflow(b);
     await click(b, 'Include DO-32 · 6 lamps', 'label'); await text(b, 'All ten arrived');
     await click(b, 'Include INV-52 · 5 × SGD 40.00', 'label');
     await text(b, 'Compared values match');
@@ -900,7 +905,9 @@ export const scenarios = [
     await text(b, '提取设置');
     assert.deepEqual(await b.eval('[document.documentElement.lang,document.documentElement.dataset.theme,document.documentElement.dataset.accent]'), ['zh-Hans','dark','teal']);
     await route(b, '#/', '欢迎使用 IDP Studio');
-    await click(b,'体验演示工作区','a'); await text(b,'演示工作区');
+    await click(b,'体验演示工作区','a'); await text(b,'选择示例 PDF');
+    await click(b,'开始核对'); await text(b,'核对发票日期');
+    await route(b, '#/demo/workspace', '演示工作区');
     await route(b, '#/demo/documents', '文件库');
     assert.equal(await b.eval('document.querySelectorAll(".sample-library a").length'), 3);
     await route(b, '#/demo/match', '三单匹配');
@@ -924,8 +931,35 @@ export const scenarios = [
     assert.equal(await b.eval('document.querySelectorAll(".compare-line[data-difference]").length'),0);
     await setProfile(b,'phone'); await overflow(b);
     await click(b,'Exit demo','a'); await text(b,'Welcome to IDP Studio');
-    await route(b, '#/demo/match', 'Three-way match'); await text(b, '5 to check');
+    await route(b, '#/demo/match', 'Choose a sample PDF'); await click(b, 'Proceed'); await text(b, 'Three-way match'); await text(b, '5 to check');
     assert.deepEqual(await batches(b),[]);
+    assert.equal(mocks.requests.length,requests);
+  } },
+  { name: 'benchmarks', async run({b,mocks}) {
+    const requests = mocks.requests.length;
+    await text(b,'100 sample forms · 2 models');
+    await b.eval('document.querySelector("main .benchmark-link").click()');
+    await text(b,'6721/6721 checks'); await text(b,'Lowest estimated cost'); await text(b,'Fastest');
+    await text(b,'8.77 s'); await text(b,'6.66 s'); await text(b,'$0.001273'); await overflow(b);
+    await b.eval(`(()=>{const select=document.querySelector('.pg-dashboard select');select.value='blue-delivery';select.dispatchEvent(new Event('change',{bubbles:true}))})()`);
+    await text(b,'25/25 checks');
+    await radio(b,'Dashboard source','sample'); await text(b,'241/241 checks');
+    await click(b,'Open batch tests','a'); await text(b,'Load 100 stress tests');
+    await overflow(b);
+    assert.equal(mocks.requests.length,requests);
+  } },
+  { name: 'sample-preview', async run({b,mocks}) {
+    const requests = mocks.requests.length;
+    await route(b, '#/demo', 'Choose a sample PDF');
+    for (const [name, id] of [['invoice','INV-1048'],['purchase order','PO-2084'],['delivery order','DO-3092']]) {
+      await click(b, 'Try demo ' + name, 'a');
+      await b.wait(`document.querySelector('figure[aria-label="${id}.pdf"] img')?.naturalWidth > 0`, 'unmarked PDF');
+      assert.equal(await b.eval(`!!document.querySelector('.ds-review-panel, aside .ds-badge, [data-testid="bbox"], [role="alert"]')`),false);
+      assert.doesNotMatch(await b.eval('document.body.innerText'), /issues? left|Approve|Simulated|Check invoice/i);
+      await overflow(b);
+    }
+    await reload(b); await text(b, 'Choose a sample PDF');
+    await click(b, 'Proceed'); await text(b, 'Issue 1 of 2'); await text(b,'DO-3092.pdf');
     assert.equal(mocks.requests.length,requests);
   } },
   { name: 'demo-invoice', async run({b,mocks}) {
@@ -934,11 +968,11 @@ export const scenarios = [
     const calls = mocks.requests.length;
     await settings(b);
     await field(b, 'OpenAI API key', '');
-    await click(b, 'Save extraction settings');
+    await saveConnection(b);
     await home(b);
     await text(b, 'Open settings');
-    await click(b, 'Try a demo', 'a'); await text(b,'Sample workspace');
-    await click(b, 'Try demo invoice', 'a');
+    await click(b, 'Try a demo', 'a'); await text(b,'Choose a sample PDF');
+    await click(b, 'Try demo invoice', 'a'); await click(b, 'Proceed');
     await text(b, 'Issue 1 of 2');
     await b.wait(`!!document.querySelector('.ds-evidence-page [data-testid="bbox"]')`, 'sample PDF rendered with date highlighted');
     assert.equal(await buttonDisabled(b, 'Approve'), true);
@@ -988,14 +1022,14 @@ export const scenarios = [
     await click(b, 'Save row'); await text(b, 'Entered by hand');
     await click(b, 'Exit demo', 'a'); await text(b, 'Workspace');
     await setProfile(b, 'phone');
-    await click(b, 'Try a demo', 'a'); await text(b,'Sample workspace');
-    await click(b, 'Try demo invoice', 'a'); await text(b, 'Issue 1 of 2');
+    await click(b, 'Try a demo', 'a'); await text(b,'Choose a sample PDF');
+    await click(b, 'Try demo invoice', 'a'); await click(b, 'Proceed'); await text(b, 'Issue 1 of 2');
     await b.wait(`document.querySelector('.ds-excerpt img')?.naturalWidth > 0`, 'phone starts with original excerpt');
     assert.equal(await b.eval(`document.querySelectorAll('tbody tr').length`), 2);
     assert.equal(await b.eval(`document.querySelector('.ds-viewer-bar button').getAttribute('aria-expanded')`), 'false');
     await click(b, 'Next issue'); await click(b, 'Use 100.00'); await overflow(b);
     await click(b, 'Save correction'); await text(b, 'Issue 1 of 1');
-    await reload(b); await text(b, 'Issue 1 of 2');
+    await reload(b); await text(b, 'Choose a sample PDF'); await click(b, 'Proceed'); await text(b, 'Issue 1 of 2');
     assert.deepEqual(await batches(b), existing, 'no demo writes to the library');
     assert.equal(mocks.requests.length, calls, 'no provider request during the demo');
   } },
@@ -1014,7 +1048,7 @@ export const scenarios = [
       await click(b, 'Save correction');
     };
     await text(b, 'Explore sample workspace');
-    await click(b, 'Try demo purchase order', 'a');
+    await click(b, 'Try demo purchase order', 'a'); await text(b, 'Choose a sample PDF'); await click(b, 'Proceed');
     await text(b, 'Issue 1 of 2');
     await correct('SGD');
     await text(b, 'Issue 1 of 1');
@@ -1050,7 +1084,7 @@ export const scenarios = [
     await switchTo('#/demo', 'INV-1048.pdf'); await text(b, 'Issue 1 of 2');
     await click(b, 'Exit demo', 'a'); await text(b, 'Explore sample workspace');
     await setProfile(b, 'phone');
-    await click(b, 'Try demo delivery order', 'a');
+    await click(b, 'Try demo delivery order', 'a'); await text(b, 'Choose a sample PDF'); await click(b, 'Proceed');
     await text(b, 'Issue 1 of 2');
     await click(b, 'Next issue');
     await b.wait(`document.querySelector('.ds-excerpt img[alt*="Quantity row 1"]')?.naturalWidth > 0`, 'phone row excerpt');
@@ -1197,8 +1231,28 @@ export const scenarios = [
     assert.equal(failed.batch.status,'failed'); assert.equal(failed.transactions.length,0); assert.ok(failed.issues.some(i=>i.rule_code==='EXTRACTION_FAILED'));
     assert.ok(await b.eval(`!!document.querySelector('main [role="alert"], main .ds-notice')`), 'Visible error notice');
   } },
+  { name: 'model-discovery', async run({b,mocks}) {
+    await settings(b);
+    await field(b,'OpenAI API key',TEST_KEY+'-new');
+    await text(b,'Lowest estimate among priced vision models');
+    assert.equal(await b.eval('document.querySelector(".settings-provider select").value'),'gpt-6-luna');
+    await b.eval(`(() => { const el=document.querySelector('.settings-provider select'); el.value='gpt-4o'; el.dispatchEvent(new Event('change',{bubbles:true})); })()`);
+    await click(b,'Refresh models'); await saveConnection(b);
+    assert.equal(await b.eval("JSON.parse(localStorage.getItem('idp-studio.settings.v1')).models.openai"),'gpt-4o');
+    mocks.setVariant('invalid-key');
+    await field(b,'OpenAI API key',TEST_KEY+'-bad'); await text(b,'Check the key or model list permissions');
+    mocks.setVariant('valid');
+    await radio(b,'AI provider','lmstudio'); await text(b,'Loaded context');
+    await field(b,'Context budget','12000'); await click(b,'Test connection'); await text(b,'Model available');
+    await saveConnection(b); await home(b); await drop(b,'local.png'); await text(b,'INV-E2E-001');
+    const calls = mocks.requests.filter(r => r.method === 'POST');
+    assert.equal(calls.length,1); assert.equal(calls[0].url,'http://127.0.0.1:1234/v1/chat/completions');
+    const body = JSON.parse(calls[0].body);
+    assert.equal(body.model,'vision-local'); assert.equal(body.max_tokens,4000);
+    assert.ok(!JSON.stringify(mocks.requests.filter(r => r.url.includes('127.0.0.1'))).includes(TEST_KEY));
+  } },
   { name: 'byok', async run({b,mocks}) {
-    await settings(b); await radio(b,'AI provider','openai'); await field(b,'OpenAI API key',TEST_KEY); await click(b,'Save extraction settings');
+    await settings(b); await radio(b,'AI provider','openai'); await field(b,'OpenAI API key',TEST_KEY); await saveConnection(b);
     await home(b); await drop(b,'byok.png'); await text(b,'INV-E2E-001');
     const r=posts(mocks)[0]; assert.equal(new URL(r.url).hostname,'api.openai.com');
     assert.ok(Object.entries(r.headers).some(([k,v])=>k.toLowerCase()==='authorization'&&v===`Bearer ${TEST_KEY}`));
@@ -1206,7 +1260,7 @@ export const scenarios = [
     await reload(b);
     const stored=await b.eval(`(async()=>{const names=await indexedDB.databases();const values=[];for(const {name} of names){await new Promise((resolve,reject)=>{const r=indexedDB.open(name);r.onerror=()=>reject(r.error);r.onsuccess=()=>{const d=r.result;const stores=[...d.objectStoreNames];if(!stores.length){d.close();resolve();return}const t=d.transaction(stores,'readonly');for(const s of stores){const q=t.objectStore(s).getAll();q.onsuccess=()=>values.push(q.result)}t.oncomplete=()=>{d.close();resolve()};t.onerror=()=>reject(t.error)}})}return JSON.stringify(values)})()`);
     assert.ok(!stored.includes(TEST_KEY),'Key absent from all IndexedDB stores');
-    await settings(b); await field(b,'OpenAI API key',''); await click(b,'Save extraction settings'); await home(b); const count=mocks.requests.length;
+    await settings(b); await field(b,'OpenAI API key',''); await saveConnection(b); await home(b); const count=mocks.requests.length;
     await text(b,'Connect a provider before extraction.');
     await drop(b,'missing-key.png',undefined,{expectProcessed:false});
     await text(b,'key in Settings first');
@@ -1215,18 +1269,18 @@ export const scenarios = [
     assert.equal(mocks.requests.length,count,'Missing key sends no request');
     assert.ok(!(await batches(b)).some(v=>v.source_files[0].filename==='missing-key.png'),'Missing configuration creates no failed batch');
     await click(b,'Open settings','a'); await text(b,'Save extraction settings');
-    await field(b,'OpenAI API key',TEST_KEY); await click(b,'Save extraction settings');
+    await field(b,'OpenAI API key',TEST_KEY); await saveConnection(b);
     await click(b,'Return to upload','a'); await text(b,'missing-key.png');
-    assert.equal(mocks.requests.length,count,'Setup never sends pending files automatically');
+    assert.ok(mocks.requests.slice(count).every(r => ['OPTIONS','GET'].includes(r.method) && new URL(r.url).pathname === '/v1/models' && !r.body),'Only model discovery is allowed before confirming extraction');
     await click(b,'Start extraction'); await text(b,'INV-E2E-001');
     assert.ok((await batches(b)).some(v=>v.source_files[0].filename==='missing-key.png'),'Pending file processed after confirmation');
     // Exercise the second provider's HTTP failure without spending or synthetic successful data.
-    await settings(b); await radio(b,'AI provider','openrouter'); await field(b,'OpenRouter API key','sk-e2e-openrouter-not-real'); await click(b,'Save extraction settings'); mocks.setVariant('rate-limit'); await home(b); await drop(b,'rate-limited.png'); await text(b,'E2E rate limit');
+    await settings(b); await radio(b,'AI provider','openrouter'); await field(b,'OpenRouter API key','sk-e2e-openrouter-not-real'); await saveConnection(b); mocks.setVariant('rate-limit'); await home(b); await drop(b,'rate-limited.png'); await text(b,'E2E rate limit');
     assert.ok(mocks.requests.some(r=>r.method==='POST'&&new URL(r.url).hostname==='openrouter.ai'));
     assert.equal((await batches(b)).find(v=>v.source_files[0].filename==='rate-limited.png').batch.status,'failed');
   } },
   { name: 'evaluation', async run({b,mocks}) {
-    await settings(b); await radio(b,'AI provider','openai'); await field(b,'OpenAI API key',TEST_KEY); await click(b,'Save extraction settings');
+    await settings(b); await radio(b,'AI provider','openai'); await field(b,'OpenAI API key',TEST_KEY); await saveConnection(b);
     await route(b,'#/evaluation','Evaluation');
     await b.wait(`[...document.querySelectorAll('button')].some(x=>/Start run \\(\\d+ cases\\)/.test(x.textContent)&&!x.disabled)`,'start button ready');
     await field(b,'Only the first N cases','2'); await click(b,'Start run (2 cases)');
@@ -1242,7 +1296,7 @@ export const scenarios = [
     await click(b,'Delete'); await text(b,'No runs yet.');
   } },
   { name: 'evaluation-leaderboard', async run({b}) {
-    await settings(b); await radio(b,'AI provider','openai'); await field(b,'OpenAI API key',TEST_KEY); await click(b,'Save extraction settings');
+    await settings(b); await radio(b,'AI provider','openai'); await field(b,'OpenAI API key',TEST_KEY); await saveConnection(b);
     await route(b,'#/evaluation','Evaluation');
     await b.wait(`[...document.querySelectorAll('button')].some(x=>/Start run \\(\\d+ cases\\)/.test(x.textContent)&&!x.disabled)`,'start button ready');
     await field(b,'Only the first N cases','1');
@@ -1259,7 +1313,7 @@ export const scenarios = [
     await text(b,'$0.00'); // gpt-6-luna has a built-in price recorded with the run (mock tokens are tiny), so a dollar cost is shown; gpt-other has none and shows a dash
   } },
   { name: 'evaluation-own-documents', async run({b,mocks}) {
-    await settings(b); await radio(b,'AI provider','openai'); await field(b,'OpenAI API key',TEST_KEY); await click(b,'Save extraction settings');
+    await settings(b); await radio(b,'AI provider','openai'); await field(b,'OpenAI API key',TEST_KEY); await saveConnection(b);
     await home(b); await drop(b,'mine.png'); await text(b,'INV-E2E-001');
     await route(b,'#/evaluation','Evaluation'); await text(b,'My documents');
     // Not approved yet: the document is listed but cannot be picked, and the page says why.
@@ -1289,7 +1343,7 @@ export const scenarios = [
     assert.equal((await batches(b)).filter(v=>v.source_files[0].filename==='IMG_0454.png').length,1,'retry reuses the stored original, no duplicate');
   } },
   { name: 'page-limit', async run({b}) {
-    await settings(b); await click(b, 'Extraction options'); await field(b,'Maximum pages per extraction','12'); await click(b,'Save extraction settings'); await home(b);
+    await settings(b); await click(b, 'Extraction options'); await field(b,'Maximum pages per extraction','12'); await saveConnection(b); await home(b);
     await drop(b,'limited.pdf',makePDF(25).toString('base64'));
     const batch=(await batches(b)).find(v=>v.source_files[0].filename==='limited.pdf');
     checkEnvelope(batch);
@@ -1299,7 +1353,7 @@ export const scenarios = [
     assert.ok(batch.issues.some(i=>i.rule_code==='PAGE_LIMIT_EXCEEDED'&&i.severity==='blocking'&&i.status==='open'));
     assert.equal(await buttonDisabled(b,'Approve'),true);
     await click(b,'JSON'); assert.equal(await buttonDisabled(b,'Download JSON'),true);
-    await settings(b); await click(b, 'Extraction options'); await field(b,'Maximum pages per extraction','25'); await click(b,'Save extraction settings');
+    await settings(b); await click(b, 'Extraction options'); await field(b,'Maximum pages per extraction','25'); await saveConnection(b);
     await route(b,`#/doc/${batch.batch.batch_id}`,'limited.pdf'); await click(b,'Retry extraction');
     const next=await until(async()=>{const v=(await batches(b)).find(x=>x.batch.batch_id===batch.batch.batch_id);return v&&v.pages.filter(p=>p.status==='classified').length===25&&v;},'retry completed',120000);
     assert.equal(next.pages.filter(p=>p.status==='classified').length,25);
@@ -1388,9 +1442,9 @@ export const scenarios = [
         await b.wait(`!!document.querySelector('[aria-label="Collapse sidebar"]')`,'desktop sidebar');
         const expandedY=await b.eval(`document.querySelector('.ds-sidebar-header button').getBoundingClientRect().y`);
         await click(b,'Collapse sidebar');
-        assert.equal(await b.eval(`(()=>{const s=document.querySelector('aside'),h=s.querySelector('.ds-sidebar-header'),n=s.querySelector('nav'),a=n.querySelector('a'),r=s.getBoundingClientRect(),i=a.querySelector('svg').getBoundingClientRect();return r.width>=64 && r.width<=72 && n.getBoundingClientRect().top-h.getBoundingClientRect().bottom>=8 && Math.abs((i.left+i.right)/2-(r.left+r.right)/2)<2 && !!s.querySelector('[aria-label="Version information"]') && document.documentElement.scrollWidth<=innerWidth})()`),true,`Collapsed alignment at ${width}`);
+        assert.equal(await b.eval(`(()=>{const s=document.querySelector('aside'),h=s.querySelector('.ds-sidebar-header'),n=s.querySelector('nav'),a=n.querySelector('a'),r=s.getBoundingClientRect(),i=a.querySelector('svg').getBoundingClientRect();return r.width>=64 && r.width<=72 && n.getBoundingClientRect().top-h.getBoundingClientRect().bottom>=8 && Math.abs((i.left+i.right)/2-(r.left+r.right)/2)<2 && !!s.querySelector('footer button[aria-label^="Check for updates · Version "]') && document.documentElement.scrollWidth<=innerWidth})()`),true,`Collapsed alignment at ${width}`);
         assert.equal(await b.eval(`document.querySelector('.ds-sidebar-header button').getBoundingClientRect().y`),expandedY,'Toggle position stays stable');
-        await b.eval(`document.querySelector('[aria-label="Version information"]').focus()`);
+        await b.eval(`document.querySelector('footer button[aria-label^="Check for updates · Version "]').focus()`);
         await b.wait(`!!document.querySelector('footer [role="tooltip"]')`,'version focus tooltip');
         await click(b,'Expand sidebar');
       }
@@ -1425,11 +1479,13 @@ export const scenarios = [
     await pwa(b); await reload(b); await b.wait('!!navigator.serviceWorker.controller','controlled build A'); await text(b,'Build e2e-1');
     await buildApp('e2e-2',buildB); server.setRoot(buildB); const initial=b.navigations;
     await b.eval('navigator.serviceWorker.getRegistration().then(r=>r.update()).then(()=>true)'); await text(b,'A newer version is available'); assert.equal(b.navigations,initial,'No automatic update reload'); await text(b,'Build e2e-1');
+    await text(b,'A newer version is available · v0.');
+    await b.wait('document.querySelector("aside footer button").innerText.includes("Update now · v")','sidebar update version');
     const promptQuietUntil=Date.now()+3000;
     await until(()=>{assert.equal(b.navigations,initial,'No automatic update reload while prompt waits');return Date.now()>=promptQuietUntil},'update prompt navigation stability',6000);
     await b.send('Page.addScriptToEvaluateOnNewDocument',{source:`sessionStorage.setItem('e2eReloads',String(Number(sessionStorage.getItem('e2eReloads')||0)+1))`});
-    await b.eval(`(()=>{const o=new MutationObserver(()=>{const loader=[...document.querySelectorAll('[role="status"]')].find(e=>e.textContent.includes('Updating IDP Studio'));if(loader?.getClientRects().length&&getComputedStyle(loader).visibility!=='hidden')sessionStorage.setItem('e2eOverlay','seen')});o.observe(document.body,{subtree:true,childList:true,characterData:true})})()`);
-    await click(b,'Update now'); await text(b,'Build e2e-2'); assert.equal(await b.eval('sessionStorage.getItem("e2eOverlay")'),'seen','Updating loader observed before navigation');
+    await b.eval(`(()=>{const o=new MutationObserver(()=>{const loader=[...document.querySelectorAll('[role="status"]')].find(e=>e.textContent.includes('Updating IDP Studio'));const modal=loader?.closest('.update-loader[aria-modal=true]');if(modal&&modal.offsetWidth>=innerWidth&&modal.offsetHeight>=innerHeight&&modal.querySelector('.update-placeholder')&&getComputedStyle(loader).visibility!=='hidden')sessionStorage.setItem('e2eOverlay','seen')});o.observe(document.body,{subtree:true,childList:true,characterData:true})})()`);
+    await b.eval('document.querySelector("aside footer button").click()'); await text(b,'Build e2e-2'); assert.equal(await b.eval('sessionStorage.getItem("e2eOverlay")'),'seen','Updating loader observed before navigation');
     await b.wait('navigator.serviceWorker.getRegistration().then(r=>!!r?.active&&!r.waiting&&!r.installing)','updated worker settled'); await settled(b);
     const quietUntil=Date.now()+2000;
     await until(()=>{assert.equal(b.navigations-initial,1,'No update reload loop');return Date.now()>=quietUntil},'post-update navigation stability',5000);
@@ -1437,6 +1493,8 @@ export const scenarios = [
   } },
   { name: 'settings-updates', async run({b,server,buildApp,buildB}) {
     await pwa(b); await reload(b); await b.wait('!!navigator.serviceWorker.controller','controlled build A'); await settings(b);
+    await b.eval('document.querySelector("aside footer button").click()');
+    await text(b,'Up to date · Check again');
     await click(b,'Data & app'); await text(b,'Version 0.'); await text(b,'Build e2e-1'); await click(b,'Check for updates');
     await b.wait(`document.querySelector('[data-update-phase]')?.dataset.updatePhase==='ready'&&document.querySelector('[data-update-phase]').innerText.includes('latest version')`,'up-to-date status after check');
     assert.equal(await b.eval(`[...document.querySelectorAll('button')].some(e=>e.textContent.trim()==='Update now')`),false,'No Update now when already current');

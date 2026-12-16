@@ -8,7 +8,7 @@ import { Tooltip } from './Tooltip';
 import { useModalFocus } from './useModalFocus';
 import { useMobile } from '../useMobile';
 export interface SidebarItem { href: string; label: string; icon: IconName; section?: string; active?: boolean; disabled?: boolean; reason?: string; count?: number }
-export interface SidebarProps { id?: string; items: readonly SidebarItem[]; footer?: ReactNode; mobileOpen?: boolean; onMobileClose?: () => void; compactByDefault?: boolean; collapsed?: boolean; onToggle?: () => void; onCollapsedChange?: (collapsed: boolean) => void }
+export interface SidebarProps { id?: string; items: readonly SidebarItem[]; footer?: ReactNode | ((rail: boolean) => ReactNode); mobileOpen?: boolean; onMobileClose?: () => void; compactByDefault?: boolean; collapsed?: boolean; onToggle?: () => void; onCollapsedChange?: (collapsed: boolean) => void }
 /** Desktop rail persists independently of routes; phone navigation is a modal drawer. */
 export function Sidebar({ id, items, footer, mobileOpen = false, onMobileClose, compactByDefault = false, collapsed: controlledCollapsed, onToggle, onCollapsedChange }: SidebarProps) {
   const { t } = useLocale();
@@ -73,7 +73,7 @@ export function Sidebar({ id, items, footer, mobileOpen = false, onMobileClose, 
             {rail || item.disabled ? <Tooltip text={item.disabled ? `${item.label}: ${reason}` : `${item.label}${rail && item.count !== undefined ? ` (${item.count})` : ''}`}>{content}</Tooltip> : content}
           </Fragment>;
         })}</nav>
-        {footer && <footer>{rail ? <Tooltip text={footer}><span className="ds-sidebar-version" tabIndex={0} role="img" aria-label="Version information"><Icon name="info" /></span></Tooltip> : footer}</footer>}
+        {footer && <footer>{typeof footer === 'function' ? footer(rail) : rail ? <Tooltip text={footer}><span className="ds-sidebar-version" tabIndex={0} role="img" aria-label="Version information"><Icon name="info" /></span></Tooltip> : footer}</footer>}
       </aside>
     </>
   );

@@ -1,3 +1,4 @@
+import { extractionMonitor, type ContextStats } from '../extractionMonitor';
 import { describe, expect, it } from 'vitest';
 import { createAssistantMessageEventStream, type AssistantMessage } from '@mariozechner/pi-ai';
 import type { StreamFn } from '@mariozechner/pi-agent-core';
@@ -27,4 +28,17 @@ describe('meteredStream', () => {
     await Promise.resolve();
     expect(usage).toEqual({ input: 0, output: 0, requests: 1 });
   });
+});
+
+it('keeps peak context separate from totals and preserves the billing meter', async () => {
+  const usage = newUsage();
+  const message = reply(10, 5);
+  message.usage.cacheRead = 90;
+  message.usage.cacheWrite = 20;
+  const stats: ContextStats[] = [];
+  const monitor = extractionMonitor(3, s => stats.push(s), meteredStream(usage, base(message)));
+  const stream = monitor.watch('extracting', [2,3]);
+  for (let i = 0; i < 2; i++) await (await stream({contextWindow:8000, maxTokens:2000} as never, {messages:[]}, {})).result();
+  expect(stats.at(-1)).toEqual({phase:'extracting',first:2,last:3,pages:3,budget:8000,outputLimit:2000,calls:2,measured:2,input:240,output:10,peak:125});
+  expect(usage).toEqual({input:240,output:10,requests:2});
 });

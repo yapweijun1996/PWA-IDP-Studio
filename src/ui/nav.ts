@@ -18,7 +18,8 @@ export function navItems(active: string, count: number, zh = false): SidebarItem
     { href: prefix + '/match', label: zh ? '三单匹配' : 'Three-way match', icon: 'collection', active: ['match','demo-match','demo-split'].includes(active) },
     ...demo ? [{ href: '#/', label: zh ? '返回首页' : 'Back to Home', icon: 'close' as const, section: zh ? '演示' : 'Demo' }]
       : [
-        { href: '#/tools', label: zh ? '更多工具' : 'More tools', section: zh ? '偏好与工具' : 'Manage', icon: 'sliders' as const, active: advanced },
+        { href: '#/benchmarks', label: zh ? '基准测试' : 'Benchmarks', section: zh ? '偏好与工具' : 'Manage', icon: 'ledger' as const, active: active === 'benchmarks' || active === 'batch-tests' },
+        { href: '#/tools', label: zh ? '更多工具' : 'More tools', icon: 'sliders' as const, active: advanced },
         { href: '#/settings', label: zh ? '设置' : 'Settings', icon: 'settings' as const, active: active === 'settings' || active === 'agents' },
       ],
   ];

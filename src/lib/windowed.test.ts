@@ -1,3 +1,4 @@
+import type { ContextStats } from './extractionMonitor';
 import { expect, it } from 'vitest';
 import { fakeStream } from './fakeStream';
 import { runWindowedExtraction } from './windowed';
@@ -30,4 +31,30 @@ it('extracts five documents with absolute evidence and valid progress snapshots'
   expect(calls).toBe(8);
   await runWindowedExtraction({ ...opts, plan: result.plan, results: result.results });
   expect(calls).toBe(8);
+});
+
+it('keeps all rows and absolute page references with a small LM Studio context', async () => {
+  const events: ContextStats[] = [];
+  const windows = [[1,2],[2,3]].map(pages => JSON.stringify({ pages: pages.map(p => decision(p, p === 1)) }));
+  const chunks = [1,2,3].map(page => JSON.stringify({
+    document_type: 'unknown', fields: [], line_items: [{description: 'Item ' + page,
+      amount: {value:'12.00',page,bbox:[100,100,200,200],confidence:1}}],
+  }));
+  const result = await runWindowedExtraction({
+    batchId:'local', createdAt:'2026-12-16T00:00:00Z',
+    file:{file_id:'local', filename:'three.pdf', media_type:'application/pdf', sha256:'b'.repeat(64),size:10},
+    manifest:[1,2,3].map(page_number=>({page_number,width:10,height:10})),
+    settings:{provider:'lmstudio',models:{lmstudio:'vision'},keys:{},maxPages:3,lmContext:12000},
+    pageSource:{pageCount:3, async render(page) {return {page,width:10,height:10,data:'AAAA',mimeType:'image/jpeg'};},
+      async textItems(){return [];}, async dispose(){}},
+    onContext: stats => events.push(stats), streamFn:fakeStream([...windows,...chunks]),
+  });
+  expect(events.map(s=>[s.phase,s.first,s.last])).toEqual([
+    ['segmenting',1,2],['segmenting',2,3],['extracting',1,1],['extracting',2,2],['extracting',3,3],
+  ]);
+  expect(events.at(-1)).toMatchObject({calls:5,measured:0,budget:12000,pages:3});
+  expect(result.plan.windows.map(w=>w.pages)).toEqual([[1,2],[2,3]]);
+  expect(result.results[0].output?.line_items.map(row=>row.description)).toEqual(['Item 1','Item 2','Item 3']);
+  expect(result.results[0].output?.rowEvidence?.map(e=>[e.row,e.page])).toEqual([[0,1],[1,2],[2,3]]);
+  expect(validateBatch(result.batch).ok).toBe(true);
 });

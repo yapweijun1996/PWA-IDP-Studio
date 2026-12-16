@@ -1,3 +1,4 @@
+import type { ContextStats } from './extractionMonitor';
 import type { DocumentRecord } from './types';
 import type { Batch } from '../contract/types';
 import type { SegmentPlan, SegmentResult } from './windowed';
@@ -8,6 +9,7 @@ import type { PrivateSet } from './eval/privateSets';
 export interface RunTrace {
   id: string; batchId: string; filename: string; provider: string; model: string; mode: string;
   started: number; ended: number; segmentationWindows: number; documentsExtracted: number; documentsFailed: number;
+  context?: ContextStats;
   steps: AgentStep[]; outcome: 'validated' | 'review_required' | 'failed' | 'cancelled'; error: string;
 }
 
@@ -119,7 +121,10 @@ export async function listRuns(): Promise<RunTrace[]> {
 
 /** Explicit projection prevents page images, extracted values and tool output from entering history. */
 export async function putRun(run: RunTrace): Promise<void> {
+  const c = run.context;
   const compact: RunTrace = {
+    context: c && { phase: c.phase, first: c.first, last: c.last, pages: c.pages, budget: c.budget, outputLimit: c.outputLimit,
+      calls: c.calls, measured: c.measured, input: c.input, output: c.output, peak: c.peak },
     id: run.id, batchId: run.batchId, filename: run.filename.slice(0, 256), provider: run.provider, model: run.model, mode: run.mode.slice(0, 120),
     started: run.started, ended: run.ended, segmentationWindows: run.segmentationWindows,
     documentsExtracted: run.documentsExtracted, documentsFailed: run.documentsFailed,

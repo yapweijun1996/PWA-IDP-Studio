@@ -3,10 +3,10 @@ import { useEffect, useState } from 'react';
 
 const demoTabs = ['workspace', 'documents', 'review', 'match', 'split'] as const;
 export type DemoTab = typeof demoTabs[number];
-export type Route = { name: 'home' | 'documents' | 'review' | 'settings' | 'tools' | 'jobs' | 'playground' | 'match' | 'design' | 'notfound' | 'labels' | 'templates' | 'explorer' | 'agents' | 'validation' | 'evaluation' } | { name: 'demo'; sample: Sample } | { name: 'demo'; tab: DemoTab } | { name: 'doc'; id: string; transactionId?: string };
+export type Route = { name: 'home' | 'documents' | 'review' | 'settings' | 'tools' | 'jobs' | 'playground' | 'match' | 'design' | 'notfound' | 'labels' | 'templates' | 'explorer' | 'agents' | 'validation' | 'evaluation' | 'benchmarks' | 'batch-tests' } | { name: 'demo'; sample: Sample } | { name: 'demo'; tab: DemoTab } | { name: 'doc'; id: string; transactionId?: string };
 
 /** Studio pages: hash segment -> route name. */
-export const STUDIO_ROUTES: Record<string, 'labels' | 'templates' | 'explorer' | 'agents' | 'validation' | 'evaluation'> = { 'label-studio': 'labels', templates: 'templates', 'json-explorer': 'explorer', 'ai-agents': 'agents', validation: 'validation', evaluation: 'evaluation' };
+export const STUDIO_ROUTES: Record<string, 'labels' | 'templates' | 'explorer' | 'agents' | 'validation' | 'evaluation' | 'benchmarks' | 'batch-tests'> = { benchmarks: 'benchmarks', 'batch-tests': 'batch-tests', 'label-studio': 'labels', templates: 'templates', 'json-explorer': 'explorer', 'ai-agents': 'agents', validation: 'validation', evaluation: 'evaluation' };
 
 export function parse(hash: string): Route {
   if (hash === '' || hash === '#' || hash === '#/') return { name: 'home' };

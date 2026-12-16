@@ -1,6 +1,6 @@
 import { Agent, type AgentEvent, type StreamFn } from '@mariozechner/pi-agent-core';
 import { streamSimple, createAssistantMessageEventStream, type AssistantMessage } from '@mariozechner/pi-ai';
-import { apiKeyFor, buildModel } from './providers';
+import { apiKeyFor, buildModel, extractionLimits } from './providers';
 import type { RenderedPage } from './pdf';
 import type { Settings } from './settings';
 import { dateHint, modelFor } from './settings';
@@ -132,7 +132,7 @@ Read table headings and all visible data rows in order, even for nonfinancial ta
   const wanted = opts.missingHeaders?.length ? ` These header fields are still empty after the earlier pages: ${opts.missingHeaders.join(', ')}. If a value for one of them is printed on these pages (a grand total is usually printed on the last page), return it with its evidence; otherwise leave it out.` : '';
   const continuation = opts.continuation ? `\nEarlier pages of this same document were already processed. Return only rows and fields found on these pages; use null/[] otherwise. Do not repeat earlier header data or rows.${wanted}` : '';
   const agent = new Agent({
-    initialState: { systemPrompt: SYSTEM_PROMPT + dateHint(settings) + TOOL_PROMPT + targeted + continuation, model, tools: createExtractionTools({ source, submit, maxImages: opts.maxToolImages ?? config.toolImages, enabled: config.tools, decoder: opts.decoder }) },
+    initialState: { systemPrompt: SYSTEM_PROMPT + dateHint(settings) + TOOL_PROMPT + targeted + continuation, model, tools: createExtractionTools({ source, submit, maxImages: opts.maxToolImages ?? Math.min(config.toolImages, extractionLimits(settings).toolImages), enabled: config.tools, decoder: opts.decoder }) },
     toolExecution: 'sequential',
     streamFn: (requestModel, context, options) => {
       if (!stopped && !output) return (opts.streamFn ?? streamSimple)(requestModel, context, options);

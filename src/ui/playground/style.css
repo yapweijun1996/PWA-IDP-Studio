@@ -266,3 +266,13 @@
 .pg-flow:has(.pg-board) { grid-template-columns: minmax(0,1fr); }
 .pg-flow:has(.pg-board) ol { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap: var(--space-2); }
 .pg-flow:has(.pg-board) li + li::before { display: none; }
+.benchmark-link {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-3) var(--space-4); border: var(--line) solid var(--divider);
+  border-radius: var(--radius-lg); background: var(--surface); text-decoration: none;
+}
+.benchmark-link:hover { border-color: var(--primary); }
+.benchmark-link span { flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); }
+.benchmark-link small { color: var(--muted); font-size: var(--font-sm); }
+.pg-dashboard .ds-field { min-width: 0; max-width: 100%; }
+.pg-metrics b { color: var(--primary); font-size: var(--font-sm); }

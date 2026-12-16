@@ -5,6 +5,7 @@ import { cacheNames } from 'workbox-core';
 import { requireBuildIdentity } from './lib/installIntegrity';
 
 declare const self: ServiceWorkerGlobalScope;
+declare const __APP_VERSION__: string;
 declare const __BUILD_ID__: string;
 declare const __PRECACHE_ID__: string;
 const BUILD = __BUILD_ID__;
@@ -46,5 +47,6 @@ registerRoute(new NavigationRoute(precache.createHandlerBoundToURL(`${base}index
   denylist: [/\/api-docs(?:\/|$)/],
 }));
 self.addEventListener('message', event => {
+  if (event.data?.type === 'GET_VERSION') event.ports[0]?.postMessage({ version: __APP_VERSION__, build: BUILD });
   if (event.data?.type === 'SKIP_WAITING') event.waitUntil(self.skipWaiting());
 });

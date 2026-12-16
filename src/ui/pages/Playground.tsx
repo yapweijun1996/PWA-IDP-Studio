@@ -32,6 +32,7 @@ import { dividePages, groupLabels, type Layout } from '../../lib/playgroundPages
 import { loadProfiles, profileVersions, saveProfiles, uniqueProfileName, validateProfile } from '../../lib/profiles';
 import { recipientFor, setupProblem } from '../../lib/providers';
 import { modelFor, type Settings } from '../../lib/settings';
+import { ContextMonitor, type ContextStats } from '../ContextMonitor';
 import { Results } from '../playground/Inspector';
 import { SchemaBuilder } from '../playground/SchemaBuilder';
 import { Source } from '../playground/Source';
@@ -39,13 +40,13 @@ import '../playground/style.css';
 
 
 type Original = {file:File; pages:Awaited<ReturnType<typeof pageManifest>>};
-export function Playground({settings:browser,session,connect}: {settings:Settings} & Connection) {
+export function Playground({settings:browser,session,connect,initialMode,onBusy}: {settings:Settings;initialMode:string;onBusy:(busy:boolean)=>void} & Connection) {
   const [local,setLocal]=useState(!!session);
   const [caps,setCaps]=useState<Capabilities>();
   const [options,setOptions]=useState<LocalOptions>({selection:'auto',retries:1,budget:''});
   const {t} = useLocale();
   const online = useOnlineStatus();
-  const [mode, setMode] = useState('single');
+  const [mode, setMode] = useState(initialMode);
   const [entries,setEntries]=useState(historyEntries);
   const [storageError,warn]=useState(false);
   const recent=useRef(entries);
@@ -84,6 +85,7 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
   const [other, otherProvider] = useState<ProviderId>(settings.provider==='openai' ? 'anthropic' : 'openai');
   const second = {...settings,provider:other===settings.provider ? (settings.provider==='openai'?'anthropic':'openai') as ProviderId : other};
   const [error, fail] = useState('');
+  const [context,setContext]=useState<ContextStats>();
   const [status, report] = useState('');
   const [busy, setBusy] = useState(false);
   const active = useRef<AbortController | null>(null);
@@ -105,6 +107,7 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
   },[session,local]);
   const limit = manifest.length > settings.maxPages;
   const canRun = ready && !busy && !!file && !limit;
+  useEffect(()=>{onBusy(busy);return ()=>onBusy(false);},[busy,onBusy]);
   useEffect(()=>()=>active.current?.abort(),[]);
   useEffect(()=>{
     setPreview(undefined);
@@ -121,6 +124,7 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
     return ()=>{ live=false; };
   },[file,page]);
   function invalidate() {
+    setContext(undefined);
     setTrials([]); result(undefined); report(''); fail('');
     if (tab==='result') show('schema');
   }
@@ -174,7 +178,7 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
   async function runBatch(items:TestInput[], update:(rows:TestResult[],batch?:Batch)=>void, batchLimit?:number) {
     if (active.current || !items.length || !ready) return;
     const ctrl=new AbortController();
-    active.current=ctrl; setBusy(true); fail('');
+    active.current=ctrl; setBusy(true); setContext(undefined); fail('');
     const rows:TestResult[]=[];
     try {
       for (const item of items) {
@@ -190,7 +194,7 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
         }
         const budget=remaining===undefined ? options.budget : String(Math.min(remaining,cap??Infinity));
         const trial=local ? await localTrial(session!,item.file,choice!,{...options,selection:choice!.provider,budget},ctrl.signal,{profile,layouts:item.layouts})
-          : await extractTrial(item.file,settings,ctrl.signal,{profile,layouts:item.layouts,budget:remaining});
+          : await extractTrial(item.file,settings,ctrl.signal,{profile,onContext:setContext,layouts:item.layouts,budget:remaining});
         ctrl.signal.throwIfAborted();
         rows.push(testResult(item.file.name,trial,item.reference,item.expectedCount,type,item.layouts?undefined:item.expectedGroups));
         update([...rows],trial.batch);
@@ -213,7 +217,7 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
     const ctrl = new AbortController();
     active.current = ctrl;
     const signal = ctrl.signal;
-    setBusy(true); fail('');
+    setBusy(true); setContext(undefined); fail('');
     report(ocrOnly ? t('Reading page…','正在识别文字…') : t('Extracting…','正在提取…'));
     if (!ocrOnly) { setTrials([]); result(undefined); log([]); show(sandbox?'api':compare?'compare':'schema'); }
     const streamFor = (config:Settings) => inspectStream(config,ocrOnly ? 'OCR · '+page : t('Extraction','提取'),call=>{
@@ -239,7 +243,7 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
             compare ? {...options,selection:config.provider}:policy,signal,{
               profile,layouts:manual?layouts:undefined,inspect:call=>log(old=>[...old.slice(-29),call]),
             }) : await extractTrial(file.file,config,signal,{
-            pages:file.pages, layouts:manual ? layouts : undefined, profile, stream:streamFor(config),
+            onContext:setContext, pages:file.pages, layouts:manual ? layouts : undefined, profile, stream:streamFor(config),
             progress:(phase,done,total)=>report(model+' · '+(phase==='segmenting'?t('Grouping pages','正在分组'):t('Extracting','正在提取'))+' '+done+'/'+total),
           });
           signal.throwIfAborted();
@@ -338,7 +342,7 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
       actions={busy ? <Button onClick={()=>active.current?.abort()} disabled={!active.current}>{t('Cancel','取消')}</Button> :
       mode==='single' && !!file && <Button variant="primary" disabled={!canRun || !!errors.length} onClick={()=>void run(false)}>{t('Run extraction','运行提取')}</Button>}/>
     <div className="pg-toolbar">
-    <Segmented label={t('Test mode','测试模式')} value={mode} onChange={next=>{setMode(next);report('');fail('');}}
+    <Segmented label={t('Test mode','测试模式')} value={mode} onChange={next=>{setMode(next);setContext(undefined);report('');fail('');}}
       options={[{value:'single',label:t('Single file','单文件'),disabled:busy},
         {value:'workflow',label:t('Workflow','工作流'),disabled:busy},
         {value:'batch',label:t('Batch tests','批量测试'),disabled:busy},{value:'accuracy',label:t('Accuracy','准确率'),disabled:busy},
@@ -366,6 +370,7 @@ export function Playground({settings:browser,session,connect}: {settings:Setting
     {(mode==='single'||mode==='workflow') && limit && <Notice tone="warning">{t('Pages including split parts exceed the configured limit of ','含分区的页数超出设置上限 ')+settings.maxPages}</Notice>}
     {error && <Notice tone="error">{error}</Notice>}
     {status && <Notice>{status}</Notice>}
+    {processing && !local && context && <ContextMonitor stats={context} />}
     {mode==='history' && <History entries={entries} profiles={profiles} forget={id=>updateHistory(entries.filter(e=>e.id!==id))}/>}
     <div hidden={mode!=='batch'}>
       {profile && !!validateProfile(profile).length && <Notice tone="warning">{t('Check the template under Single file.','请先在单文件下检查模板。')}</Notice>}

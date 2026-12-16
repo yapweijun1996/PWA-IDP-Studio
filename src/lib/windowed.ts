@@ -1,3 +1,4 @@
+import { extractionMonitor, type ContextStats } from './extractionMonitor';
 import { runExtraction, type ExtractOptions } from './extract';
 import { createPageSource, releasePageImages } from './agent/pageSource';
 import { getFileByFileId } from './db';
@@ -5,7 +6,7 @@ import { segmentPages, stitchSegments, type SegmentPlan } from './agent/segment'
 import { withDuplicateNumberBoundaries } from './agent/sameDocument';
 import { buildBatchFromSegments } from '../contract/build';
 import { modelFor } from './settings';
-import { imageLimits } from './providers';
+import { extractionLimits } from './providers';
 import { TOTAL_KEYS } from './standards';
 import type { ExtractionProfile } from './agent/contract';
 import type { ModelOutput } from './validate';
@@ -15,7 +16,7 @@ export { BOUNDARY_MIN_CONFIDENCE } from './agent/segment';
 export type { Segment, SegmentPlan } from './agent/segment';
 export interface SegmentResult { pages: number[]; output: ModelOutput | null; error?: string }
 export interface WindowedProgress { phase: 'segmenting' | 'extracting'; done: number; total: number; batch: Batch; plan: SegmentPlan; results: SegmentResult[] }
-export type WindowedOptions = Omit<ExtractOptions, 'pages'> & { pageGroups?: number[][]; plan?: SegmentPlan; results?: SegmentResult[]; onProgress?: (progress: WindowedProgress) => void };
+export type WindowedOptions = Omit<ExtractOptions, 'pages'> & { onContext?: (stats: ContextStats) => void; pageGroups?: number[][]; plan?: SegmentPlan; results?: SegmentResult[]; onProgress?: (progress: WindowedProgress) => void };
 
 const isEmpty = (value: unknown) => value === null || value === undefined || value === '';
 
@@ -48,13 +49,15 @@ export async function runWindowedExtraction(opts: WindowedOptions): Promise<{ ba
   const blob = opts.blob ?? (!opts.pageSource ? await getFileByFileId(opts.file.file_id) : undefined);
   if (!opts.pageSource && !blob) throw new Error('Original file unavailable');
   const pageCount = Math.min(opts.manifest.length, opts.settings.maxPages);
+  const monitor = opts.onContext && extractionMonitor(pageCount, opts.onContext, opts.streamFn);
+  const extractionStream = (pages: number[]) => monitor?.watch('extracting', pages) ?? opts.streamFn;
   const groups = opts.pageGroups;
   if (groups && (opts.plan || opts.results || !groups.length || groups.some(group => !group.length)
       || groups.flat().length !== pageCount || groups.flat().some((page, i) => page !== i + 1))) {
     throw new Error('Page groups must cover every available page once in order on a fresh run');
   }
   const source = opts.pageSource ?? await createPageSource(blob!, { maxPages: pageCount });
-  const limits = imageLimits(opts.settings.provider);
+  const limits = extractionLimits(opts.settings);
   let plan: SegmentPlan = opts.plan?.window === limits.window ? structuredClone(opts.plan) : { pageCount, window: limits.window, windows: [], segments: [], failed: [], unassigned: [] };
   if (plan.pageCount !== pageCount) {
     plan.pageCount = pageCount;
@@ -83,7 +86,7 @@ export async function runWindowedExtraction(opts: WindowedOptions): Promise<{ ba
       try {
         for (const page of opts.manifest.slice(0, pageCount)) { opts.signal?.throwIfAborted(); pages.push(await source.render(page.page_number)); }
         let output: ModelOutput | null = null;
-        const batch = await runExtraction({ ...opts, pages, pageSource: source, onOutput: out => { output = out; opts.onOutput?.(out); } });
+        const batch = await runExtraction({ ...opts, pages, streamFn: extractionStream(pages.map(p => p.page)), pageSource: source, onOutput: out => { output = out; opts.onOutput?.(out); } });
         plan.segments = [{ pages: pages.map(p => p.page), document_type: batch.documents[0].document_type, boundary_status: 'confirmed', confidence: 1 }];
         results.splice(0, results.length, { pages: pages.map(p => p.page), output });
         progress('extracting', 1, 1);
@@ -92,7 +95,7 @@ export async function runWindowedExtraction(opts: WindowedOptions): Promise<{ ba
     }
     if (groups) {
       plan.segments = groups.map(pages => ({ pages, document_type: 'unknown', boundary_status: 'confirmed', confidence: 1 }));
-    } else plan = await segmentPages({ ...opts, source, plan, onWindow: current => { plan = current; progress('segmenting', plan.windows.length, Math.max(1, Math.ceil((plan.pageCount - 1) / (limits.window - 1)))); } });
+    } else plan = await segmentPages({ ...opts, monitor, source, plan, onWindow: current => { plan = current; progress('segmenting', plan.windows.length, Math.max(1, Math.ceil((plan.pageCount - 1) / (limits.window - 1)))); } });
     pruneResults();
     for (const [index, segment] of plan.segments.entries()) {
       opts.signal?.throwIfAborted();
@@ -109,7 +112,7 @@ export async function runWindowedExtraction(opts: WindowedOptions): Promise<{ ba
           try {
             for (const page of absolutePages) { opts.signal?.throwIfAborted(); pages.push(await source.render(page)); }
             let chunk: ModelOutput | undefined;
-            await runExtraction({ ...opts, pages, absolutePages, continuation: offset > 0, missingHeaders: merged ? missingHeaders(merged, opts.profile) : undefined, pageSource: source, onOutput: out => { chunk = out; } });
+            await runExtraction({ ...opts, pages, streamFn: extractionStream(absolutePages), absolutePages, continuation: offset > 0, missingHeaders: merged ? missingHeaders(merged, opts.profile) : undefined, pageSource: source, onOutput: out => { chunk = out; } });
             if (!chunk) throw new Error('Extraction produced no output');
             if (!merged) merged = chunk;
             else {
@@ -140,5 +143,5 @@ export async function runWindowedExtraction(opts: WindowedOptions): Promise<{ ba
     batch.batch.status = 'review_required';
     opts.onProgress?.({ phase: 'extracting', done: results.filter(r => r.output).length, total: plan.segments.length, batch, plan: structuredClone(plan), results: structuredClone(results) });
     return { batch, plan, results };
-  } finally { if (!opts.pageSource) await source.dispose(); }
+  } finally { monitor?.stop(); if (!opts.pageSource) await source.dispose(); }
 }

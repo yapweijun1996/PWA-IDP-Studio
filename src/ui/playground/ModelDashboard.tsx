@@ -1,18 +1,48 @@
 import { useState } from 'react';
-import { Button, Card, Field, Notice, Segmented, Select } from '../../ds';
+import { Button, Card, Icon, PageHeader, Field, Notice, Segmented, Select } from '../../ds';
 import { useLocale } from '../../ds/locale';
 import stress from '../../lib/stressBenchmark.json';
 import benchmark from '../../lib/complexBenchmark.json';
-import { modelMetrics, type HistoryEntry } from '../../lib/playgroundReports';
+import { historyEntries, modelMetrics, type HistoryEntry } from '../../lib/playgroundReports';
 import { downloadJSON, serializeJSON } from '../../lib/jsonExport';
 
-export function ModelDashboard({entries}:{entries:HistoryEntry[]}){
+const results = modelMetrics(stress);
+const files = new Set(stress.map(row => row.name)).size;
+
+export function BenchmarkLink() {
+  const { t } = useLocale();
+  const checked = results.reduce((sum, row) => sum + row.total, 0);
+  const matched = results.reduce((sum, row) => sum + row.correct, 0);
+  return <a className="benchmark-link" href="#/benchmarks">
+    <Icon name="ledger" />
+    <span><strong>{t('Benchmarks','基准测试')}</strong>
+      <small>{t(`${files} sample forms · ${results.length} models`,`${files} 份示例单据 · ${results.length} 个模型`)} · {(100 * matched / checked).toFixed(1)}% {t('reference accuracy','参考答案命中率')}</small>
+    </span>
+    <Icon name="chevron-right" />
+  </a>;
+}
+
+export function Benchmarks() {
+  const { t } = useLocale();
+  const [entries] = useState(historyEntries);
+  return <section className="studio-page ds-sheet pg">
+    <PageHeader title={t('Benchmarks','基准测试')}
+      description={t('Compare saved results without an API key. Viewing them makes no model calls.','直接查看已有成绩，无需 API 密钥，也不会调用模型。')}
+      actions={<a className="studio-upload-link" href="#/batch-tests">{t('Open batch tests','打开批量测试')} <Icon name="chevron-right" size="sm" /></a>} />
+    <ModelDashboard entries={entries} initialSource="stress" />
+  </section>;
+}
+
+export function ModelDashboard({entries,initialSource}:{entries:HistoryEntry[];initialSource?:string}){
   const {t}=useLocale();
-  const [source,choose]=useState(entries.length?'history':'sample');
+  const [source,choose]=useState(initialSource??(entries.length?'history':'sample'));
   const [filter,setFilter]=useState('all');
   const sample=source!=='history';
   const local=entries.filter(e=>filter==='all'||e.kind===filter);
-  const groups=modelMetrics(source==='stress'?stress:sample?benchmark:local);
+  const [form,setForm]=useState('');
+  const data=source==='stress'?stress:benchmark;
+  const forms=[...new Set(data.map(row=>row.name))].sort();
+  const groups=modelMetrics(sample ? data.filter(row=>!form||row.name===form) : local);
   const maxTime=Math.max(...groups.map(g=>g.secondsPerFile??0),0)||1;
   const maxPrice=Math.max(...groups.map(g=>g.usdPerFile??0),0)||1;
   const pct=(ratio:number|null)=>ratio==null?'—':(ratio*100).toFixed(1)+'%';
@@ -22,12 +52,16 @@ export function ModelDashboard({entries}:{entries:HistoryEntry[]}){
       <div className="ds-row ds-row-between">
         <h2>{t('Model performance','模型表现')}</h2>
         <Button disabled={!groups.length} onClick={()=>downloadJSON('model-metrics.json',serializeJSON({
-          source:source==='stress'?'stress-2026-12-16':sample?'complex-2026-12-16':'browser',filter:sample?'all':filter,groups,
+          source:source==='stress'?'stress-2026-12-16':sample?'complex-2026-12-16':'browser',filter:sample?'all':filter,form:sample&&form||undefined,groups,
         }))}>{t('Download metrics','下载指标')}</Button>
       </div>
       <div className="ds-row ds-row-between">
-        <Segmented label={t('Dashboard source','仪表盘来源')} value={source} onChange={choose} options={[
+        <Segmented label={t('Dashboard source','仪表盘来源')} value={source} onChange={value=>{choose(value);setForm('');}} options={[
           {value:'history',label:t('My history','我的历史')},{value:'sample',label:t('Sample benchmark','示例实测')},{value:'stress',label:t('100 forms','100 份单据')}]}/>
+        {sample && <Field label={t('Test document','测试单据')}><Select value={form} onChange={e=>setForm(e.target.value)}>
+          <option value="">{t('All documents','全部单据')} ({forms.length})</option>
+          {forms.map(name=><option key={name}>{name}</option>)}
+        </Select></Field>}
         {!sample && <Field label={t('Test type','测试类型')}><Select value={filter} onChange={e=>setFilter(e.target.value)}>
           <option value="all">{t('All tests','全部测试')}</option>
           <option value="single">{t('Single file','单文件')}</option>
@@ -42,6 +76,11 @@ export function ModelDashboard({entries}:{entries:HistoryEntry[]}){
     <div className="pg-metrics">
       {groups.map(g=><Card key={g.model} className="pg-stack">
         <strong>{g.model}</strong>
+        {sample && groups.length>1 && <div className="ds-row">
+          {groups.every(row=>row.accuracy===g.accuracy) && g.accuracy!=null && <small>{t('Tied on accuracy','命中率相同')}</small>}
+          {g.secondsPerFile!=null && groups.every(row=>row===g||row.secondsPerFile!=null&&row.secondsPerFile>g.secondsPerFile!) && <b>{t('Fastest','速度最快')}</b>}
+          {g.usdPerFile!=null && groups.every(row=>!row.unknown&&(row===g||row.usdPerFile!=null&&row.usdPerFile>g.usdPerFile!)) && <b>{t('Lowest estimated cost','预估费用最低')}</b>}
+        </div>}
         <small>{g.files} {t('files','份文件')} · {g.calls} {t('calls','次调用')} · {g.scored} {t('scored files','份已评分')}</small>
         <div className="ds-row ds-row-between"><span>{t('Reference accuracy','参考答案命中率')}</span><strong>{pct(g.accuracy)}</strong></div>
         {g.accuracy!=null && <progress aria-label={t('Reference accuracy','参考答案命中率')} max={1} value={g.accuracy}/>}

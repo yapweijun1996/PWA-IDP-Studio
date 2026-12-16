@@ -9,6 +9,7 @@ import type { Settings } from '../../lib/settings';
 import { recipientFor, setupProblem } from '../../lib/providers';
 import { reviewRows } from '../nav';
 import { Badge, Button, Card, Dropzone, Icon, Notice, PageHeader, Progress, StatCard } from '../../ds';
+import { BenchmarkLink } from '../playground/ModelDashboard';
 import { samples } from '../demo/catalog';
 import { BatchTable } from '../BatchTable';
 import { UnprocessedUploadCard } from '../UnprocessedUploadCard';
@@ -30,15 +31,16 @@ export function Home({ docs, reviewCount = reviewRows(docs).length, pendingFiles
     {first && <Card className="intro-panel">
       <div className="intro-copy">
         <span className="intro-tag"><Icon name="collection" size="sm" />{t('Guided demo','上手体验')}</span>
-        <h2>{t('Check your first purchase order','从采购到对账，走一遍完整流程')}</h2>
-        <p>{t('Review three sample documents, fix the highlighted values and compare what was ordered, delivered and billed.', '打开三份示例单据，更正标记的字段，再核对订购、送货和开票明细。')}</p>
+        <h2>{t('Try a sample PDF','试用示例 PDF')}</h2>
+        <p>{t('Choose a PDF to preview. When you’re ready, select Proceed to review its fields and line items.', '选择一份 PDF 预览原件，点击「开始核对」后查看单据资料和商品明细。')}</p>
         <div className="ds-row"><a className="studio-upload-link" href="#/demo/workspace">{t('Explore sample workspace','体验演示工作区')} <Icon name="chevron-right" size="sm" /></a>
         <small>{t('No API key needed','无需 API 密钥')}</small></div>
       </div>
       <div className="intro-docs">{samples.map(item => <a key={item.id} href={item.href} aria-label={zh ? '体验' + item.zh : 'Try demo ' + item.title.toLowerCase()}>
-        <Icon name={item.id} size="lg" /><span><strong>{t(item.title,item.zh)}</strong><small>{t(item.hint,item.hintZh)}</small></span>
+        <Icon name={item.id} size="lg" /><span><strong>{t(item.title,item.zh)}</strong><small>{t('PDF · 1 page','PDF · 1 页')}</small></span>
         <Icon name="chevron-right" size="sm" /></a>)}</div>
     </Card>}
+    <BenchmarkLink />
     {problem && !busy && !offlineUpload && pendingFiles.length > 0 && <div className="ds-row studio-setup">
       <Icon name="alert" /><strong>{zh ? '请先完成提取服务设置。' : problem}</strong><a href="#/settings">{t('Open settings','打开设置')}</a>
     </div>}

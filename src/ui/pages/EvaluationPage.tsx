@@ -4,7 +4,7 @@ import type { Batch } from '../../contract/types';
 import type { Settings } from '../../lib/settings';
 import { DEFAULT_MODELS, modelFor } from '../../lib/settings';
 import type { ProviderId } from '../../lib/types';
-import { PROVIDERS, recipientFor } from '../../lib/providers';
+import { PROVIDERS, lmOrigin, recipientFor } from '../../lib/providers';
 import { deleteEvalRun, listEvalRuns, listPrivateSets, putEvalRun } from '../../lib/db';
 import { Badge, Button, Card, Checkbox, Disclosure, DataTable, EmptyState, Field, Input, Notice, PageHeader, Progress, Select, StatCard } from '../../ds';
 import { allCases, loadCase, loadManifest, loadRegistry, type RegistryEntry, type TestSetManifest } from '../../lib/eval/testset';
@@ -91,8 +91,8 @@ export function EvaluationPage({ settings, docs }: { settings: Settings; docs: B
   // The run uses the provider and model picked here; keys and the custom endpoint address come from Settings.
   const live: Settings = { ...settings, provider, models: { ...settings.models, [provider]: modelName.trim() } };
   const dateFormat = settings.dateFormat && settings.dateFormat !== 'auto' ? settings.dateFormat : undefined;
-  const model = { provider, model: modelName.trim(), endpoint: provider === 'custom' ? settings.baseUrls?.custom?.trim() : undefined, ...(dateFormat ? { date_format: dateFormat } : {}) };
-  const missing = provider !== 'custom' && !settings.keys[provider]?.trim() ? t(`No ${provider} key is saved. Add it in Settings.`, `请先在设置中添加 ${provider} 的密钥。`) : provider === 'custom' && !settings.baseUrls?.custom?.trim() ? t('Enter the endpoint address in Settings.','请先在设置中填写服务地址。') : '';
+  const model = { provider, model: modelName.trim(), endpoint: provider === 'lmstudio' ? lmOrigin(settings.lmPort) + '/v1' : provider === 'custom' ? settings.baseUrls?.custom?.trim() : undefined, ...(dateFormat ? { date_format: dateFormat } : {}) };
+  const missing = provider !== 'lmstudio' && provider !== 'custom' && !settings.keys[provider]?.trim() ? t(`No ${provider} key is saved. Add it in Settings.`, `请先在设置中添加 ${provider} 的密钥。`) : provider === 'custom' && !settings.baseUrls?.custom?.trim() ? t('Enter the endpoint address in Settings.','请先在设置中填写服务地址。') : '';
   const pickProvider = (p: ProviderId) => { setProvider(p); setModelName(modelFor(settings, p) || DEFAULT_MODELS[p]); };
   const picked = manifest ? allCases(manifest, suites) : [];
   const count = Math.min(picked.length, limit.trim() ? Math.max(1, Math.floor(Number(limit)) || picked.length) : picked.length);

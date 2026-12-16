@@ -6,7 +6,7 @@ import { deleteBatch, getBatch, getFile, getWindowedState, listBatches, putBatch
 import { runWindowedExtraction } from '../lib/windowed';
 import { putRun, type RunTrace } from '../lib/db';
 import { modelFor } from '../lib/settings';
-import { imageLimits, setupProblem } from '../lib/providers';
+import { extractionLimits, setupProblem } from '../lib/providers';
 import { pageManifest } from '../lib/pdf';
 import { loadSettings, type Settings } from '../lib/settings';
 import { sha256 } from '../lib/hash';
@@ -18,6 +18,7 @@ import { useLocale } from '../ds/locale';
 import { DisplayControls } from './DisplayControls';
 import { Match, type MatchSelection } from './pages/Match';
 import { Jobs } from './pages/Jobs';
+import { Benchmarks } from './playground/ModelDashboard';
 import { Playground } from './pages/Playground';
 import { Tools } from './pages/Tools';
 import { Demo } from './pages/Demo';
@@ -26,7 +27,8 @@ import { SettingsPage } from './pages/Settings';
 import { Documents } from './pages/Documents';
 import { emptyQueueFilters, ReviewQueue } from './pages/ReviewQueue';
 import { navItems, reviewRows } from './nav';
-import { APP_VERSION, BUILD_ID } from './version';
+import { ContextMonitor, type ContextStats } from './ContextMonitor';
+import { VersionButton } from './VersionButton';
 import { AppShell, Button, Notice, SearchInput, Spinner, useOnlineStatus } from '../ds';
 import { ComponentSheet } from '../ds/ComponentSheet';
 import { UpdatePrompt } from './UpdatePrompt';
@@ -49,6 +51,9 @@ export function App() {
   const [docs, setDocs] = useState<Batch[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState('');
+  const [testing, setTesting] = useState(false);
+  const blockUpdate = !!busy || testing;
+  const [context, setContext] = useState<ContextStats>();
   const [steps, setSteps] = useState<AgentStep[]>([]);
   const extraction = useRef<AbortController | null>(null);
   const [notice, setNotice] = useState('');
@@ -95,8 +100,9 @@ export function App() {
       setSteps([]);
       setNotice('');
       const result = await runWindowedExtraction({ batchId: id, createdAt, file: info, blob: file, profile, manifest, settings, ...state, signal: controller.signal,
+        onContext: stats => { trace.context = stats; setContext(stats); },
         onStep: step => { if (trace.steps.length < 200) trace.steps.push(step); setSteps(previous => [...previous.slice(-19), step]); },
-        onStatus: m => { if (manifest.length <= imageLimits(settings.provider).singlePassPages) setBusy(`${info.filename}: ${m}`); else if (/^(Segmenting window|Extracting document) /.test(m)) setBusy(m); },
+        onStatus: m => { if (manifest.length <= extractionLimits(settings).singlePassPages) setBusy(`${info.filename}: ${m}`); else if (/^(Segmenting window|Extracting document) /.test(m)) setBusy(m); },
         onProgress: progress => {
           latest = progress.batch;
           trace.segmentationWindows = progress.plan.windows.length;
@@ -135,6 +141,7 @@ export function App() {
       }
     } finally {
       extraction.current = null;
+      setContext(undefined);
       trace.ended = Date.now();
       if (controller.signal.aborted) trace.outcome = 'cancelled';
       try { await putRun(trace); } catch (error) { setError(`Run history could not be saved: ${String(error)}`); }
@@ -257,11 +264,12 @@ export function App() {
   };
 
   let body;
-  if (route.name === 'settings') body = <SettingsPage settings={settings} onChange={setSettings} migration={migration} batchCount={docs.length} onCleared={async () => { connect(undefined); setMatchSelection({}); setPendingFiles([]); setQueueFilters(emptyQueueFilters); setSearch(''); setCurrent(undefined); setMigration({ migrated: 0, skipped: 0 }); await refresh(); }} />;
+  if (route.name === 'settings') body = <SettingsPage extracting={blockUpdate} settings={settings} onChange={setSettings} migration={migration} batchCount={docs.length} onCleared={async () => { connect(undefined); setMatchSelection({}); setPendingFiles([]); setQueueFilters(emptyQueueFilters); setSearch(''); setCurrent(undefined); setMigration({ migrated: 0, skipped: 0 }); await refresh(); }} />;
   else if (route.name === 'demo') return <Demo route={route} />;
   else if (route.name === 'match') body = <Match docs={docs} chosen={matchSelection} onChange={setMatchSelection} />;
   else if (route.name === 'jobs') body = <Jobs session={apiSession} connect={connect} />;
-  else if (route.name === 'playground') body = <Playground settings={settings} session={apiSession} connect={connect} />;
+  else if (route.name === 'benchmarks') body = <Benchmarks />;
+  else if (route.name === 'playground' || route.name === 'batch-tests') body = <Playground onBusy={setTesting} key={route.name} initialMode={route.name === 'batch-tests' ? 'batch' : 'single'} settings={settings} session={apiSession} connect={connect} />;
   else if (route.name === 'tools') body = <Tools />;
   else if (route.name === 'design') body = <ComponentSheet />;
   else if (route.name === 'notfound') body = <NotFound />;
@@ -279,15 +287,16 @@ export function App() {
     else body = <Workspace steps={steps} key={current.batch.batch_id} doc={current} busy={busy} onRetry={() => retry(current.batch.batch_id)} onReextract={profile => void reextract(current.batch.batch_id, profile)} locked={replacing === current.batch.batch_id} transactionId={route.transactionId} onSaved={d => { setCurrent(d); void refresh(); }} />;
   } else body = <Home reviewCount={queue.length} pendingFiles={pendingFiles} onDiscard={() => setPendingFiles([])} steps={steps} onRetry={retry} docs={docs} settings={settings} busy={busy} search={search} loading={loading} offlineUpload={offlineUpload} onFiles={process} onDeleted={refresh} />;
   return (
-    <AppShell compactRail={route.name === 'doc'} brand="IDP Studio" items={navItems(route.name, queue.length, zh)} search={((route.name === 'home' && docs.length > 0) || route.name === 'documents') ? <SearchInput label={t('Search','搜索')} placeholder={t('Search documents…','搜索文件…')} value={search} onChange={setSearch} /> : undefined} right={<DisplayControls />} footer={<>{t('Version','版本')} {APP_VERSION} · {t('Build','构建')} {BUILD_ID}</>}>
+    <AppShell compactRail={route.name === 'doc'} brand="IDP Studio" items={navItems(route.name, queue.length, zh)} search={((route.name === 'home' && docs.length > 0) || route.name === 'documents') ? <SearchInput label={t('Search','搜索')} placeholder={t('Search documents…','搜索文件…')} value={search} onChange={setSearch} /> : undefined} right={<DisplayControls />} footer={rail => <VersionButton rail={rail} busy={blockUpdate} />}>
       {error && <Notice tone="error">{error}</Notice>}
       {notice && <Notice>{notice}</Notice>}
+      {busy && context && <ContextMonitor stats={context} />}
       {busy && <Button disabled={!extraction.current || extraction.current.signal.aborted} onClick={() => extraction.current?.abort()}>{t('Cancel extraction','取消提取')}</Button>}
       {route.name === 'settings' && pendingFiles.length > 0 && <Notice>
         {t(`${pendingFiles.length} ${pendingFiles.length === 1 ? 'file' : 'files'} waiting in this tab.`, `此标签页有 ${pendingFiles.length} 份文件等待提取。`)} <a href="#/">{t('Return to upload','返回上传')}</a>
       </Notice>}
       {body}
-      <UpdatePrompt />
+      <UpdatePrompt busy={blockUpdate} />
     </AppShell>
   );
 }

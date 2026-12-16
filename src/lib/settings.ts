@@ -6,6 +6,9 @@ export interface Settings {
   models: Partial<Record<ProviderId, string>>;
   /** Endpoint base URL for providers the user hosts themselves (only `custom`), e.g. https://host/v1. */
   baseUrls?: Partial<Record<ProviderId, string>>;
+  lmPort?: number;
+  lmContext?: number;
+  modelInfo?: Partial<Record<ProviderId, { id: string; automatic: boolean; context?: number; maximum?: number; output?: number }>>;
   maxPages: number;
   /** How a date printed as numbers with / . or - (like 07/02/2026) is read. `auto` leaves it to the model, which has no way to tell 7 Feb from 2 Jul. */
   dateFormat?: DateFormat;
@@ -24,6 +27,7 @@ export const DEFAULT_MODELS: Record<ProviderId, string> = {
   anthropic: 'claude-haiku-5-5',
   openrouter: 'google/gemini-2.5-flash',
   gemini: 'gemini-2.5-flash',
+  lmstudio: '',
   custom: 'unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M', // the self-hosted model the app is tested with; change it for any other OpenAI-compatible server
 };
 

@@ -1,6 +1,6 @@
 import { Agent } from '@mariozechner/pi-agent-core';
 import { streamSimple } from '@mariozechner/pi-ai';
-import { apiKeyFor, buildModel, imageLimits } from '../providers';
+import { apiKeyFor, buildModel, extractionLimits } from '../providers';
 import { friendlyProviderError } from '../errors';
 import { DOCUMENT_TYPES, type DocumentType } from '../types';
 import { parseModelJson } from '../validate';
@@ -46,8 +46,8 @@ export function stitchSegments(windows: SegmentWindow[], pageCount: number, thre
   return segments;
 }
 
-export async function segmentPages(opts: Omit<ExtractOptions, 'pages'> & { source: PageSource; plan?: SegmentPlan; onWindow?: (plan: SegmentPlan) => void }): Promise<SegmentPlan> {
-  const windowSize = imageLimits(opts.settings.provider).window;
+export async function segmentPages(opts: Omit<ExtractOptions, 'pages'> & { monitor?: ReturnType<typeof import('../extractionMonitor').extractionMonitor>; source: PageSource; plan?: SegmentPlan; onWindow?: (plan: SegmentPlan) => void }): Promise<SegmentPlan> {
+  const windowSize = extractionLimits(opts.settings).window;
   const config = opts.agentConfig ?? loadAgentConfig(opts.settings.provider);
   const plan: SegmentPlan = opts.plan?.window === windowSize ? structuredClone(opts.plan) : { pageCount: opts.plan?.pageCount ?? opts.manifest.length, window: windowSize, windows: [], segments: [], unassigned: [], failed: [] };
   const update = () => {
@@ -76,7 +76,7 @@ export async function segmentPages(opts: Omit<ExtractOptions, 'pages'> & { sourc
         images.push(await opts.source.render(page, { maxSide: 640, scale: 1 }));
         labels.push(`Page ${page}: ${text || '(a scanned image with no text; read the image)'}`);
       }
-      const agent = new Agent({ initialState: { model: buildModel(opts.settings), systemPrompt: SEGMENT_PROMPT, tools: [] }, streamFn: opts.streamFn ?? streamSimple, getApiKey: () => apiKeyFor(opts.settings) });
+      const agent = new Agent({ initialState: { model: buildModel(opts.settings), systemPrompt: SEGMENT_PROMPT, tools: [] }, streamFn: opts.monitor?.watch('segmenting', pages) ?? opts.streamFn ?? streamSimple, getApiKey: () => apiKeyFor(opts.settings) });
       let reject!: (error: Error) => void;
       const guard = new Promise<never>((_, r) => { reject = r; });
       const abort = () => { agent.abort(); reject(new Error('Segmentation aborted')); };

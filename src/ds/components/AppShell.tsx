@@ -6,7 +6,7 @@ import { useShowScrollTop } from '../useShowScrollTop';
 import { useLocale } from '../locale';
 import { ScrollTopButton } from './ScrollTopButton';
 /** Layout-only shell. Navigation and data remain caller-owned. */
-export function AppShell({ children, items, search, right, footer, brand, compactRail }: { compactRail?: boolean; children: ReactNode; items: readonly SidebarItem[]; search?: ReactNode; right?: ReactNode; footer?: ReactNode; brand?: ReactNode }) {
+export function AppShell({ children, items, search, right, footer, brand, compactRail }: { compactRail?: boolean; children: ReactNode; items: readonly SidebarItem[]; search?: ReactNode; right?: ReactNode; footer?: ReactNode | ((rail: boolean) => ReactNode); brand?: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const mobile = useMobile();
   useEffect(() => { if (!mobile) setMobileOpen(false); }, [mobile]);

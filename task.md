@@ -2,6 +2,24 @@
 
 Updated 2026-12-16. The [product design](docs/PRODUCT-DESIGN.md) defines one project with a standalone PWA and a local preview of the background API. The two tracks can progress independently.
 
+## 0.2.0 release and first-use review
+
+- [x] Show the [100-document comparison](https://yapweijun1996.github.io/PWA-IDP-Studio/#/benchmarks) on Home and in navigation. Compare elapsed time, estimated cost and matching checks by document. Link directly to batch preparation.
+- [x] Track the page range and peak context per call, distinguish missing usage and retain compact counters in extraction history.
+- [x] Generate release versions from the package base and Git history. Add a versioned sidebar control, foreground checks and a full-screen update loader.
+- [x] Run [three independent role reviews and a lead walkthrough](docs/qa/2026-12-16/first-use/README.md). Reproduced UX-01, UX-02, UX-03, UX-06 and UX-07. The outstanding tasks below remain open.
+- [ ] **P1 · UX-10 · Start an upload where requested.** In a 390 × 844 empty Documents view, a single upload action should open the picker or focus a visible chooser. Keep the active task visible when a provider is missing.
+- [ ] **P2 · UX-11 · Identify the sample workspace.** Distinguish personal and sample queues, warn before losing exercise changes, and show document approval separately from batch progress and export availability.
+- [ ] **P2 · UX-12 · Show the original loading state.** Reserve unavailable for an actual rendering failure. Test slow loading and retry independently.
+- [ ] **P2 · UX-13 · Open the selected benchmark suite directly.** Keep the selected suite, missing prerequisites and setup action visible together at desktop and phone sizes.
+
+## First use and model selection
+
+- [x] Show the three bundled PDF originals before the demo starts. Gate simulated checks, counts and evidence highlights behind Proceed, including direct entry and refresh.
+- [x] Discover models after cloud key entry, rank priced vision options by estimated token cost, and preserve manual overrides. See [selection and context behavior](README.md#choose-an-extraction-model-in-the-pwa).
+- [x] Support LM Studio loopback discovery, optional authentication, loaded context and bounded page windows in the PWA. Cover local extraction with a simulated server and three-page source evidence with a fixture.
+- [ ] Run a real LM Studio vision model with tool calling on a local workstation. Verify browser access, reported context, dense-page output and row evidence on a multi-page PDF. No local model was installed during this pass.
+
 ## End-user E2E follow-up
 
 - [x] Review build `58b25b9` on 2026-12-16. [Seven user journeys, screenshots, downloads and retest criteria](docs/qa/2026-12-16/README.md). The 54 local Chrome regression scenarios passed. The issues below remain open.
