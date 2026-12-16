@@ -13,6 +13,8 @@ The opt-in `npm run e2e:benchmarks:live` check ran the starter suite through the
 
 The [live concurrency comparison](qa/2026-12-16/benchmark-concurrency/README.md) measures throughput, file latency, estimated cost and output quality at 1, 6 and 12 workers per provider. All stages use the same 24-file panel. To reproduce it, run `npm run benchmark:playground:live -- --concurrency-study > study.log` with both provider keys configured locally, then run `node scripts/report-playground-concurrency.mjs study.log`. The live command uses the same estimated USD 0.50 reserve limit per provider across all three stages.
 
+The [GPT-6 Luna retest](qa/2026-12-17/benchmark-concurrency-retest/README.md) repeated 6 and 12 workers on the identical ordered file panel. Both stages matched every reference check, including all seven checks previously unmatched on po-70131. Use `--gpt-concurrency-retest` to repeat the GPT-only run.
+
 ## Stress suite
 
 On 16 December 2026 each model processed the same 100 fictional documents once in Auto mode. The [manifest](../public/playground/stress/suite.json) contains the expected page groups, fields, row values and SHA-256 checksums. The [per-file snapshot](../src/lib/stressBenchmark.json) records 200 results. Open **Playground → Dashboard → Earlier 100-file run** to compare them without submitting a file.

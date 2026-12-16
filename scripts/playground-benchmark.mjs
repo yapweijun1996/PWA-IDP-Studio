@@ -10,14 +10,15 @@ import { callBudget, costUsd, splitScore, buildModel, flatten, valuesOf, equival
 const { settings } = loadConfig();
 const catalog = JSON.parse(await readFile(new URL('../src/lib/benchmarkSuites.json', import.meta.url)));
 const flags = process.argv.slice(2);
-const suiteFlags = flags.filter(flag => flag === '--all' || flag === '--mixed' || flag === '--concurrency-study' || Object.hasOwn(catalog, flag.slice(2)) && flag.startsWith('--'));
+const suiteFlags = flags.filter(flag => flag === '--all' || flag === '--mixed' || flag === '--concurrency-study' || flag === '--gpt-concurrency-retest' || Object.hasOwn(catalog, flag.slice(2)) && flag.startsWith('--'));
 const onlyFlags = flags.filter(flag => flag.startsWith('--case='));
 if (suiteFlags.length > 1 || onlyFlags.length > 1 || flags.length !== suiteFlags.length + onlyFlags.length) {
-  throw new Error('Select one known suite, --all, or --concurrency-study. An individual suite also accepts --case=NAME.');
+  throw new Error('Select one known suite, --all, --concurrency-study, or --gpt-concurrency-retest. An individual suite also accepts --case=NAME.');
 }
 const selection = suiteFlags[0]?.slice(2) ?? 'starter';
 const only = onlyFlags[0]?.slice(7);
-const study = selection === 'concurrency-study';
+const retest = selection === 'gpt-concurrency-retest';
+const study = selection === 'concurrency-study' || retest;
 if (only !== undefined && (!only || selection === 'all' || study)) throw new Error('--case requires one suite.');
 if (selection === 'stress') await import('./stress-printforms.mjs');
 
@@ -61,8 +62,23 @@ if (study && (cases.length !== 24 || cases.filter(item => item.image).length !==
   throw new Error('The concurrency study panel changed.');
 }
 
-const providers = Object.entries({ openai: 'api.openai.com', anthropic: 'api.anthropic.com' }).map(([provider, host]) => {
-  const config = { ...settings, provider };
+const prior = retest ? JSON.parse(await readFile(new URL(
+  '../docs/qa/2026-12-16/benchmark-concurrency/measurements.json', import.meta.url
+))) : undefined;
+if (prior) {
+  const names = prior.cases.filter(row => row.provider === 'openai' && row.workers === 6).map(row => row.name);
+  if (manifestSha256 !== prior.manifestSha256 ||
+    JSON.stringify(names) !== JSON.stringify(cases.map(({ fixture }) => fixture.name))) {
+    throw new Error('The original stress manifest or ordered file panel changed.');
+  }
+}
+
+const hosts = { openai: 'api.openai.com', anthropic: 'api.anthropic.com' };
+const providers = Object.entries(hosts).filter(([provider]) => !retest || provider === 'openai').map(([provider, host]) => {
+  const config = {
+    ...settings, provider,
+    ...(retest && { models: { ...settings.models, openai: 'gpt-6-luna' } }),
+  };
   const model = buildModel(config);
   const meter = callBudget(config, 0.50);
   if (!settings.keys[provider]) throw new Error(provider + ' credential missing.');
@@ -144,9 +160,10 @@ async function runPool(jobs, workers, stage) {
 }
 
 if (study) {
-  const workers = [1, 6, 12];
+  const workers = retest ? [6, 12] : [1, 6, 12];
   console.log(JSON.stringify({
     type: 'study', startedAt: new Date().toISOString(), manifestSha256, workers,
+    ...(retest && { mode: 'gpt-retest' }),
     files: cases.map(({ fixture }) => fixture.name),
     models: providers.map(({ provider, model, meter }) => ({ provider, model: model.id, price: meter.price })),
     estimatedBudgetUsdPerProvider: 0.50,

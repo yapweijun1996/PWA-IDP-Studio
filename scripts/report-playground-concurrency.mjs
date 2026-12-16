@@ -4,15 +4,16 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 
 const [path, ...extra] = process.argv.slice(2);
-if (!path || extra.length) throw new Error('Pass the benchmark log from --concurrency-study.');
+if (!path || extra.length) throw new Error('Pass the log from --concurrency-study or --gpt-concurrency-retest.');
 
 const records = (await readFile(path, 'utf8')).split('\n').filter(line => line.startsWith('{')).map(line => JSON.parse(line));
 const [metadata] = records;
 const root = new URL('../', import.meta.url);
 const manifest = await readFile(new URL('public/playground/stress/suite.json', root));
 const hash = createHash('sha256').update(manifest).digest('hex');
-const workers = [1, 6, 12];
-const providerIds = ['openai', 'anthropic'];
+const retest = metadata?.mode === 'gpt-retest';
+const workers = retest ? [6, 12] : [1, 6, 12];
+const providerIds = retest ? ['openai'] : ['openai', 'anthropic'];
 const started = new Date(metadata?.startedAt);
 const expectedFiles = new Set(JSON.parse(manifest).map(item => item.name));
 const nonnegative = value => Number.isFinite(value) && value >= 0;
@@ -23,6 +24,12 @@ if (metadata?.type !== 'study' || !Number.isFinite(started.valueOf()) || metadat
   metadata.models?.length !== providerIds.length || !nonnegative(metadata.estimatedBudgetUsdPerProvider) ||
   providerIds.some(id => !metadata.models.some(model => model.provider === id && /^[a-z0-9][a-z0-9._-]*$/i.test(model.model) &&
     nonnegative(model.price?.input) && nonnegative(model.price?.output)))) throw new Error('Invalid study metadata.');
+
+const priorPath = '2026-12-16/benchmark-concurrency/';
+const prior = retest ? JSON.parse(await readFile(new URL('docs/qa/' + priorPath + 'measurements.json', root))) : undefined;
+const priorCases = prior?.cases.filter(row => row.provider === 'openai' && row.workers === 6) ?? [];
+if (prior && (metadata.models[0].model !== 'gpt-6-luna' || prior.manifestSha256 !== hash ||
+  JSON.stringify(priorCases.map(row => row.name)) !== JSON.stringify(metadata.files))) throw new Error('Retest panel changed.');
 
 const stageRows = records.filter(row => row.type === 'stage');
 const caseRows = records.filter(row => row.type === 'case');
@@ -36,7 +43,7 @@ const quantile = (values, q) => {
 };
 const sum = (rows, pick) => rows.reduce((total, row) => total + pick(row), 0);
 const rounded = value => Number(value.toFixed(10));
-const baseTotals = new Map();
+const baseTotals = new Map(priorCases.map(row => [row.name, row.total]));
 const detail = [];
 const results = [];
 for (const { provider, model, price } of metadata.models) for (const concurrency of workers) {
@@ -83,20 +90,23 @@ for (const { provider, model, price } of metadata.models) for (const concurrency
   detail.push({ provider, model, workers: concurrency, rows });
 }
 
-const date = started.toISOString().slice(0, 10);
+const date = retest ? new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Asia/Singapore', year: 'numeric', month: '2-digit', day: '2-digit',
+}).format(started) : started.toISOString().slice(0, 10);
 const source = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
-const directory = new URL('docs/qa/' + date + '/benchmark-concurrency/', root);
+const directory = new URL('docs/qa/' + date + (retest ? '/benchmark-concurrency-retest/' : '/benchmark-concurrency/'), root);
 await mkdir(directory, { recursive: true });
 await writeFile(new URL('measurements.json', directory), JSON.stringify({
   date, engineSource: source, startedAt: started.toISOString(), manifestSha256: hash,
   estimatedBudgetUsdPerProvider: metadata.estimatedBudgetUsdPerProvider,
+  ...(retest && { comparison: '../../' + priorPath + 'measurements.json' }),
   workers, models: metadata.models, results,
 }, null, 2).replace(/\n}$/, ',\n  "cases": [\n') + detail.flatMap(({ rows, ...stage }) =>
   rows.map(row => '    ' + JSON.stringify({ ...stage, ...row }))).join(',\n') + '\n  ]\n}\n');
 
 const sec = ms => (ms / 1000).toFixed(2);
 const summary = results.map(r => {
-  const baseline = results.find(row => row.provider === r.provider && row.workers === 1);
+  const baseline = results.find(row => row.provider === r.provider && row.workers === workers[0]);
   return `| ${r.model} | ${r.workers} | ${r.peakCalls} | ${sec(r.wallMs)} | ${(baseline.wallMs / r.wallMs).toFixed(2)}× | ${(r.successful * 60000 / r.wallMs).toFixed(1)} | ${sec(r.p50Ms)} | ${sec(r.p95Ms)} | ${r.estimatedUsd.toFixed(6)} |`;
 }).join('\n');
 const quality = results.map(r =>
@@ -127,15 +137,50 @@ const exceptions = detail.flatMap(stage => stage.rows.filter(row =>
 }));
 const deviations = exceptions.length ? exceptions.join('\n') : 'Every stage matched all supplied reference checks and page groups.';
 
-await writeFile(new URL('README.md', directory), `# Real-model concurrency study
+let comparison = '';
+if (prior) {
+  const target = 'po-70131';
+  const earlier = prior.cases.find(row => row.provider === 'openai' && row.workers === 12 && row.name === target);
+  const earlierSix = prior.results.find(row => row.provider === 'openai' && row.workers === 6);
+  const earlierTwelve = prior.results.find(row => row.provider === 'openai' && row.workers === 12);
+  const [six, twelve] = detail.map(stage => stage.rows.find(row => row.name === target));
+  if (!earlier || earlier.missed.length !== 7 || !earlierSix || !earlierTwelve || !six || !twelve) throw new Error('Original comparison is incomplete.');
+  const overlap = row => earlier.missed.filter(key => row.missed.includes(key)).length;
+  const difference = results[0].correct - results[1].correct;
+  const finding = difference > 0 ? `The 12-worker retest scored ${difference} fewer reference checks than the 6-worker retest.` :
+    difference < 0 ? `The 12-worker retest scored ${-difference} more reference checks than the 6-worker retest.` :
+      'The two worker settings earned the same total reference score in the retest.';
+  comparison = `## Comparison with the original run
+
+| Run | 6 workers | 12 workers | Original seven checks missed on po-70131 at 12 workers |
+| --- | ---: | ---: | ---: |
+| Original | ${earlierSix.correct}/${earlierSix.total} | ${earlierTwelve.correct}/${earlierTwelve.total} | 7/7 |
+| Retest | ${results[0].correct}/${results[0].total} | ${results[1].correct}/${results[1].total} | ${overlap(twelve)}/7 |
+
+${finding} On po-70131, ${overlap(six)} of the original seven checks were unmatched at 6 workers and ${overlap(twelve)} at 12 workers. Each file ran once per setting per run. The original workstation run also had an independent Anthropic workload.
+
+[Original study](../../${priorPath}README.md)
+
+`;
+}
+
+const intro = retest
+  ? 'GPT-6 Luna processed the exact same 24 synthetic files and references from the original study at 6 and 12 workers, for 48 file evaluations. The ordered file list, stress manifest digest and fixture checksums were checked before dispatch.'
+  : 'Both models processed the same 24 synthetic files at 1, 6 and 12 workers per provider, for 144 file evaluations. The panel includes eight single-page PDFs, all twelve multipage stress PDFs, and four synthetic photos. All files were checked against the stress manifest before dispatch. Labels and answers were used locally for scoring.';
+const method = retest
+  ? 'Only GPT-6 Luna ran. The 6-worker stage finished before the 12-worker stage began.'
+  : 'The two providers ran independently on the same workstation. Each provider ran the three stages in order, and a stage finished before the next stage started for that provider.';
+const flag = retest ? '--gpt-concurrency-retest' : '--concurrency-study';
+
+await writeFile(new URL('README.md', directory), `# ${retest ? 'GPT-6 Luna concurrency retest' : 'Real-model concurrency study'}
 
 **${date} · Engine source ${source}**
 
-Both models processed the same 24 synthetic files at 1, 6 and 12 workers per provider, for 144 file evaluations. The panel includes eight single-page PDFs, all twelve multipage stress PDFs, and four synthetic photos. All files were checked against the stress manifest before dispatch. Labels and answers were used locally for scoring.
+${intro}
 
-## Speed and estimated cost
+${comparison}## Speed and estimated cost
 
-| Model | Workers | Peak in-flight calls | Batch seconds | Speedup vs. 1 | Successful files/min | File p50 (s) | File p95 (s) | Est. USD |
+| Model | Workers | Peak in-flight calls | Batch seconds | Speedup vs. ${workers[0]} | Successful files/min | File p50 (s) | File p95 (s) | Est. USD |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 ${summary}
 
@@ -157,9 +202,9 @@ Each case ran once per stage, so the differences describe this run.
 
 ## Method and scope
 
-- Worker counts limit parallel document extraction within each provider. The two providers ran independently on the same workstation. Each provider ran the three stages in order, and a stage finished before the next stage started for that provider.
+- Worker counts limit parallel document extraction within each provider. ${method}
 - Batch time runs from worker dispatch until the last document returns. File latency starts when a worker takes the file and includes rendering, provider calls and validation, with queue time excluded. Percentiles use nearest rank across all 24 file attempts. Throughput counts completed extractions. Peak in-flight calls counts active requests observed by the stream wrapper.
 - SDK retries were disabled. The extraction workflow can still make several model calls for one file. Capacity errors count provider rate-limit or overload responses, including calls followed by a successful extraction.
 - Each provider shared an estimated USD ${metadata.estimatedBudgetUsdPerProvider.toFixed(2)} reserve limit across all stages. Cost estimates use the project's recorded token prices and include observed tokens from metered calls. The tested credentials and this single run characterize the current workload and conditions. Provider limits and cache behavior can vary.
-- Reproduce with \`npm run benchmark:playground:live -- --concurrency-study > study.log\`, then run \`node scripts/report-playground-concurrency.mjs study.log\` from the same engine checkout. The runner completes all stages and returns a nonzero status if a reference check fails. See [stage and per-file measurements](measurements.json).
+- Reproduce with \`npm run benchmark:playground:live -- ${flag} > study.log\`, then run \`node scripts/report-playground-concurrency.mjs study.log\` from the same engine checkout. The runner completes all stages and returns a nonzero status if a reference check fails. See [stage and per-file measurements](measurements.json).
 `);

@@ -1,6 +1,10 @@
 # IDP Studio tasks
 
-Updated 2026-12-16. The [product design](docs/PRODUCT-DESIGN.md) defines one project with a standalone PWA and a local preview of the background API. The two tracks can progress independently.
+Updated 2026-12-17. The [product design](docs/PRODUCT-DESIGN.md) defines one project with a standalone PWA and a local preview of the background API. The two tracks can progress independently.
+
+## GPT-6 Luna concurrency retest · 2026-12-17
+
+- [x] Rerun the identical 24-file panel at 6 and 12 workers. Compare the original seven unmatched reference checks on po-70131 against both retest stages. Both stages matched 2,578/2,578 checks, including the original seven. See the [concurrency retest report](docs/qa/2026-12-17/benchmark-concurrency-retest/README.md).
 
 ## Benchmark concurrency · 2026-12-16
 

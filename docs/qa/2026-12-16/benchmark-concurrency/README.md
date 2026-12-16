@@ -4,6 +4,10 @@
 
 Both models processed the same 24 synthetic files at 1, 6 and 12 workers per provider, for 144 file evaluations. The panel includes eight single-page PDFs, all twelve multipage stress PDFs, and four synthetic photos. All files were checked against the stress manifest before dispatch. Labels and answers were used locally for scoring.
 
+## Follow-up · 2026-12-17
+
+GPT-6 Luna matched 2,578/2,578 reference checks at both 6 and 12 workers on the same 24 files. All seven checks previously unmatched on po-70131 passed at both settings. The follow-up used GPT-6 Luna alone, and each setting ran once. See the [retest report](../../2026-12-17/benchmark-concurrency-retest/README.md).
+
 ## Speed and estimated cost
 
 | Model | Workers | Peak in-flight calls | Batch seconds | Speedup vs. 1 | Successful files/min | File p50 (s) | File p95 (s) | Est. USD |
