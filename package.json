@@ -13,6 +13,7 @@
     "test:stress": "node scripts/stress-printforms.mjs",
     "test:sdks": "npm run server:build && node scripts/check-sdks.mjs",
     "test:clients": "npm run server:build && node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/check-playground-clients.mjs",
+    "e2e:benchmarks:live": "node scripts/e2e/benchmark-live.mjs",
     "e2e:playground:live": "npm run build && node scripts/e2e/playground-live.mjs",
     "e2e:real": "node scripts/e2e.mjs --real",
     "synth": "node scripts/synth/generate.mjs",

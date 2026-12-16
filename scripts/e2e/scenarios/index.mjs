@@ -949,8 +949,17 @@ export const scenarios = [
   } },
   { name: 'benchmarks', async run({b,mocks}) {
     const requests = mocks.requests.length;
-    await text(b,'100 sample forms · 2 models');
+    await text(b,'7 suites · 119 sample files');
     await b.eval('document.querySelector("main .benchmark-link").click()');
+    await text(b,'Latest live run');
+    await text(b,'119 files');
+    await b.eval(`(() => {
+      const select = document.querySelector('.pg-dashboard select');
+      select.value = 'splits'; select.dispatchEvent(new Event('change', {bubbles:true}));
+    })()`);
+    await text(b,'122/122 checks');
+    await text(b,'Exact page groups 3/3');
+    await radio(b,'Dashboard source','stress');
     await text(b,'6721/6721 checks'); await text(b,'Lowest estimated cost'); await text(b,'Fastest');
     await text(b,'8.77 s'); await text(b,'6.66 s'); await text(b,'$0.001273'); await overflow(b);
     await b.eval(`(()=>{const select=document.querySelector('.pg-dashboard select');select.value='blue-delivery';select.dispatchEvent(new Event('change',{bubbles:true}))})()`);

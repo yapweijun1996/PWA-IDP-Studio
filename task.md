@@ -2,6 +2,12 @@
 
 Updated 2026-12-16. The [product design](docs/PRODUCT-DESIGN.md) defines one project with a standalone PWA and a local preview of the background API. The two tracks can progress independently.
 
+## Live benchmark verification · 2026-12-16
+
+- [x] Run all seven published suites on GPT-6 Luna and Claude Haiku 5.5. Publish [per-suite scores, page grouping, timing and estimated usage](docs/qa/2026-12-16/live-benchmarks/README.md).
+- [x] Run the starter suite with both providers in Chrome, including the phone layout. Verify 68/68 reference checks per provider and reopen the downloaded report.
+- [x] Add the latest recorded benchmark results to the PWA and keep the earlier comparisons available.
+
 ## PWA workflow rollout
 
 - [x] List all seven benchmark suites and their reference coverage on the Benchmark page. Deep-link into the selected batch and keep it available through Settings.

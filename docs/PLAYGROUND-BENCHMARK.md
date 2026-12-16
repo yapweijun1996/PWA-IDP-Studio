@@ -2,9 +2,16 @@
 
 Open [Benchmarks](https://yapweijun1996.github.io/PWA-IDP-Studio/#/benchmarks) to choose from seven bundled test suites. Each suite provides synthetic files and reference answers. A suite link preloads the files and opens the batch setup. Connect a model and select Run batch to generate your own results. Recorded results appear below the test library.
 
+## Latest real-model run
+
+The [all-suite report](qa/2026-12-16/live-benchmarks/README.md) compares GPT-6 Luna and Claude Haiku 5.5 across the 119 synthetic files. Select **Latest live run** in the benchmark dashboard to filter by suite or file. The previous 100-file comparison remains available separately.
+
+The opt-in `npm run e2e:benchmarks:live` check ran the starter suite through the production browser workflow on both providers. It used desktop Chrome for OpenAI and a 390 × 844 phone viewport for Anthropic. Each browser extracted four transactions from three PDFs, matched **68/68** reference checks and downloaded its JSON report. The tests verified that the report contained no API key and that the sample run created no records in My files. Each browser used a USD 0.05 estimated batch limit.
+
+
 ## Stress suite
 
-On 16 December 2026 each model processed the same 100 fictional documents once in Auto mode. The [manifest](../public/playground/stress/suite.json) contains the expected page groups, fields, row values and SHA-256 checksums. The [per-file snapshot](../src/lib/stressBenchmark.json) records 200 results. Open **Playground → Dashboard → 100 forms** to compare them without submitting a file.
+On 16 December 2026 each model processed the same 100 fictional documents once in Auto mode. The [manifest](../public/playground/stress/suite.json) contains the expected page groups, fields, row values and SHA-256 checksums. The [per-file snapshot](../src/lib/stressBenchmark.json) records 200 results. Open **Playground → Dashboard → Earlier 100-file run** to compare them without submitting a file.
 
 | Model | Expected checks matched | Exact page groups | Failed files | Calls | Mean seconds per file | Estimated USD |
 | --- | --- | --- | --- | --- | --- | --- |
