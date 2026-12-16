@@ -54,7 +54,7 @@ export function BatchTable({ docs, search = '', recent = false, loading = false,
       <span role="status"><Badge>{loading ? t('Loading…', '加载中…') : zh ? `${filtered.length} 份文件` : `${filtered.length} ${filtered.length === 1 ? 'upload' : 'uploads'}`}</Badge></span>
     </div>}
     <DataTable stackOnPhone caption={recent ? t('Recent uploads', '最近上传') : t('Documents', '文件库')} captionHidden columns={columns} sort={sort} onSortChange={value => { setSort(value); setPage(1); }} rows={ordered.slice((current - 1) * pageSize, current * pageSize)} rowKey={b => b.batch.batch_id} onRowClick={b => go(workspaceHref(b))} density={preferences.density === 'compact' ? 'compact' : 'normal'} loading={loading} emptyMessage={filtering ? t('No matching uploads', '未找到匹配文件') : t('No uploads yet', '尚未上传文件')}
-      emptyDescription={filtering ? t('Try a different search or clear the filters.', '请尝试其他关键词或清除筛选条件。') : recent ? t('Choose files above to start your first upload.', '选择上方文件开始上传。') : t('Upload a document from Home to see it here.', '在首页上传文件后，即可在此查看。')} />
+      emptyDescription={filtering ? t('Try a different search or clear the filters.', '请尝试其他关键词或清除筛选条件。') : recent ? t('Choose files above to start your first upload.', '选择上方文件开始上传。') : t('Choose a file above to get started.', '选择上方文件开始处理。')} />
     {!recent && pageCount > 1 && <Pagination page={current} pageCount={pageCount} onChange={setPage} />}
     {error && <Notice tone="error">{error}</Notice>}
     <DeleteUploadDialog batch={deleting} onClose={() => setDeleting(undefined)} onDeleted={onDeleted} onError={setError} />

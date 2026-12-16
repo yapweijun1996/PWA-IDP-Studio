@@ -8,7 +8,7 @@ export function reviewRows(batches: readonly Batch[]) {
     .sort((a, b) => b.view.blockingCount - a.view.blockingCount || a.batch.batch.created_at.localeCompare(b.batch.batch.created_at) || a.tx.transaction_id.localeCompare(b.tx.transaction_id));
 }
 export function navItems(active: string, count: number, zh = false): SidebarItem[] {
-  const advanced = ['tools','playground','jobs','labels','templates','explorer','evaluation','validation'].includes(active);
+  const advanced = ['tools','jobs','labels','templates','explorer','evaluation','validation'].includes(active);
   const demo = active.startsWith('demo');
   const prefix = demo ? '#/demo' : '#';
   return [
@@ -18,7 +18,9 @@ export function navItems(active: string, count: number, zh = false): SidebarItem
     { href: prefix + '/match', label: zh ? '三单匹配' : 'Three-way match', icon: 'collection', active: ['match','demo-match','demo-split'].includes(active) },
     ...demo ? [{ href: '#/', label: zh ? '返回首页' : 'Back to Home', icon: 'close' as const, section: zh ? '演示' : 'Demo' }]
       : [
-        { href: '#/benchmarks', label: zh ? '基准测试' : 'Benchmarks', section: zh ? '偏好与工具' : 'Manage', icon: 'ledger' as const, active: active === 'benchmarks' || active === 'batch-tests' },
+        { href: '#/demo/workspace', label: zh ? '示例练习' : 'Sample workspace', icon: 'invoice' as const, active: active === 'sample-preview' },
+        { href: '#/benchmarks', label: zh ? '基准测试' : 'Benchmarks', section: zh ? '开发工具' : 'Developer', icon: 'ledger' as const, active: ['benchmarks','batch-tests','stress-tests'].includes(active) },
+        { href: '#/playground', label: zh ? '提取试验台' : 'Extraction playground', icon: 'code-file' as const, active: active === 'playground' },
         { href: '#/tools', label: zh ? '更多工具' : 'More tools', icon: 'sliders' as const, active: advanced },
         { href: '#/settings', label: zh ? '设置' : 'Settings', icon: 'settings' as const, active: active === 'settings' || active === 'agents' },
       ],

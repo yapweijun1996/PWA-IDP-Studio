@@ -28,7 +28,8 @@ export function Benchmarks() {
   return <section className="studio-page ds-sheet pg">
     <PageHeader title={t('Benchmarks','基准测试')}
       description={t('Compare saved results without an API key. Viewing them makes no model calls.','直接查看已有成绩，无需 API 密钥，也不会调用模型。')}
-      actions={<a className="studio-upload-link" href="#/batch-tests">{t('Open batch tests','打开批量测试')} <Icon name="chevron-right" size="sm" /></a>} />
+      actions={<><a href="#/batch-tests">{t('Open batch tests','打开批量测试')}</a>
+      <a className="studio-upload-link" href="#/stress-tests">{t('Try these 100 documents','试跑这 100 份单据')} <Icon name="chevron-right" size="sm" /></a></>} />
     <ModelDashboard entries={entries} initialSource="stress" />
   </section>;
 }

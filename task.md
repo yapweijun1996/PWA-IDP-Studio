@@ -2,6 +2,13 @@
 
 Updated 2026-12-16. The [product design](docs/PRODUCT-DESIGN.md) defines one project with a standalone PWA and a local preview of the background API. The two tracks can progress independently.
 
+## PWA workflow rollout
+
+- [x] Implement the approved Home, sample, review and export flows using the production PWA.
+- [x] Put the file picker and waiting files in Documents. Add a direct entry into the 100-document benchmark suite.
+- [x] Preserve Playground state while Settings is open and provide a reachable connection destination control at mobile widths.
+- [x] Record [the end-to-end verification](docs/qa/2026-12-16/workflow-release/README.md).
+
 ## 0.2.x releases and first-use review
 
 - [x] Keep the selected evaluation set when the built-in registry or manifest resolves late. Both delayed-response tests and [six focused E2E scenarios](docs/qa/2026-12-16/first-use/chrome-retest.json) passed after the patch.
@@ -10,10 +17,10 @@ Updated 2026-12-16. The [product design](docs/PRODUCT-DESIGN.md) defines one pro
 - [x] Track the page range and peak context per call, distinguish missing usage and retain compact counters in extraction history.
 - [x] Generate release versions from the package base and Git history. Add a versioned sidebar control, foreground checks and a full-screen update loader.
 - [x] Run [three independent role reviews and a lead walkthrough](docs/qa/2026-12-16/first-use/README.md). Reproduced UX-01, UX-02, UX-03, UX-06 and UX-07. The outstanding tasks below remain open.
-- [ ] **P1 · UX-10 · Start an upload where requested.** In a 390 × 844 empty Documents view, a single upload action should open the picker or focus a visible chooser. Keep the active task visible when a provider is missing.
-- [ ] **P2 · UX-11 · Identify the sample workspace.** Distinguish personal and sample queues, warn before losing exercise changes, and show document approval separately from batch progress and export availability.
+- [x] **P1 · UX-10 · Start an upload where requested.** In a 390 × 844 empty Documents view, a single upload action should open the picker or focus a visible chooser. Keep the active task visible when a provider is missing.
+- [x] **P2 · UX-11 · Identify the sample workspace.** Distinguish personal and sample queues, warn before losing exercise changes, and show document approval separately from batch progress and export availability.
 - [ ] **P2 · UX-12 · Show the original loading state.** Reserve unavailable for an actual rendering failure. Test slow loading and retry independently.
-- [ ] **P2 · UX-13 · Open the selected benchmark suite directly.** Keep the selected suite, missing prerequisites and setup action visible together at desktop and phone sizes.
+- [x] **P2 · UX-13 · Open the selected benchmark suite directly.** Keep the selected suite, missing prerequisites and setup action visible together at desktop and phone sizes.
 
 ## First use and model selection
 
@@ -25,13 +32,13 @@ Updated 2026-12-16. The [product design](docs/PRODUCT-DESIGN.md) defines one pro
 ## End-user E2E follow-up
 
 - [x] Review build `58b25b9` on 2026-12-16. [Seven user journeys, screenshots, downloads and retest criteria](docs/qa/2026-12-16/README.md). The 54 local Chrome regression scenarios passed. The issues below remain open.
-- [ ] **P1 · [UX-01](docs/qa/2026-12-16/README.md#ux-01) · Export the intended revision.** Guard Copy and every JSON format during unsaved or pending edits. Verify saved, cancelled and failed saves against downloaded values.
-- [ ] **P1 · [UX-02](docs/qa/2026-12-16/README.md#ux-02) · Protect correction drafts.** Before changing fields, rows or documents, preserve the changed value and reason or offer Save, Discard and Keep editing.
-- [ ] **P1 · [UX-03](docs/qa/2026-12-16/README.md#ux-03) · Resume Playground setup.** Restore the file, mode, draft template, page plan and batch budget after Settings. Verify cancel and success without persistent file storage or automatic submission.
+- [x] **P1 · [UX-01](docs/qa/2026-12-16/README.md#ux-01) · Export the intended revision.** Guard Copy and every JSON format during unsaved or pending edits. Verify saved, cancelled and failed saves against downloaded values.
+- [x] **P1 · [UX-02](docs/qa/2026-12-16/README.md#ux-02) · Protect correction drafts.** Before changing fields, rows or documents, preserve the changed value and reason or offer Save, Discard and Keep editing.
+- [x] **P1 · [UX-03](docs/qa/2026-12-16/README.md#ux-03) · Resume Playground setup.** Restore the file, mode, draft template, page plan and batch budget after Settings. Verify cancel and success without persistent file storage or automatic submission.
 - [ ] **P2 · [UX-04](docs/qa/2026-12-16/README.md#ux-04) · Give accurate demo feedback.** Explain impossible dates, check the known sample answer and distinguish export readiness from approval.
 - [ ] **P2 · [UX-05](docs/qa/2026-12-16/README.md#ux-05) · Explain local server access.** Provide local startup guidance on Pages. Distinguish unreachable service and confirmed authentication errors while keeping origin checks.
-- [ ] **P2 · [UX-06](docs/qa/2026-12-16/README.md#ux-06) · Explain disabled batch actions.** Show the missing prerequisite and setup link next to Run at 390 px. Show progress and file count while loading.
-- [ ] **P2 · [UX-07](docs/qa/2026-12-16/README.md#ux-07) · Identify pending files.** Add a tab-only waiting count and Resume action in Documents, separate from saved uploads. Use plain language for provider setup.
+- [x] **P2 · [UX-06](docs/qa/2026-12-16/README.md#ux-06) · Explain disabled batch actions.** Show the missing prerequisite and setup link next to Run at 390 px. Show progress and file count while loading.
+- [x] **P2 · [UX-07](docs/qa/2026-12-16/README.md#ux-07) · Identify pending files.** Add a tab-only waiting count and Resume action in Documents, separate from saved uploads. Use plain language for provider setup.
 - [ ] **P2 · [UX-08](docs/qa/2026-12-16/README.md#ux-08) · Make workflow targets reachable.** Offer mobile target selection without sideways searching. Reopen the downloaded workflow and verify both branches.
 - [ ] **P3 · [UX-09](docs/qa/2026-12-16/README.md#ux-09) · Localize review and sample field labels.** Check visible and accessible names in English and Chinese. Preserve source text, user labels and field identifiers.
 

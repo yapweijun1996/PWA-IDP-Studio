@@ -1,8 +1,8 @@
 import { BatchSplitter, batchBoundaries } from './BatchSplitter';
 import type { Batch } from '../../contract/types';
 import { displayName } from '../labels';
-import { useState } from 'react';
-import { Button, Card, Field, Input, Notice, Select } from '../../ds';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Button, Card, Disclosure, Field, Input, Notice, Select, Spinner } from '../../ds';
 import { useLocale } from '../../ds/locale';
 import { prepareBatch, sampleSuite, type TestInput } from '../../lib/playgroundBatch';
 import { batchRemaining, costBreakdown, summarize, type HistoryEntry, type TestResult } from '../../lib/playgroundReports';
@@ -56,7 +56,8 @@ export function History({entries,forget,profiles}:{entries:HistoryEntry[];forget
   </Card>;
 }
 
-export function BatchTests({visible,ready,busy,template,run,modelForItem}:{
+export function BatchTests({visible,ready,busy,template,run,modelForItem,initialStress,prerequisite}:{
+  initialStress?: boolean; prerequisite?: ReactNode;
   modelForItem:(item:TestInput)=>string|undefined;
   visible:boolean;ready:boolean;busy:boolean;template:string;run:(items:TestInput[],update:(results:TestResult[],batch?:Batch)=>void,limit?:number)=>Promise<void>;
 }) {
@@ -68,7 +69,14 @@ export function BatchTests({visible,ready,busy,template,run,modelForItem}:{
   function clearResults(){setResults([]);remember(new Map());}
   const item=files[active];
   const [error,fail]=useState(false);
-  const [loading,load]=useState(false);
+  const [loading,load]=useState(!!initialStress);
+  useEffect(() => {
+    if (!initialStress) return;
+    let live = true;
+    sampleSuite('stress').then(items => { if (live) setFiles(items); })
+      .catch(() => { if (live) fail(true); }).finally(() => { if (live) load(false); });
+    return () => { live = false; };
+  }, [initialStress]);
   const [label,setLabel]=useState('');
   const [budget,setBudget]=useState('');
   const [limit,setLimit]=useState<number>();
@@ -84,6 +92,37 @@ export function BatchTests({visible,ready,busy,template,run,modelForItem}:{
     <Card className="pg-stack">
       <strong>{t('Batch tests','批量测试')}</strong>
       <small>{t('Set page groups per file. All files use the template from Single file.','可分别设置每份文件的拆单方式。所有文件使用“单文件”中选择的模板。')} · {template}</small>
+      {loading && <Spinner label={initialStress ? t('Loading 100 documents…','正在加载 100 份单据…') : t('Preparing files…','正在准备文件…')} />}
+      {error && <Notice tone="error">{t('Check file types, unique names and matching JSON under 1 MB. For samples, check the local server.','请检查文件格式、重名及同名 JSON（不超过 1 MB）。示例加载失败时请检查本地服务器。')}</Notice>}
+      {!!files.length && <>
+        <strong>{t(`${files.length} documents selected`, `已选 ${files.length} 份单据`)}</strong>
+        <small>{t('Check each recipient before running. Only documents are sent. Charges may apply per file.','请核对每份文件的接收服务，可能按文件产生费用。标准答案仅在本地使用。')}</small>
+        <Field label={t('Batch budget (USD)','批次总预算（美元）')} hint={t('Optional. Each call must fit the remaining reserve. Missing usage keeps the reserve.','可选。每次调用须有足够余额预留，未返回用量时保留预留额。')}>
+          <Input disabled={busy} inputMode="decimal" value={budget} placeholder={t('No batch cap','不限制批次金额')} onChange={e=>setBudget(e.target.value)}/>
+        </Field>
+        {invalid && <Notice tone="warning">{t('Enter a positive USD amount.','请输入大于零的美元金额。')}</Notice>}
+        {prerequisite}
+        <Button variant="primary" disabled={!ready || busy || loading || running || invalid} onClick={async()=>{
+          setRunning(true);setLabel(template);clearResults();
+          const amount=budget?Number(budget):undefined;
+          setLimit(amount);
+          try { await run(files,(rows,batch)=>{
+            setResults(rows);
+            if(batch) remember(prev=>new Map(prev).set(rows[rows.length-1].name,batchBoundaries(batch)));
+          },amount); } finally { setRunning(false); }
+        }}>{t('Run batch','运行批量测试')} · {files.length}</Button>
+        <Button disabled={busy} onClick={()=>{setFiles([]);select(0);clearResults();}}>{t('Clear batch','清空本批')}</Button>
+        <Disclosure label={t('Selected files','已选文件')}>
+        <div className="pg-list">{files.map((item,index)=><div className="pg-diff" key={item.file.name}>
+          <div className="ds-row">
+            <Button size="sm" variant={active===index?'primary':'secondary'} aria-pressed={active===index} disabled={busy}
+              onClick={()=>select(index)}>{item.file.name}</Button>
+            <small>{item.layouts?t('Manual','手动'):t('Auto','自动')} · {modelForItem(item)}</small>
+          </div><small>{item.reference ? Object.keys(item.reference).length+' '+t('checks','项核对') : t('No reference','无标准答案')}</small>
+        </div>)}</div>
+</Disclosure>
+      </>}
+      <Disclosure label={t('Choose files or another suite','选择文件或其他测试集')} initialOpen={!initialStress}>
       <Field label={t('Select documents and optional answers','选择单据与可选标准答案')}
         hint={t('Select files together. Pair order.pdf with order.json. Use an ordered JSON array for several transactions.','一次选择多份文件。用 order.json 配对 order.pdf，多笔交易请按顺序提供 JSON 数组。')}>
         <Input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.json" disabled={loading || busy} onChange={e=>{
@@ -103,31 +142,7 @@ export function BatchTests({visible,ready,busy,template,run,modelForItem}:{
       <Button disabled={loading || busy} onClick={()=>void prepare(()=>sampleSuite('complex'))}>{t('Load complex forms','载入复杂单据')}</Button>
       <Button disabled={loading || busy} onClick={()=>void prepare(()=>sampleSuite('stress'))}>{t('Load 100 stress tests','载入 100 份压力测试单据')}</Button>
       <small>{t('24 rows across two PrintForm pages, a warehouse photo and a bilingual delivery order. All synthetic.','PrintForm 跨页 24 行发票、仓库照片及双语送货单，均为合成样本。')}</small>
-      {error && <Notice tone="error">{t('Check file types, unique names and matching JSON under 1 MB. For samples, check the local server.','请检查文件格式、重名及同名 JSON（不超过 1 MB）。示例加载失败时请检查本地服务器。')}</Notice>}
-      {!!files.length && <>
-        <div className="pg-list">{files.map((item,index)=><div className="pg-diff" key={item.file.name}>
-          <div className="ds-row">
-            <Button size="sm" variant={active===index?'primary':'secondary'} aria-pressed={active===index} disabled={busy}
-              onClick={()=>select(index)}>{item.file.name}</Button>
-            <small>{item.layouts?t('Manual','手动'):t('Auto','自动')} · {modelForItem(item)}</small>
-          </div><small>{item.reference ? Object.keys(item.reference).length+' '+t('checks','项核对') : t('No reference','无标准答案')}</small>
-        </div>)}</div>
-        <small>{t('Check each recipient before running. Only documents are sent. Charges may apply per file.','请核对每份文件的接收服务，可能按文件产生费用。标准答案仅在本地使用。')}</small>
-        <Field label={t('Batch budget (USD)','批次总预算（美元）')} hint={t('Optional. Each call must fit the remaining reserve. Missing usage keeps the reserve.','可选。每次调用须有足够余额预留，未返回用量时保留预留额。')}>
-          <Input disabled={busy} inputMode="decimal" value={budget} placeholder={t('No batch cap','不限制批次金额')} onChange={e=>setBudget(e.target.value)}/>
-        </Field>
-        {invalid && <Notice tone="warning">{t('Enter a positive USD amount.','请输入大于零的美元金额。')}</Notice>}
-        <Button variant="primary" disabled={!ready || busy || loading || running || invalid} onClick={async()=>{
-          setRunning(true);setLabel(template);clearResults();
-          const amount=budget?Number(budget):undefined;
-          setLimit(amount);
-          try { await run(files,(rows,batch)=>{
-            setResults(rows);
-            if(batch) remember(prev=>new Map(prev).set(rows[rows.length-1].name,batchBoundaries(batch)));
-          },amount); } finally { setRunning(false); }
-        }}>{t('Run batch','运行批量测试')} · {files.length}</Button>
-        <Button disabled={busy} onClick={()=>{setFiles([]);select(0);clearResults();}}>{t('Clear batch','清空本批')}</Button>
-      </>}
+      </Disclosure>
     </Card>
     <Card className="pg-stack">
       {visible && item && !running && <fieldset className="pg-split pg-stack" disabled={busy}>

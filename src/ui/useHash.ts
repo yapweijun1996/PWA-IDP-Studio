@@ -3,10 +3,10 @@ import { useEffect, useState } from 'react';
 
 const demoTabs = ['workspace', 'documents', 'review', 'match', 'split'] as const;
 export type DemoTab = typeof demoTabs[number];
-export type Route = { name: 'home' | 'documents' | 'review' | 'settings' | 'tools' | 'jobs' | 'playground' | 'match' | 'design' | 'notfound' | 'labels' | 'templates' | 'explorer' | 'agents' | 'validation' | 'evaluation' | 'benchmarks' | 'batch-tests' } | { name: 'demo'; sample: Sample } | { name: 'demo'; tab: DemoTab } | { name: 'doc'; id: string; transactionId?: string };
+export type Route = { name: 'home' | 'documents' | 'review' | 'settings' | 'tools' | 'jobs' | 'playground' | 'match' | 'design' | 'notfound' | 'labels' | 'templates' | 'explorer' | 'agents' | 'validation' | 'evaluation' | 'benchmarks' | 'stress-tests' | 'batch-tests' } | { name: 'demo'; sample: Sample } | { name: 'demo'; tab: DemoTab } | { name: 'doc'; id: string; transactionId?: string };
 
 /** Studio pages: hash segment -> route name. */
-export const STUDIO_ROUTES: Record<string, 'labels' | 'templates' | 'explorer' | 'agents' | 'validation' | 'evaluation' | 'benchmarks' | 'batch-tests'> = { benchmarks: 'benchmarks', 'batch-tests': 'batch-tests', 'label-studio': 'labels', templates: 'templates', 'json-explorer': 'explorer', 'ai-agents': 'agents', validation: 'validation', evaluation: 'evaluation' };
+export const STUDIO_ROUTES: Record<string, 'labels' | 'templates' | 'explorer' | 'agents' | 'validation' | 'evaluation' | 'benchmarks' | 'stress-tests' | 'batch-tests'> = { 'stress-tests': 'stress-tests', benchmarks: 'benchmarks', 'batch-tests': 'batch-tests', 'label-studio': 'labels', templates: 'templates', 'json-explorer': 'explorer', 'ai-agents': 'agents', validation: 'validation', evaluation: 'evaluation' };
 
 export function parse(hash: string): Route {
   if (hash === '' || hash === '#' || hash === '#/') return { name: 'home' };
@@ -28,7 +28,15 @@ export function parse(hash: string): Route {
 export function useRoute(): Route {
   const [route, setRoute] = useState(() => parse(location.hash));
   useEffect(() => {
-    const on = () => setRoute(parse(location.hash));
+    const on = (event: HashChangeEvent) => {
+      const previous = new URL(event.oldURL).hash;
+      const next = location.hash;
+      if (!window.dispatchEvent(new CustomEvent('studio:navigate', { cancelable: true, detail: next }))) {
+        history.replaceState(null, '', previous || '#/');
+        return;
+      }
+      setRoute(parse(next));
+    };
     addEventListener('hashchange', on);
     return () => removeEventListener('hashchange', on);
   }, []);

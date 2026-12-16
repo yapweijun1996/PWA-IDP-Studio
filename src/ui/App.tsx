@@ -1,5 +1,5 @@
 import type { Session } from '../lib/localApi';
-import { loadBatchMode, saveBatchMode } from '../lib/profiles';
+import { loadBatchMode, loadMode, loadProfiles, saveBatchMode } from '../lib/profiles';
 import type { AgentStep, ExtractionProfile } from '../lib/agent/contract';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { deleteBatch, getBatch, getFile, getWindowedState, listBatches, putBatch, putFile, putWindowedProgress, type WindowedState } from '../lib/db';
@@ -21,7 +21,7 @@ import { Jobs } from './pages/Jobs';
 import { Benchmarks } from './playground/ModelDashboard';
 import { Playground } from './pages/Playground';
 import { Tools } from './pages/Tools';
-import { Demo } from './pages/Demo';
+import { Demo, useDemoSession } from './pages/Demo';
 import { Home } from './pages/Home';
 import { SettingsPage } from './pages/Settings';
 import { Documents } from './pages/Documents';
@@ -29,7 +29,8 @@ import { emptyQueueFilters, ReviewQueue } from './pages/ReviewQueue';
 import { navItems, reviewRows } from './nav';
 import { ContextMonitor, type ContextStats } from './ContextMonitor';
 import { VersionButton } from './VersionButton';
-import { AppShell, Button, Notice, SearchInput, Spinner, useOnlineStatus } from '../ds';
+import { AppShell, Button, Input, Notice, SearchInput, Spinner, useOnlineStatus } from '../ds';
+import { PendingUpload } from './PendingUpload';
 import { ComponentSheet } from '../ds/ComponentSheet';
 import { UpdatePrompt } from './UpdatePrompt';
 import { go, useRoute } from './useHash';
@@ -61,6 +62,25 @@ export function App() {
   const [offlineUpload, setOfflineUpload] = useState(false);
   useEffect(() => { if (online) setOfflineUpload(false); }, [online]);
   const [pendingFiles, setPendingFiles] = useState<File[]>([]);
+  const [intakePage, setIntakePage] = useState<'home' | 'documents'>('home');
+  const picker = useRef<HTMLInputElement>(null);
+  const playgroundActive = route.name === 'playground' || route.name === 'batch-tests' || route.name === 'stress-tests';
+  const [lastPlayground, setLastPlayground] = useState<string>();
+  const demoSession = useDemoSession();
+  useEffect(() => {
+    if (playgroundActive) setLastPlayground(route.name);
+    else if (route.name !== 'settings') setLastPlayground(undefined);
+  }, [route, playgroundActive]);
+  const playground = playgroundActive ? route.name : route.name === 'settings' ? lastPlayground : undefined;
+  const chooseUpload = (page: 'home' | 'documents') => {
+    if (busy) return;
+    if (pendingFiles.length) {
+      document.querySelector('[aria-label="' + t('Waiting for extraction','等待提取') + '"]')?.scrollIntoView();
+      return;
+    }
+    setIntakePage(page);
+    picker.current?.click();
+  };
   const [matchSelection, setMatchSelection] = useState<MatchSelection>({});
   const [queueFilters, setQueueFilters] = useState(emptyQueueFilters);
   const queue = useMemo(() => reviewRows(docs), [docs]);
@@ -226,7 +246,7 @@ export function App() {
     const profile = selectedProfile ? structuredClone(selectedProfile) : undefined;
     if (navigator.onLine === false) { setOfflineUpload(true); return; }
     if (busy) return;
-    if (setupProblem(settings)) { setPendingFiles(files); return; }
+    if (setupProblem(settings)) { setIntakePage(route.name === 'documents' ? 'documents' : 'home'); setPendingFiles(files); return; }
     setPendingFiles([]);
     let first: string | null = null;
     setError('');
@@ -265,11 +285,10 @@ export function App() {
 
   let body;
   if (route.name === 'settings') body = <SettingsPage extracting={blockUpdate} settings={settings} onChange={setSettings} migration={migration} batchCount={docs.length} onCleared={async () => { connect(undefined); setMatchSelection({}); setPendingFiles([]); setQueueFilters(emptyQueueFilters); setSearch(''); setCurrent(undefined); setMigration({ migrated: 0, skipped: 0 }); await refresh(); }} />;
-  else if (route.name === 'demo') return <Demo route={route} />;
+  else if (route.name === 'demo' || playgroundActive) body = null;
   else if (route.name === 'match') body = <Match docs={docs} chosen={matchSelection} onChange={setMatchSelection} />;
   else if (route.name === 'jobs') body = <Jobs session={apiSession} connect={connect} />;
   else if (route.name === 'benchmarks') body = <Benchmarks />;
-  else if (route.name === 'playground' || route.name === 'batch-tests') body = <Playground onBusy={setTesting} key={route.name} initialMode={route.name === 'batch-tests' ? 'batch' : 'single'} settings={settings} session={apiSession} connect={connect} />;
   else if (route.name === 'tools') body = <Tools />;
   else if (route.name === 'design') body = <ComponentSheet />;
   else if (route.name === 'notfound') body = <NotFound />;
@@ -279,24 +298,40 @@ export function App() {
   else if (route.name === 'agents') body = <AiAgents docs={docs} settings={settings} loading={loading} refresh={refresh} />;
   else if (route.name === 'evaluation') body = <EvaluationPage settings={settings} docs={docs} />;
   else if (route.name === 'validation') body = <ValidationPage docs={docs} settings={settings} loading={loading} refresh={refresh} />;
-  else if (route.name === 'documents') body = <Documents docs={docs} search={search} onClearSearch={() => setSearch('')} loading={loading} onDeleted={refresh} />;
+  else if (route.name === 'documents') body = <Documents onChoose={() => chooseUpload('documents')} pending={pendingFiles.length > 0 && <PendingUpload files={pendingFiles} settings={settings} busy={!!busy}
+    onDiscard={() => setPendingFiles([])} onStart={() => {
+      const mode = loadMode();
+      void process(pendingFiles, mode.kind === 'targeted' ? loadProfiles().find(profile => profile.id === mode.profileId) : undefined);
+    }} />} docs={docs} search={search} onClearSearch={() => setSearch('')} loading={loading} onDeleted={refresh} />;
   else if (route.name === 'review') body = <ReviewQueue docs={docs} rows={queue} filters={queueFilters} onChange={setQueueFilters} loading={loading} />;
   else if (route.name === 'doc') {
     if (current === undefined) body = <Spinner label={t("Loading document…","正在打开单据…")} />;
     else if (current === null) body = <Notice tone="error">{t("Document not found.","找不到该单据。")} <a href="#/documents">{t("Back to Documents","返回文件库")}</a></Notice>;
     else body = <Workspace steps={steps} key={current.batch.batch_id} doc={current} busy={busy} onRetry={() => retry(current.batch.batch_id)} onReextract={profile => void reextract(current.batch.batch_id, profile)} locked={replacing === current.batch.batch_id} transactionId={route.transactionId} onSaved={d => { setCurrent(d); void refresh(); }} />;
-  } else body = <Home reviewCount={queue.length} pendingFiles={pendingFiles} onDiscard={() => setPendingFiles([])} steps={steps} onRetry={retry} docs={docs} settings={settings} busy={busy} search={search} loading={loading} offlineUpload={offlineUpload} onFiles={process} onDeleted={refresh} />;
-  return (
-    <AppShell compactRail={route.name === 'doc'} brand="IDP Studio" items={navItems(route.name, queue.length, zh)} search={((route.name === 'home' && docs.length > 0) || route.name === 'documents') ? <SearchInput label={t('Search','搜索')} placeholder={t('Search documents…','搜索文件…')} value={search} onChange={setSearch} /> : undefined} right={<DisplayControls />} footer={rail => <VersionButton rail={rail} busy={blockUpdate} />}>
+  } else body = <Home onChoose={() => chooseUpload('home')} reviewCount={queue.length} pendingFiles={pendingFiles} onDiscard={() => setPendingFiles([])} steps={steps} onRetry={retry} docs={docs} settings={settings} busy={busy} search={search} loading={loading} offlineUpload={offlineUpload} onFiles={process} onDeleted={refresh} />;
+  return <>
+    {route.name === 'demo' && <Demo route={route} session={demoSession} />}
+    {route.name !== 'demo' && <AppShell compactRail={route.name === 'doc'} brand="IDP Studio" items={navItems(route.name, queue.length, zh)} search={((route.name === 'home' && docs.length > 0) || route.name === 'documents') ? <SearchInput label={t('Search','搜索')} placeholder={t('Search documents…','搜索文件…')} value={search} onChange={setSearch} /> : undefined} right={<DisplayControls />} footer={rail => <VersionButton rail={rail} busy={blockUpdate} />}>
+      {(route.name === 'home' || route.name === 'documents') && <Input ref={picker} hidden aria-label={t('Choose documents', '选择单据')} type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp" onChange={event => {
+      const files = Array.from(event.target.files ?? []);
+      event.target.value = '';
+      if (!files.length) return;
+      const valid = files.filter(file => /\.(pdf|png|jpe?g|webp)$/i.test(file.name));
+      setError(valid.length === files.length ? '' : t('Choose PDF, PNG, JPG or WebP files.', '请选择 PDF、PNG、JPG 或 WebP 文件。'));
+      if (valid.length) setPendingFiles(valid);
+    }} />}
       {error && <Notice tone="error">{error}</Notice>}
       {notice && <Notice>{notice}</Notice>}
       {busy && context && <ContextMonitor stats={context} />}
       {busy && <Button disabled={!extraction.current || extraction.current.signal.aborted} onClick={() => extraction.current?.abort()}>{t('Cancel extraction','取消提取')}</Button>}
       {route.name === 'settings' && pendingFiles.length > 0 && <Notice>
-        {t(`${pendingFiles.length} ${pendingFiles.length === 1 ? 'file' : 'files'} waiting in this tab.`, `此标签页有 ${pendingFiles.length} 份文件等待提取。`)} <a href="#/">{t('Return to upload','返回上传')}</a>
+        {t(`${pendingFiles.length} ${pendingFiles.length === 1 ? 'file' : 'files'} waiting in this tab.`, `此标签页有 ${pendingFiles.length} 份文件等待提取。`)} <a href={intakePage === 'documents' ? '#/documents' : '#/'}>{t('Return to upload','返回上传')}</a>
       </Notice>}
+      {route.name === 'settings' && playground && <Notice>{t('Your test setup is still open in this tab.', '测试设置仍保留在本标签页。')} <a href={'#/' + playground}>{t('Return to test','返回测试')}</a></Notice>}
+      {playground && <div hidden={!playgroundActive} className={playgroundActive ? 'studio-active-playground' : undefined}><Playground onBusy={setTesting} key={playground}
+        initialMode={playground === 'playground' ? 'single' : 'batch'} initialStress={playground === 'stress-tests'} settings={settings} session={apiSession} connect={connect} /></div>}
       {body}
       <UpdatePrompt busy={blockUpdate} />
-    </AppShell>
-  );
+    </AppShell>}
+  </>;
 }

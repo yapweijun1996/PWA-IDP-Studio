@@ -9,7 +9,7 @@
   --content-width: 1160px; --form-width: 840px; --leading: 1.5; --heading-leading: 1.22;
   --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px; --radius-pill: 999px;
   --shadow-sm: 0 2px 8px #17203320; --shadow-lg: 0 12px 40px #17203340;
-  --z-sticky: 20; --z-popover: 40; --z-modal: 60; --z-toast: 80;
+  --z-background: -1; --z-sticky: 20; --z-popover: 40; --z-modal: 60; --z-toast: 80;
   --touch-target: 44px; --control-height: 40px; --control-sm: 32px; --control-lg: 48px; --row-normal: 40px; --row-compact: 32px;
   --icon-sm: 16px; --icon-md: 20px; --icon-lg: 24px; --motion-fast: 150ms; --motion-spin: 1s;
   --line: 1px; --focus-width: 2px; --control-border: #64748b; --scrim: #17203399; --dialog-width: 560px;

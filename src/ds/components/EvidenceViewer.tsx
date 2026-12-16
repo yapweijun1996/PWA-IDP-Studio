@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../../ui/Icon';
 import { Button } from './Button';
 import { IconButton } from './IconButton';
+import { Spinner } from './Spinner';
 import { Notice } from './Notice';
 export interface EvidenceBox { id: string; label: string; x: number; y: number; width: number; height: number }
 
@@ -39,7 +40,7 @@ export function EvidenceExcerpt({ page, box, label }: ExcerptProps) {
   </figure>;
 }
 /** Read-only normalized evidence. Geometry is never interactive or editable. */
-export function EvidenceViewer({ pages, page, onPageChange, boxes = [], selected, sourceRequest = 0, error, startCollapsed = false }: { startCollapsed?: boolean; pages: readonly { number: number; src?: string; pending?: boolean }[]; page: number; onPageChange: (page: number) => void; boxes?: readonly EvidenceBox[]; selected?: string; sourceRequest?: number; error?: string }) {
+export function EvidenceViewer({ pages, page, onPageChange, boxes = [], selected, sourceRequest = 0, error, loading, onRetry, startCollapsed = false }: { startCollapsed?: boolean; pages: readonly { number: number; src?: string; pending?: boolean }[]; page: number; onPageChange: (page: number) => void; boxes?: readonly EvidenceBox[]; selected?: string; sourceRequest?: number; error?: string; loading?: boolean; onRetry?: () => void }) {
   const { t } = useLocale();
   const [zoom, setZoom] = useState(1);
   const [expanded, setExpanded] = useState(!startCollapsed);
@@ -93,8 +94,8 @@ export function EvidenceViewer({ pages, page, onPageChange, boxes = [], selected
     </div>
     {expanded && <>
       {pages.length > 1 && <nav className="ds-page-strip" aria-label="Page thumbnails" tabIndex={0}>{pages.map(p => <Button key={p.number} aria-current={page === p.number ? 'page' : undefined} onClick={() => onPageChange(p.number)}>{p.src && !p.pending ? <img className="ds-thumbnail" src={p.src} alt="" /> : null}Page {p.number}{p.pending ? ' · not processed' : ''}</Button>)}</nav>}
-      {error && <Notice tone="warning">{error}</Notice>}
-      <div className="ds-viewer-scroll">{current?.pending ? <Notice tone="warning">Page {page} not processed. This page blocks export.</Notice> : current?.src ? <div className="ds-evidence-page" style={{ width: `${zoom * 100}%` }}><img src={current.src} alt={`Page ${page}`} />{boxes.map(box => <div key={box.id} tabIndex={-1} role="img" aria-label={`${box.label}${selected === box.id ? ' (selected)' : ''} — read-only evidence`} data-testid={selected === box.id ? 'bbox' : undefined} className={`ds-evidence-box ${selected === box.id ? 'ds-evidence-selected' : ''}`} style={{ left: `${box.x * 100}%`, top: `${box.y * 100}%`, width: `${box.width * 100}%`, height: `${box.height * 100}%` }} />)}</div> : <p>Page preview unavailable.</p>}</div>
+      {error && <Notice tone="warning">{error} {onRetry && <Button onClick={onRetry}>{t('Retry preview','重试预览')}</Button>}</Notice>}
+      <div className="ds-viewer-scroll">{current?.pending ? <Notice tone="warning">Page {page} not processed. This page blocks export.</Notice> : current?.src ? <div className="ds-evidence-page" style={{ width: `${zoom * 100}%` }}><img src={current.src} alt={`Page ${page}`} />{boxes.map(box => <div key={box.id} tabIndex={-1} role="img" aria-label={`${box.label}${selected === box.id ? ' (selected)' : ''} — read-only evidence`} data-testid={selected === box.id ? 'bbox' : undefined} className={`ds-evidence-box ${selected === box.id ? 'ds-evidence-selected' : ''}`} style={{ left: `${box.x * 100}%`, top: `${box.y * 100}%`, width: `${box.width * 100}%`, height: `${box.height * 100}%` }} />)}</div> : loading ? <Spinner label={t('Opening original…','正在打开原件…')} /> : <p>{t('Page preview unavailable.', '无法预览原件。')}</p>}</div>
     </>}
   </section>;
 }

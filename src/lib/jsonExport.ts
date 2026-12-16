@@ -1,4 +1,4 @@
-import type { Batch } from '../contract/types';
+import type { Batch, Value } from '../contract/types';
 import { transactionView } from '../contract/view';
 import { loadBatchMode } from './profiles';
 import type { ExtractionProfile } from './agent/contract';
@@ -48,4 +48,25 @@ export async function copyJSONText(text: string) {
 export function downloadJSON(name: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   const a = document.createElement('a'); a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url);
+}
+
+/** Prefix untrusted spreadsheet formulas while preserving signed decimal amounts. */
+function csvCell(value: unknown) {
+  const raw = value == null ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value);
+  const formula = /^[\s\uFEFF]*[=+@-]|^[\t\r\n]/.test(raw) && !/^-?\d+(?:\.\d+)?$/.test(raw);
+  return '"' + (formula ? "'" : '') + raw.replaceAll('"', '""') + '"';
+}
+
+export function downloadCSV(name: string, data: Batch['transactions'][number]['data']) {
+  const { line_items, ...document } = data;
+  const rows = Array.isArray(line_items) ? line_items.filter((row): row is Record<string, Value> => row !== null && typeof row === 'object' && !Array.isArray(row)) : [];
+  const items = (rows.length ? rows : [{}]).map(row => Object.fromEntries(Object.entries(row).map(([key, value]) => ['item.' + key, value])));
+  const columns = [...Object.keys(document), ...new Set(items.flatMap(row => Object.keys(row)))];
+  const table = [columns, ...items.map(row => {
+    const record = { ...document, ...row };
+    return columns.map(column => record[column]);
+  })];
+  const url = URL.createObjectURL(new Blob(['\uFEFF' + table.map(row => row.map(csvCell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+  const link = window.document.createElement('a');
+  link.href = url; link.download = name; link.click(); URL.revokeObjectURL(url);
 }

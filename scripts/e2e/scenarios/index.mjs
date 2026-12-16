@@ -14,6 +14,10 @@ async function saveConnection(b) {
   await click(b,'Save extraction settings');
 }
 async function home(b) { await route(b, '#/'); await b.wait('!!document.querySelector(".studio-intake")', 'Home upload controls'); }
+async function proceed(b, label = 'Proceed') {
+  await b.wait(`[...document.querySelectorAll('main button')].some(e => e.textContent.trim() === ${js(label)} && !e.disabled)`, 'sample original ready');
+  await click(b, label);
+}
 async function settings(b) { await route(b, '#/settings', 'Settings'); }
 async function correct(b, name, value) {
   const editLabel = 'Edit ' + name.replaceAll('_',' ').replace(/^./, c=>c.toUpperCase());
@@ -22,8 +26,8 @@ async function correct(b, name, value) {
   await b.wait(`![...document.querySelectorAll('button')].some(e=>e.textContent.trim()==='Save correction')`, 'correction persisted');
 }
 async function shell(b, live = false) {
-  await b.wait(`!!document.querySelector('main .intro-panel a[href="#/demo/workspace"]')`, 'first-use demo available');
-  await text(b, 'Welcome to IDP Studio'); await text(b, 'Pages are sent to');
+  await b.wait(`!!document.querySelector('main .intro-panel a[href="#/demo"]')`, 'first-use demo available');
+  await text(b, 'Turn invoices into data'); await text(b, 'Pages are sent to');
   const nav = await b.eval(`[...document.querySelectorAll('aside nav a')].map(e=>{
     const ids = (e.getAttribute('aria-describedby') || '').trim().split(/\\s+/).filter(Boolean);
     const descriptions = ids.map(id => document.getElementById(id));
@@ -33,7 +37,7 @@ async function shell(b, live = false) {
       reason:ids.length && descriptions.every(Boolean) ? descriptions.map(d=>d.textContent.trim()).join(' ') : null,
       badge:badge?.textContent, badgeVisible:!!badge && badge.checkVisibility()};
   })`);
-  assert.deepEqual(nav.map(n => n.label), ['Home','Documents','Review Queue','Three-way match','Benchmarks','More tools','Settings']);
+  assert.deepEqual(nav.map(n => n.label), ['Home','Documents','Review Queue','Three-way match','Sample workspace','Benchmarks','Extraction playground','More tools','Settings']);
   assert.deepEqual(nav.filter(n => n.disabled === 'true').map(n => n.label), []);
   assert.equal(await b.eval('!!document.querySelector("aside:not(.ds-collapsed) button[aria-expanded=true]")'), true, 'Expanded sidebar');
   for (const n of nav.filter(n => n.disabled === 'true')) {
@@ -42,7 +46,7 @@ async function shell(b, live = false) {
     assert.equal(n.badgeVisible, true, `${n.label} badge visible when expanded`);
     assert.equal(n.href, null);
   }
-  assert.deepEqual(nav.filter(n => n.href).map(n => n.href), ['#/','#/documents','#/review','#/match','#/benchmarks','#/tools','#/settings']);
+  assert.deepEqual(nav.filter(n => n.href).map(n => n.href), ['#/','#/documents','#/review','#/match','#/demo/workspace','#/benchmarks','#/playground','#/tools','#/settings']);
   const footer = await b.eval('document.querySelector("aside footer")?.textContent');
   assert.match(footer || '', /Version \S+ · Build \S+/);
   if (!live) assert.ok(footer.endsWith('Build e2e-1'), 'Expected deterministic build ID');
@@ -408,17 +412,21 @@ export const scenarios = [
     await click(b,'Next · Validate');await click(b,'Require line items on every transaction','label');
     await click(b,'Next · Transform');await click(b,'Open workflow canvas');
     await click(b,'Add condition');await text(b,'Validated → n0');
-    await click(b,'Yes → Raw');await click(b,'→ Hold for review');
+    await click(b,'Yes → Raw');
+    await b.eval(`(() => {
+      const select=document.querySelector('select[aria-label="Connection destination"]');
+      select.value='hold';select.dispatchEvent(new Event('change',{bubbles:true}));
+    })()`);
     await text(b,'Yes → Hold');await overflow(b);
     await click(b,'No → Grouped');await click(b,'Disconnect output');
     await text(b,'Connect every condition');await click(b,'No → ?');await click(b,'→ Raw transaction data');
     await text(b,'No → Raw');await click(b,'Next · Output');
     await text(b,'Run extraction in step 1');await overflow(b);
     await radio(b,'Test mode','batch');await click(b,'Load ImageGen samples');
-    await text(b,'packet.pdf');await text(b,'chinese.jpg');await text(b,'42 checks');
-    await click(b,'Load complex forms');await text(b,'printform.pdf');await text(b,'156 checks');
+    await text(b,'Run batch · 4'); await click(b,'Selected files'); await text(b,'packet.pdf');await text(b,'chinese.jpg');await text(b,'42 checks');
+    await click(b,'Load complex forms'); await text(b,'Run batch · 3'); await click(b,'Selected files'); await text(b,'printform.pdf');await text(b,'156 checks');
     await text(b,'warehouse.jpg');await text(b,'dispatch.jpg');
-    await click(b,'Load 100 stress tests');await text(b,'Run batch · 100');
+    await click(b,'Load 100 stress tests'); await b.wait(`document.body.innerText.includes('Run batch · 100')`, '100-file suite loaded', 60000); await click(b,'Selected files');
     await text(b,'pi-70100.pdf');await text(b,'violet-quote.jpg');await overflow(b);
     await radio(b,'Test mode','single');
     await click(b,'Try sample with answers');await text(b,'Reference values');
@@ -456,6 +464,7 @@ export const scenarios = [
     await click(b,'Restore as new version');
     await b.wait('document.querySelectorAll(".pg-controls select")[1].value==="3"','template v3');
     await radio(b,'Test mode','batch'); await click(b,'Load 3 sample PDFs');
+    await text(b,'Run batch · 3'); await click(b,'Selected files');
     await text(b,'two-invoices.pdf'); await text(b,'24 checks');
     await click(b,'two-invoices.pdf');await text(b,'Manual split');
     await click(b,'Manual split','label'); await click(b,'Next page');
@@ -880,7 +889,7 @@ export const scenarios = [
     const count = posts(mocks).length;
     const initial = await batches(b);
     await route(b, '#/demo/split', 'Split deliveries and invoices');
-    await click(b, 'Proceed'); await text(b, 'Six lamps are missing'); await overflow(b);
+    await proceed(b); await text(b, 'Six lamps are missing'); await overflow(b);
     await click(b, 'Include DO-32 · 6 lamps', 'label'); await text(b, 'All ten arrived');
     await click(b, 'Include INV-52 · 5 × SGD 40.00', 'label');
     await text(b, 'Compared values match');
@@ -897,16 +906,16 @@ export const scenarios = [
     await text(b,'Explore sample workspace');
     const requests = mocks.requests.length;
     await click(b, '中文');
-    await text(b, '欢迎使用 IDP Studio');
+    await text(b, '把单据变成可用的数据');
     await click(b, '切换深色');
     await route(b, '#/settings', '设置');
     await click(b, '外观'); await radio(b, '主题色', 'teal');
     await reload(b);
     await text(b, '提取设置');
     assert.deepEqual(await b.eval('[document.documentElement.lang,document.documentElement.dataset.theme,document.documentElement.dataset.accent]'), ['zh-Hans','dark','teal']);
-    await route(b, '#/', '欢迎使用 IDP Studio');
+    await route(b, '#/', '把单据变成可用的数据');
     await click(b,'体验演示工作区','a'); await text(b,'选择示例 PDF');
-    await click(b,'开始核对'); await text(b,'核对发票日期');
+    await proceed(b,'开始核对'); await text(b,'核对发票日期');
     await route(b, '#/demo/workspace', '演示工作区');
     await route(b, '#/demo/documents', '文件库');
     assert.equal(await b.eval('document.querySelectorAll(".sample-library a").length'), 3);
@@ -918,10 +927,12 @@ export const scenarios = [
       ['#/demo/purchase-order', 'PO-2084.pdf', 'SGD', '40.00', 1],
       ['#/demo/delivery-order', 'DO-3092.pdf', 'Rivermark Co.', '2', 0],
     ]) {
-      await route(b,href,title);
+      await route(b,href);
+      if (href !== '#/demo') { await text(b, 'Choose a sample PDF'); await proceed(b); }
+      await text(b,title);
       for (const value of [first,second]) {
         await text(b,'Use ' + value);
-        await click(b,'Use ' + value); await click(b,'Save correction');
+        await click(b,'Use ' + value + ' and save');
       }
       await text(b,'Ready for export'); await click(b,'Approve');
       await route(b,'#/demo/review','Review Queue');
@@ -930,8 +941,9 @@ export const scenarios = [
     await route(b, '#/demo/match', 'Three-way match'); await text(b, 'Compared values match');
     assert.equal(await b.eval('document.querySelectorAll(".compare-line[data-difference]").length'),0);
     await setProfile(b,'phone'); await overflow(b);
-    await click(b,'Exit demo','a'); await text(b,'Welcome to IDP Studio');
-    await route(b, '#/demo/match', 'Choose a sample PDF'); await click(b, 'Proceed'); await text(b, 'Three-way match'); await text(b, '5 to check');
+    await click(b,'Exit demo','a'); await text(b,'Turn invoices into data');
+    await route(b, '#/demo/match', 'Three-way match'); await text(b,'Compared values match');
+    await reload(b); await text(b,'Choose a sample PDF'); await proceed(b); await text(b,'5 to check');
     assert.deepEqual(await batches(b),[]);
     assert.equal(mocks.requests.length,requests);
   } },
@@ -944,9 +956,50 @@ export const scenarios = [
     await b.eval(`(()=>{const select=document.querySelector('.pg-dashboard select');select.value='blue-delivery';select.dispatchEvent(new Event('change',{bubbles:true}))})()`);
     await text(b,'25/25 checks');
     await radio(b,'Dashboard source','sample'); await text(b,'241/241 checks');
-    await click(b,'Open batch tests','a'); await text(b,'Load 100 stress tests');
+    await click(b,'Try these 100 documents','a'); await b.wait(`document.body.innerText.includes('100 documents selected')`, '100-file suite loaded', 60000);
+    await field(b,'Batch budget (USD)','1.25');
+    await settings(b); await click(b,'Return to test','a');
+    await text(b,'Run batch · 100');
+    assert.equal(await b.eval(`document.querySelector('input[inputmode=decimal]').value`),'1.25');
     await overflow(b);
     assert.equal(mocks.requests.length,requests);
+  } },
+  { name: 'saved-review-revision', async run({b,mocks}) {
+    await drop(b,'review-revision.png');
+    await text(b, 'Ready for export');
+    await click(b, 'Approve'); await text(b, 'Approved · Ready for export');
+    await click(b, 'Edit Invoice date');
+    await field(b, 'Edit Invoice date', '2026-10-27');
+    const ready = await batches(b);
+    await click(b, 'Export'); await click(b, 'Grouped JSON');
+    await text(b, 'Keep your changes?');
+    await click(b, 'Keep editing');
+    await click(b, 'Edit Supplier name');
+    await text(b, 'Keep your changes?');
+    await click(b, 'Keep editing');
+    await b.eval(`window.__put = IDBObjectStore.prototype.put;
+      IDBObjectStore.prototype.put = function(...args) {
+        if (this.name === 'batches') throw new Error('Simulated write failure');
+        return window.__put.apply(this, args);
+      };
+      window.__download = URL.createObjectURL;
+      URL.createObjectURL = blob => { window.__lastExport = blob; return window.__download(blob); };`);
+    try {
+      await click(b, 'Export'); await click(b, 'Clean JSON'); await click(b, 'Save and continue');
+      await text(b, 'Could not save the change');
+      assert.equal(await b.eval('!!window.__lastExport'), false, 'failed save does not download stale data');
+      assert.deepEqual(await batches(b), ready);
+      await b.eval('IDBObjectStore.prototype.put = window.__put');
+      await click(b, 'Save and continue');
+      await b.wait('!!window.__lastExport', 'saved revision exported');
+      assert.equal(await b.eval('window.__lastExport.text().then(JSON.parse).then(value=>value.invoice_date)'), '2026-10-27');
+      const result = (await batches(b))[0];
+      assert.equal(result.transactions[0].data.invoice_date, '2026-10-27');
+      assert.ok(result.batch.revision > ready[0].batch.revision);
+      assert.equal(posts(mocks).length, 1);
+    } finally {
+      await b.eval('IDBObjectStore.prototype.put = window.__put; URL.createObjectURL = window.__download;');
+    }
   } },
   { name: 'sample-preview', async run({b,mocks}) {
     const requests = mocks.requests.length;
@@ -959,7 +1012,7 @@ export const scenarios = [
       await overflow(b);
     }
     await reload(b); await text(b, 'Choose a sample PDF');
-    await click(b, 'Proceed'); await text(b, 'Issue 1 of 2'); await text(b,'DO-3092.pdf');
+    await proceed(b); await text(b, 'Issue 1 of 2'); await text(b,'DO-3092.pdf');
     assert.equal(mocks.requests.length,requests);
   } },
   { name: 'demo-invoice', async run({b,mocks}) {
@@ -972,16 +1025,17 @@ export const scenarios = [
     await home(b);
     await text(b, 'Open settings');
     await click(b, 'Try a demo', 'a'); await text(b,'Choose a sample PDF');
-    await click(b, 'Try demo invoice', 'a'); await click(b, 'Proceed');
+    await click(b, 'Try demo invoice', 'a'); await proceed(b);
     await text(b, 'Issue 1 of 2');
     await b.wait(`!!document.querySelector('.ds-evidence-page [data-testid="bbox"]')`, 'sample PDF rendered with date highlighted');
     assert.equal(await buttonDisabled(b, 'Approve'), true);
-    await click(b, 'Use 2026-10-26');
-    assert.equal(await b.eval(`document.querySelector('.ds-review-panel form input').value`), '2026-10-26');
-    await click(b, 'Cancel');
+    await click(b, 'Edit manually');
+    await field(b, 'Edit Invoice date', '2026-02-30');
+    await field(b, 'Correction reason', 'Checked original');
+    await click(b, 'Save correction'); await text(b, 'Enter a valid date');
+    await click(b, 'Cancel'); await click(b, 'Discard changes');
     await text(b, 'Issue 1 of 2');
-    await click(b, 'Use 2026-10-26');
-    await click(b, 'Save correction');
+    await click(b, 'Use 2026-10-26 and save');
     await text(b, 'Issue 1 of 1');
     assert.equal(await buttonDisabled(b, 'Approve'), true);
     await text(b, 'This exercise includes deliberate errors');
@@ -995,7 +1049,7 @@ export const scenarios = [
     await click(b, 'Save correction');
     await text(b, 'Ready for export');
     await b.wait(`document.activeElement.classList.contains('workspace-ready')`, 'last correction returns to completion');
-    await click(b, 'Approve'); await text(b, 'Demo complete');
+    await click(b, 'Approve'); await text(b, 'Sample approved');
     await click(b, 'JSON');
     const clean = await b.eval(`JSON.parse(document.querySelector('pre').textContent)`);
     assert.equal(clean.invoice_date, '2026-10-26');
@@ -1016,20 +1070,19 @@ export const scenarios = [
     }
     const result = await fullJSON(b); checkEnvelope(result);
     assert.deepEqual(result.reviews.map(r => r.action), ['correct','correct','approve']);
-    await click(b, 'Reset demo'); await text(b, 'Issue 1 of 2');
+    await click(b, 'Reset demo'); await click(b, 'Reset sample'); await text(b, 'Issue 1 of 2');
     await click(b, 'Add row'); await text(b, 'Add row 3 by hand');
     for (const [label,value] of [['Description','Practice'],['Quantity','1'],['Unit price','3.00'],['Amount','3.00'],['Reason for adding this row','Demo row']]) await field(b,label,value);
     await click(b, 'Save row'); await text(b, 'Entered by hand');
     await click(b, 'Exit demo', 'a'); await text(b, 'Workspace');
     await setProfile(b, 'phone');
-    await click(b, 'Try a demo', 'a'); await text(b,'Choose a sample PDF');
-    await click(b, 'Try demo invoice', 'a'); await click(b, 'Proceed'); await text(b, 'Issue 1 of 2');
+    await route(b, '#/demo', 'INV-1048.pdf');
+    await click(b, 'Reset demo'); await click(b, 'Reset sample'); await text(b, 'Issue 1 of 2');
     await b.wait(`document.querySelector('.ds-excerpt img')?.naturalWidth > 0`, 'phone starts with original excerpt');
     assert.equal(await b.eval(`document.querySelectorAll('tbody tr').length`), 2);
     assert.equal(await b.eval(`document.querySelector('.ds-viewer-bar button').getAttribute('aria-expanded')`), 'false');
-    await click(b, 'Next issue'); await click(b, 'Use 100.00'); await overflow(b);
-    await click(b, 'Save correction'); await text(b, 'Issue 1 of 1');
-    await reload(b); await text(b, 'Choose a sample PDF'); await click(b, 'Proceed'); await text(b, 'Issue 1 of 2');
+    await click(b, 'Next issue'); await click(b, 'Use 100.00 and save'); await overflow(b); await text(b, 'Issue 1 of 1');
+    await reload(b); await text(b, 'Choose a sample PDF'); await proceed(b); await text(b, 'Issue 1 of 2');
     assert.deepEqual(await batches(b), existing, 'no demo writes to the library');
     assert.equal(mocks.requests.length, calls, 'no provider request during the demo');
   } },
@@ -1041,14 +1094,15 @@ export const scenarios = [
         select.value = ${js(href)};
         select.dispatchEvent(new Event('change', {bubbles:true}));
       })()`);
+      await b.wait(`[${js(title)}, 'Choose a sample PDF'].includes(document.querySelector('main h1')?.textContent)`, title);
+      if (await b.eval("document.querySelector('main h1')?.textContent === 'Choose a sample PDF'")) await proceed(b);
       await b.wait(`document.querySelector('main h1')?.textContent === ${js(title)}`, title);
     };
     const correct = async value => {
-      await click(b, 'Use ' + value);
-      await click(b, 'Save correction');
+      await click(b, 'Use ' + value + ' and save');
     };
     await text(b, 'Explore sample workspace');
-    await click(b, 'Try demo purchase order', 'a'); await text(b, 'Choose a sample PDF'); await click(b, 'Proceed');
+    await click(b, 'Try demo purchase order', 'a'); await text(b, 'Choose a sample PDF'); await proceed(b);
     await text(b, 'Issue 1 of 2');
     await correct('SGD');
     await text(b, 'Issue 1 of 1');
@@ -1061,7 +1115,7 @@ export const scenarios = [
     await b.wait(`document.querySelector('[data-testid="bbox"]')?.ariaLabel.includes('Quantity row 1')`, 'original highlights quantity');
     await correct('2');
     await text(b, 'Ready for export');
-    await click(b, 'Approve'); await text(b, 'Demo complete');
+    await click(b, 'Approve'); await text(b, 'Sample approved');
     const delivery = await fullJSON(b);
     checkEnvelope(delivery);
     assert.equal(delivery.documents[0].document_type, 'delivery_order');
@@ -1072,24 +1126,24 @@ export const scenarios = [
     await text(b, 'Issue 1 of 1');
     await correct('40.00');
     await text(b, 'Ready for export');
-    await click(b, 'Approve'); await text(b, 'Demo complete');
+    await click(b, 'Approve'); await text(b, 'Sample approved');
     await click(b, 'JSON');
     const po = await b.eval(`JSON.parse(document.querySelector('pre').textContent)`);
     assert.equal(po.currency, 'SGD');
     assert.equal(po.line_items[0].unit_price, '40.00');
     assert.equal(po.total_amount, '100.00');
-    await click(b, 'Reset demo'); await text(b, 'Issue 1 of 2');
+    await click(b, 'Reset demo'); await click(b, 'Reset sample'); await text(b, 'Issue 1 of 2');
     await switchTo('#/demo/delivery-order', 'DO-3092.pdf');
-    await text(b, 'Demo complete');
+    await text(b, 'Sample approved');
     await switchTo('#/demo', 'INV-1048.pdf'); await text(b, 'Issue 1 of 2');
     await click(b, 'Exit demo', 'a'); await text(b, 'Explore sample workspace');
     await setProfile(b, 'phone');
-    await click(b, 'Try demo delivery order', 'a'); await text(b, 'Choose a sample PDF'); await click(b, 'Proceed');
-    await text(b, 'Issue 1 of 2');
+    await route(b, '#/demo/delivery-order', 'DO-3092.pdf');
+    await click(b, 'Reset demo'); await click(b, 'Reset sample'); await text(b, 'Issue 1 of 2');
     await click(b, 'Next issue');
     await b.wait(`document.querySelector('.ds-excerpt img[alt*="Quantity row 1"]')?.naturalWidth > 0`, 'phone row excerpt');
     await overflow(b);
-    await click(b, 'Use 2'); await click(b, 'Save correction'); await text(b, 'Issue 1 of 1');
+    await click(b, 'Use 2 and save'); await text(b, 'Issue 1 of 1');
     await overflow(b);
     assert.deepEqual(await batches(b), []);
     assert.equal(mocks.requests.length, calls);
@@ -1572,7 +1626,7 @@ export const scenarios = [
     await route(b, '#/missing', 'Page not found');
     await b.wait('navigator.serviceWorker.getRegistration().then(r=>!r.waiting&&!r.installing)', 'no update for current build');
     assert.equal(await b.eval('!![...document.querySelectorAll("button")].find(e=>e.textContent==="Update now")'), false);
-    await click(b, 'Go to Home'); await text(b, 'Welcome to IDP Studio');
+    await click(b, 'Go to Home'); await text(b, 'Turn invoices into data');
     await buildApp('e2e-2', buildB); server.setRoot(buildB);
     const initial = b.navigations;
     await route(b, '#/missing-again', 'Page not found');

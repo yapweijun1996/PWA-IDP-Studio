@@ -82,6 +82,11 @@ export function Canvas({graph,set,actions}:{graph:Graph;set:(v:Graph)=>void;acti
     </div>
     <small aria-live="polite">{port?t('Choose a destination below.','请选择目标节点。'):
       t('Select an arrow, then a destination. Move conditions by dragging their handle or using arrow keys.','点选箭头再选择目标。拖动手柄或用方向键移动条件。')}</small>
+    {port && <Select aria-label={t('Connection destination','连接目标')} value="" onChange={event => connect(event.target.value)}>
+      <option value="" disabled>{t('Choose a destination','选择目标')}</option>
+      {nodes.filter(node => node.id !== port.id).map(node => <option key={node.id} value={node.id}>{label(node.when)} · {node.id}</option>)}
+      {outputs.map(id => <option key={id} value={id}>{actions[id]}</option>)}
+    </Select>}
     {!validGraph(graph) && <Notice tone="warning">{t('Connect every condition and both exits without loops to enable saving and output.','请连接所有条件及其两个出口并消除循环，再保存或输出。')}</Notice>}
     <div className="pg-board" tabIndex={0}>
       <div style={{position:'relative',width:exits[0].x+226,height:Math.max(476,...nodes.map(n=>n.y+222))}}>

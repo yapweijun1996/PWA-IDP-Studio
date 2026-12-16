@@ -40,7 +40,7 @@ import '../playground/style.css';
 
 
 type Original = {file:File; pages:Awaited<ReturnType<typeof pageManifest>>};
-export function Playground({settings:browser,session,connect,initialMode,onBusy}: {settings:Settings;initialMode:string;onBusy:(busy:boolean)=>void} & Connection) {
+export function Playground({settings:browser,session,connect,initialMode,initialStress=false,onBusy}: {settings:Settings;initialMode:string;initialStress?:boolean;onBusy:(busy:boolean)=>void} & Connection) {
   const [local,setLocal]=useState(!!session);
   const [caps,setCaps]=useState<Capabilities>();
   const [options,setOptions]=useState<LocalOptions>({selection:'auto',retries:1,budget:''});
@@ -374,7 +374,10 @@ export function Playground({settings:browser,session,connect,initialMode,onBusy}
     {mode==='history' && <History entries={entries} profiles={profiles} forget={id=>updateHistory(entries.filter(e=>e.id!==id))}/>}
     <div hidden={mode!=='batch'}>
       {profile && !!validateProfile(profile).length && <Notice tone="warning">{t('Check the template under Single file.','请先在单文件下检查模板。')}</Notice>}
-      <BatchTests visible={mode==='batch'} busy={busy} modelForItem={item=>{
+      <BatchTests initialStress={initialStress} prerequisite={!ready ? <Notice>
+        {!online ? t('Reconnect to run your selected files.','重新联网后即可运行已选文件。') : local ? t('Connect the local server and select a model above.','请在上方连接本机后台并选择模型。') :
+          <>{t('Connect an extraction provider to run this batch.','连接提取服务后即可运行这批文件。')} <a href="#/settings">{t('Open settings','打开设置')}</a></>}
+      </Notice> : undefined} visible={mode==='batch'} busy={busy} modelForItem={item=>{
         const model=local ? batchRoute(item).choice : {provider:settings.provider,model:modelFor(settings,settings.provider)};
         return model && model.provider+' · '+model.model;
       }} ready={ready && (!profile || !validateProfile(profile).length)}

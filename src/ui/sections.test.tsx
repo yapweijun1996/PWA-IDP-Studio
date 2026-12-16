@@ -118,7 +118,7 @@ describe('the review screen shows three sections', () => {
     expect(grouped.footer).toEqual({ total_amount: flat.total_amount });
     expect(grouped.rows).toEqual(flat.line_items);
     await act(async () => { ([...document.querySelectorAll('button')].find(b => b.textContent === 'Export') as HTMLElement).click(); });
-    expect([...document.querySelectorAll('[role="menuitem"]')].map(m => m.textContent)).toEqual(['Clean JSON', 'Grouped JSON', 'Full evidence JSON']);
+    expect([...document.querySelectorAll('[role="menuitem"]')].map(m => m.textContent)).toEqual(['Clean JSON', 'Grouped JSON', 'Full evidence JSON', 'Line items CSV']);
   });
 });
 
