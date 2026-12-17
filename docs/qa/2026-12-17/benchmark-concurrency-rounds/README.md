@@ -111,4 +111,18 @@ All 59 Chrome regression scenarios passed. A focused Benchmarks retest on the fi
 
 Reproduce with `node scripts/e2e/benchmark-panel-live.mjs --alternating` and both local credentials. [Alternating runs and all 192 per-file measurements](pwa-alternating-measurements.json)
 
+## Missing-line retry and benchmark controls
+
+Auto extraction counts clearly aligned invoice rows in the source PDF text layer using quantity, item, unit-price and amount columns. When at least 12 rows are visible, the extraction submission must cover that lower bound. For invoices processed in multiple windows, the check uses the rows visible in each window, including shorter continuation pages. An incomplete reply receives one corrective submission opportunity within the same model-turn, timeout and spending limits. A persistent shortfall blocks export and leaves the original available for retry. PDF scans and layouts without recognizable columns have no source row count from this check. Targeted templates keep their selected extraction scope.
+
+The count agreed with the reference on all 24 purchase-invoice PDFs in the synthetic stress suite. Three reached the long-invoice threshold. This checks the bundled layouts and provides a regression reference for the count itself.
+
+The `pi-70107.pdf` fixture has 19 rows on page 1 and 9 on page 2. The Chrome regression injected the historical 18-row reply, verified that the correction included the source count for both pages, and checked that the final 28 rows kept their order and repeated item codes. It also exercised a complete first reply and a repeated 18-row reply. The complete reply used no repair. The repeated shortfall left zero export-eligible transactions and displayed the reason and the retry action.
+
+A live GPT-6 Luna PWA run on the same PDF matched 182/182 reference checks with one transaction and no browser errors. The exported report recorded three model requests, 20.49 s elapsed, and USD 0.003540 estimated cost. The deterministic Chrome regression separately verified which request was the missing-line repair.
+
+On Benchmarks, **Differences only** filters the file selector by reference misses, page-group differences, failed attempts or transaction-count differences. **Sort files** orders the same choices by the selected model's median file latency, slowest first, or restores the panel order. The historical measurements are retained so the original `pi-70107.pdf` discrepancy remains available for inspection.
+
+All 60 Chrome E2E scenarios passed, including both model-specific sort orders, the differences filter, and all three invoice paths. `npm run check` passed 1,293 application tests and 17 backend and contract tests.
+
 [Per-file measurements](measurements.json) · [Original study](../../2026-12-16/benchmark-concurrency/README.md) · [Single-pair retest](../benchmark-concurrency-retest/README.md)

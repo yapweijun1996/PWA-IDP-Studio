@@ -12,7 +12,7 @@ export interface Trial {
   retries?: number;
   debit?: number|null;
   usd?: number|null;
-  error?: 'budget'|'region'|'pages'|'extraction';
+  error?: 'budget'|'region'|'pages'|'missing-lines'|'extraction';
 }
 export type Answers = Record<string, string | number | boolean>;
 

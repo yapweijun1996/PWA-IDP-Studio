@@ -12,11 +12,12 @@ import type { ExtractionProfile } from './agent/contract';
 import type { ModelOutput } from './validate';
 import type { Batch } from '../contract/types';
 import { loadAgentConfig } from './agentConfig';
+import { invoiceRowCounts, isInvoice, LONG_INVOICE_ROWS, MissingInvoiceRowsError, type InvoiceRowCount } from './invoiceRowCount';
 export { BOUNDARY_MIN_CONFIDENCE } from './agent/segment';
 export type { Segment, SegmentPlan } from './agent/segment';
-export interface SegmentResult { pages: number[]; output: ModelOutput | null; error?: string }
+export interface SegmentResult { pages: number[]; output: ModelOutput | null; error?: string; missingInvoiceRows?: boolean }
 export interface WindowedProgress { phase: 'segmenting' | 'extracting'; done: number; total: number; batch: Batch; plan: SegmentPlan; results: SegmentResult[] }
-export type WindowedOptions = Omit<ExtractOptions, 'pages'> & { onContext?: (stats: ContextStats) => void; pageGroups?: number[][]; plan?: SegmentPlan; results?: SegmentResult[]; onProgress?: (progress: WindowedProgress) => void };
+export type WindowedOptions = Omit<ExtractOptions, 'pages' | 'invoiceRows'> & { onContext?: (stats: ContextStats) => void; pageGroups?: number[][]; plan?: SegmentPlan; results?: SegmentResult[]; onProgress?: (progress: WindowedProgress) => void };
 
 const isEmpty = (value: unknown) => value === null || value === undefined || value === '';
 
@@ -71,10 +72,16 @@ export async function runWindowedExtraction(opts: WindowedOptions): Promise<{ ba
     const keys = new Set(plan.segments.map(s => s.pages.join(',')));
     for (let i = results.length - 1; i >= 0; i--) if (!keys.has(results[i].pages.join(','))) results.splice(i, 1);
   };
-  const build = () => buildBatchFromSegments({ batchId: opts.batchId, createdAt: opts.createdAt, file: opts.file, pages: opts.manifest, rowsAsTransactions: opts.profile ? opts.profile.rowsAsTransactions === true : undefined, model: { provider: opts.settings.provider, model: modelFor(opts.settings, opts.settings.provider) }, unknownPages: plan.unassigned, segments: withDuplicateNumberBoundaries(plan.segments.flatMap(s => {
-    const result = results.find(r => r.pages.join(',') === s.pages.join(','));
-    return result?.output ? [{ pages: s.pages, output: result.output, boundary_status: s.boundary_status }] : [];
-  })), failedPages: [...plan.failed, ...results.filter(r => !r.output).flatMap(r => r.pages)] });
+  const build = () => {
+    const batch = buildBatchFromSegments({ batchId: opts.batchId, createdAt: opts.createdAt, file: opts.file, pages: opts.manifest, rowsAsTransactions: opts.profile ? opts.profile.rowsAsTransactions === true : undefined, model: { provider: opts.settings.provider, model: modelFor(opts.settings, opts.settings.provider) }, unknownPages: plan.unassigned, segments: withDuplicateNumberBoundaries(plan.segments.flatMap(s => {
+      const result = results.find(r => r.pages.join(',') === s.pages.join(','));
+      return result?.output ? [{ pages: s.pages, output: result.output, boundary_status: s.boundary_status }] : [];
+    })), failedPages: [...plan.failed, ...results.filter(r => !r.output).flatMap(r => r.pages)] });
+    const missing = results.filter(result => result.missingInvoiceRows);
+    if (missing.length) batch.issues.push({ issue_id: 'invoice_rows_failed', scope: 'batch', target_id: opts.batchId,
+      rule_code: 'EXTRACTION_FAILED', severity: 'blocking', message: missing.map(result => result.error).join(' '), status: 'open', waiver_review_id: null });
+    return batch;
+  };
   const progress = (phase: WindowedProgress['phase'], done: number, total: number) => {
     pruneResults();
     opts.onProgress?.({ phase, done, total, batch: build(), plan: structuredClone(plan), results: structuredClone(results) });
@@ -105,6 +112,12 @@ export async function runWindowedExtraction(opts: WindowedOptions): Promise<{ ba
       const result: SegmentResult = { pages: segment.pages, output: null };
       try {
         let merged: ModelOutput | undefined;
+        let counts: InvoiceRowCount[] | undefined;
+        if (!opts.profile && opts.file.media_type === 'application/pdf' && segment.pages.length > limits.extractPages) {
+          // A short continuation still belongs to the long invoice, so count before splitting the document into windows.
+          counts = await invoiceRowCounts(source, segment.pages, opts.signal);
+          if (counts.reduce((total, page) => total + page.count, 0) < LONG_INVOICE_ROWS) counts = [];
+        }
         for (let offset = 0; offset < segment.pages.length; offset += limits.extractPages) {
           opts.signal?.throwIfAborted();
           const absolutePages = segment.pages.slice(offset, offset + limits.extractPages);
@@ -112,7 +125,8 @@ export async function runWindowedExtraction(opts: WindowedOptions): Promise<{ ba
           try {
             for (const page of absolutePages) { opts.signal?.throwIfAborted(); pages.push(await source.render(page)); }
             let chunk: ModelOutput | undefined;
-            await runExtraction({ ...opts, pages, streamFn: extractionStream(absolutePages), absolutePages, continuation: offset > 0, missingHeaders: merged ? missingHeaders(merged, opts.profile) : undefined, pageSource: source, onOutput: out => { chunk = out; } });
+            await runExtraction({ ...opts, pages, streamFn: extractionStream(absolutePages), absolutePages, continuation: offset > 0, missingHeaders: merged ? missingHeaders(merged, opts.profile) : undefined, pageSource: source,
+              invoiceRows: merged && !isInvoice(merged.document_type) ? [] : counts?.filter(({page}) => absolutePages.includes(page)), onOutput: out => { chunk = out; } });
             if (!chunk) throw new Error('Extraction produced no output');
             if (!merged) merged = chunk;
             else {
@@ -130,7 +144,8 @@ export async function runWindowedExtraction(opts: WindowedOptions): Promise<{ ba
       } catch (error) {
         opts.signal?.throwIfAborted();
         if ((error as { name?: string })?.name === 'AbortError') throw error;
-        result.error = String(error);
+        result.error = error instanceof Error ? error.message : String(error);
+        if (error instanceof MissingInvoiceRowsError) result.missingInvoiceRows = true;
       }
       if (existing) results.splice(results.indexOf(existing), 1);
       results.push(result);

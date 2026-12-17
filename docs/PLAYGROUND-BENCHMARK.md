@@ -23,6 +23,8 @@ Select **Load the 24-document benchmark** to rerun the study's 20 PDFs and four 
 
 Run `node scripts/e2e/benchmark-panel-live.mjs --alternating` with both local credentials to repeat the four paired rounds. On Benchmarks, **Per-file comparison** shows each document's results across the four attempts per model, with timing, cost, page grouping and reference differences. See the [alternating PWA study](qa/2026-12-17/benchmark-concurrency-rounds/README.md#alternating-pwa-models-at-six-workers).
 
+Use **Differences only** to find files with mismatches and **Sort files** to order them by the selected model's median latency, slowest first. `npm run e2e -- --only=invoice-missing-lines` exercises the long-invoice completeness check and repair on the original `pi-70107.pdf` fixture. [Missing-line verification](qa/2026-12-17/benchmark-concurrency-rounds/README.md#missing-line-retry-and-benchmark-controls)
+
 ## Stress suite
 
 On 16 December 2026 each model processed the same 100 fictional documents once in Auto mode. The [manifest](../public/playground/stress/suite.json) contains the expected page groups, fields, row values and SHA-256 checksums. The [per-file snapshot](../src/lib/stressBenchmark.json) records 200 results. Open **Playground → Dashboard → Earlier 100-file run** to compare them without submitting a file.

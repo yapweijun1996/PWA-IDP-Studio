@@ -84,6 +84,26 @@ describe('runExtraction harness', () => {
     expect(batch.transactions[0].data.order_no).toBe('SO-1');
     expect(requests).toBe(2);
   });
+  it.each([true, false])('checks PDF invoice rows on tool submissions, repaired=%s', async repaired => {
+    const headers = ['Qty', 'Description', 'Unit price', 'Amount'];
+    const row = {description:'Part', quantity:'1', unit_price:'2.00', amount:'2.00'};
+    const source: PageSource = {
+      pageCount: 1, render: async () => pages[0], dispose: async () => {},
+      textItems: async () => [headers, ...Array.from({length:12},()=>['1','Part','2.00','2.00']), ['Subtotal','24.00']]
+        .flatMap((line, i) => line.map((text, j) => ({text,bbox:{x:j/4,y:i/20,width:0.08,height:0.03}}))),
+    };
+    const answer = (count: number) => [{name:'submit_result',arguments:{json:{document_type:'purchase_invoice',fields:[],line_items:Array(count).fill(row)}}}];
+    const replies = fakeStream([answer(11), answer(repaired ? 12 : 11)]);
+    let requests = 0;
+    const pending = runExtraction({...base, file:{...base.file,media_type:'application/pdf'}, batchId:'pdf-rows', pageSource:source,
+      streamFn:(model,context,options)=>{
+        if (++requests === 2) expect(JSON.stringify(context.messages)).toContain('expected at least 12 from the PDF text (page 1: 12), found 11');
+        return replies(model,context,options);
+      }});
+    if (repaired) expect((await pending).transactions[0].data.line_items).toHaveLength(12);
+    else await expect(pending).rejects.toThrow('Missing invoice lines');
+    expect(requests).toBe(2);
+  });
   it('stops repeated tool calls at the configured model-turn budget', async () => {
     let requests = 0;
     const replies = fakeStream([[{ name: 'submit_result', arguments: { json: {} } }]]);

@@ -170,7 +170,7 @@ export function BatchTests({visible,ready,busy,template,run,modelForItem,initial
         {results.map(r=><div className="pg-diff" key={r.name}>
           <strong>{r.name} · {r.model} · {r.total ? r.correct+'/'+r.total : t('Unscored','未评分')}</strong>
           <span>{t('Transactions','交易')} {r.transactions}{r.expectedCount!=null && '/'+r.expectedCount} · {t('Issues','问题')} {r.issues} · {(r.ms/1000).toFixed(2)} s</span>
-          {r.failed && <Notice tone="error">{r.error==='budget'?t('Job budget reached','任务预算不足'):r.error==='pages'?t('Check page limit','检查页数限制'):r.error==='region'?t('Check field locations','检查字段框位置'):t('Extraction incomplete','提取未完成')}</Notice>}
+          {r.failed && <Notice tone="error">{r.error==='budget'?t('Job budget reached','任务预算不足'):r.error==='pages'?t('Check page limit','检查页数限制'):r.error==='region'?t('Check field locations','检查字段框位置'):r.error==='missing-lines'?t('Invoice lines are still missing. Check the original and retry.','发票明细仍有缺行。请检查原件后重试。'):t('Extraction incomplete','提取未完成')}</Notice>}
           {r.boundaries && <Notice tone={r.boundaries.exact?'info':'warning'}>
             {t('Expected pages','预期分页')} {r.boundaries.expected.map(g=>g.join(', ')).join(' | ')} · {t('Actual','实际')} {r.boundaries.actual.map(g=>g.join(', ')).join(' | ')||'—'}
             {!r.boundaries.exact && <div>{r.boundaries.complete?t('Check before page ','请检查这些页之前的分隔 ')+r.boundaries.missed.join(', '):t('Incomplete page coverage','页面覆盖不完整')}</div>}

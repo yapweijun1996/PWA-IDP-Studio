@@ -16,6 +16,7 @@ import { flatten, type Answers, type Trial } from './playgroundCompare';
 import { dividePages, regionSource, type Layout } from './playgroundPages';
 import { modelFor, type Settings } from './settings';
 import { runWindowedExtraction, type WindowedOptions } from './windowed';
+import { MissingInvoiceRowsError } from './invoiceRowCount';
 
 export const DEFAULT_BATCH_CONCURRENCY = 6;
 
@@ -118,11 +119,13 @@ export async function extractTrial(file:File, config:Settings, signal:AbortSigna
       });
       signal.throwIfAborted();
       trial.batch=output.batch;
-      if (output.batch.batch.status==='failed' || output.batch.pages.some(p=>p.status==='error')) trial.error='extraction';
+      if (output.batch.batch.status==='failed' || output.batch.pages.some(p=>p.status==='error')) {
+        trial.error=output.results.some(result=>result.missingInvoiceRows) ? 'missing-lines' : 'extraction';
+      }
     } finally { await source.dispose(); }
-  } catch {
+  } catch (error) {
     signal.throwIfAborted();
-    trial.error='extraction';
+    trial.error=error instanceof MissingInvoiceRowsError ? 'missing-lines' : 'extraction';
   } finally {
     trial.ms=Math.round(performance.now()-start);
     trial.debit=meter?.debit;

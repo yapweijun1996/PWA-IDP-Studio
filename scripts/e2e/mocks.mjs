@@ -131,7 +131,7 @@ export async function installMocks(b, { baseURL, live = false } = {}) {
           : toolResponseStream('crop_zoom', { page: 1, ymin: 100, xmin: 100, ymax: 500, xmax: 900, scale: 6 }, 'crop_e2e'), 'text/event-stream');
         return;
       }
-      const output = typeof variant === 'function' ? variant() : variant === 'statement-entries' ? statement() : variant === 'targeted' || variant === 'validation-targeted' ? targeted() : variant === 'customized' ? customized() : variant === 'saved-template' ? customized(false) : variant === 'footer-lines' ? footerLines() : invoice(variant === 'bad');
+      const output = typeof variant === 'function' ? variant({ prompt, replies }) : variant === 'statement-entries' ? statement() : variant === 'targeted' || variant === 'validation-targeted' ? targeted() : variant === 'customized' ? customized() : variant === 'saved-template' ? customized(false) : variant === 'footer-lines' ? footerLines() : invoice(variant === 'bad');
       if (variant === 'validation-targeted') {
         output.fields.find(f => f.key === 'document_no').value = '';
         output.fields.find(f => f.key === 'remarks').confidence = 0.5;

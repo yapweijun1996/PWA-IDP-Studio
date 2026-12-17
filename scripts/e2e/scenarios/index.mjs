@@ -473,6 +473,41 @@ export const scenarios = [
       for (const release of held) release();
     }
   } },
+  { name: 'invoice-missing-lines', async run({b,mocks}) {
+    const fixtures = new URL('../../../public/playground/stress/', import.meta.url);
+    const [{answers}] = JSON.parse(await readFile(new URL('suite.json', fixtures))).filter(item=>item.name==='pi-70107');
+    const pdf = (await readFile(new URL('pi-70107.pdf', fixtures))).toString('base64');
+    const {document_type, line_items, ...header} = answers[0];
+    const fields = Object.entries({...header, currency:'MYR', subtotal_amount:'3713.23', tax_amount:'297.06',
+      shipping_fee:'15.00', discount_amount:'-10.00', total_amount:'4015.29'})
+      .map(([key,value])=>({key,value,page:1,bbox:[100,100,200,500],confidence:0.99}));
+    assert.equal(line_items.length,28);
+    for (const [filename, first, retry] of [
+      ['pi-70107-complete.pdf',28,28], ['pi-70107.pdf',18,28], ['pi-70107-incomplete.pdf',18,18],
+    ]) {
+      const before=posts(mocks).length;
+      mocks.setVariant(({prompt,replies})=>{
+        if (replies>1) assert.match(prompt,/expected at least 28 from the PDF text \(page 1: 19, page 2: 9\), found 18/);
+        return {document_type,fields:structuredClone(fields),line_items:line_items.slice(0,replies===1?first:retry)};
+      });
+      await home(b);
+      await drop(b,filename,pdf);
+      const batch = (await batches(b)).find(row=>row.source_files[0].filename===filename);
+      checkEnvelope(batch);
+      assert.equal(posts(mocks).length-before,first===28?2:3);
+      if (retry===28) {
+        assert.equal(batch.transactions[0].data.line_items.length,28);
+        assert.deepEqual(batch.transactions[0].data.line_items.map(row=>row.stock_code),line_items.map(row=>row.stock_code));
+        assert.equal(batch.pages.filter(page=>page.status==='classified').length,2);
+      } else {
+        await text(b,'Missing invoice lines: expected at least 28');
+        await text(b,'Retry extraction');
+        assert.equal(batch.transactions.length,0);
+        assert.deepEqual(batch.validation.export_eligible_transaction_ids,[]);
+        assert.ok(batch.issues.some(issue=>issue.rule_code==='EXTRACTION_FAILED'&&issue.severity==='blocking'));
+      }
+    }
+  } },
   { name: 'playground', async run({b,mocks}) {
     await route(b,'#/playground','Developer Playground');
     const opts = {expectProcessed:false, zoneLabel:'Choose a test document'};
@@ -1042,16 +1077,32 @@ export const scenarios = [
     const readCards = section => b.eval(`Array.from(document.querySelectorAll('[aria-labelledby="${section}"] > .pg-metrics > .pg-panel-comparison'),
       card => [card.querySelector('h3,h4').textContent, ...Array.from(card.querySelectorAll('dd'), item => item.textContent)])`);
     assert.deepEqual(await readCards('panel-comparison'), expected);
-    const choices = await b.eval("Array.from(document.querySelectorAll('[aria-labelledby=panel-file-comparison] select option'), item=>item.value)");
+    const fileOptions = () => b.eval("Array.from(document.querySelectorAll('select[name=comparison-file] option'), item=>item.value)");
+    const choose = (name, value) => b.eval(`(() => {
+      const select=document.querySelector('select[name='+${js(name)}+']');
+      select.value=${js(value)}; select.dispatchEvent(new Event('change',{bubbles:true}));
+    })()`);
+    const choices = await fileOptions();
     assert.deepEqual(choices,study.runs[0].results.map(file=>file.name));
     assert.equal(choices.length,24);
     const mismatch = study.runs.flatMap(run => run.results).find(file => file.missed.length);
     const target = mismatch?.name ?? 'po-70139.pdf';
-    await b.eval(`(() => {
-      const select=document.querySelector('[aria-labelledby=panel-file-comparison] select');
-      select.value=${js(target)}; select.dispatchEvent(new Event('change',{bubbles:true}));
-    })()`);
-    if (mismatch) assert.equal(await b.eval("document.querySelector('[aria-labelledby=panel-file-comparison] select').selectedOptions[0].textContent"),`${target} · differences`);
+    for (const [,provider] of models) {
+      const files = study.runs.filter(run=>run.provider===provider).map(run=>run.results);
+      const times = choices.map((name,i)=>[name, median(files.map(rows=>rows[i].ms))]);
+      await choose('comparison-order',provider);
+      assert.deepEqual(await fileOptions(), times.toSorted(([a,am],[b,bm])=>bm-am||a.localeCompare(b)).map(([name])=>name));
+    }
+    await choose('comparison-order','panel');
+    await click(b,'Differences only','label');
+    assert.deepEqual(await fileOptions(), choices.filter((_, i)=>study.runs.some(run=>{
+      const row=run.results[i];
+      return row.correct!==row.total||!row.exactPageGroups||row.failed||row.transactions!==1;
+    })));
+    if (mismatch) assert.equal(await b.eval("document.querySelector('select[name=comparison-file]').selectedOptions[0].textContent"),`${target} · differences`);
+    await click(b,'Differences only','label');
+    assert.deepEqual(await fileOptions(),choices);
+    await choose('comparison-file',target);
     const attempts = models.map(([,provider]) => study.runs.filter(run => run.provider === provider)
       .map(run => ({round:run.round, file:run.results.find(row => row.name === target)})));
     const expectedFiles = models.map(([name], i) => {

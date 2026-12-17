@@ -15,6 +15,7 @@ import { createExtractionTools, type CodeDecoder } from './agent/tools';
 import { getFileByFileId } from './db';
 import { AUTO_HEADER_KEYS, AUTO_ROW_KEYS } from './standards';
 import { loadAgentConfig, type AgentConfig } from './agentConfig';
+import { invoiceRowCounts, isInvoice, LONG_INVOICE_ROWS, MissingInvoiceRowsError, type InvoiceRowCount } from './invoiceRowCount';
 
 export const SYSTEM_PROMPT = `You are a document-processing agent for ERP data entry.
 Read the attached page images. Detect the document type, extract header fields and line items.
@@ -63,6 +64,8 @@ export interface ExtractOptions {
   continuation?: boolean;
   /** With `continuation`: header keys still empty after the earlier chunks, so the model looks for them on these pages. */
   missingHeaders?: string[];
+  /** Source counts for this window when its full invoice has already been checked for length. */
+  invoiceRows?: InvoiceRowCount[];
   onOutput?: (output: ModelOutput) => void;
 }
 
@@ -96,6 +99,7 @@ export async function runExtraction(opts: ExtractOptions): Promise<Batch> {
   let output: Batch | undefined;
   let turns = 0;
   let stopped: string | undefined;
+  let shortfall: MissingInvoiceRowsError | undefined;
   let ownedSource: PageSource | undefined;
   // Existing upload/retry callers already persist the immutable original by file_id.
   const blob = opts.blob ?? (!opts.pageSource && typeof indexedDB !== 'undefined' ? await getFileByFileId(opts.file.file_id) : undefined);
@@ -106,11 +110,25 @@ export async function runExtraction(opts: ExtractOptions): Promise<Batch> {
     async dispose() {},
   });
   const source = opts.absolutePages ? restrictPageSource(baseSource, opts.absolutePages) : baseSource;
+  let rowCounts: InvoiceRowCount[] = [];
+  let minimumRows = 0;
   const validate = (value: unknown) => opts.profile ? checkProfileOutput(value, opts.profile) : checkModelOutput(value);
   const submit = (value: unknown) => {
     // Validate the entire envelope before accepting a terminal submission.
     const out = validate(value);
     if (opts.absolutePages && [...out.fields.filter(f => f.bbox != null || f.value != null), ...(out.rowEvidence ?? [])].some(f => !opts.absolutePages!.includes(f.page))) throw new Error('Evidence page outside document');
+    if (minimumRows && (isInvoice(out.document_type) || opts.continuation && opts.invoiceRows !== undefined || shortfall)) {
+      const found = out.line_items.filter(row => Object.entries(row).some(([key, cell]) =>
+        key !== 'row_no' && key !== 'table_name' && (typeof cell === 'number' || typeof cell === 'string' && cell.trim()))).length;
+      if (found < minimumRows) {
+        const counts = rowCounts.map(({page, count}) => `page ${page}: ${count}`).join(', ');
+        const message = `Missing invoice lines: expected at least ${minimumRows} from the PDF text (${counts}), found ${found}.`;
+        if (shortfall) stopped = message;
+        shortfall = new MissingInvoiceRowsError(message);
+        if (!stopped) onStatus?.('Retrying missing invoice lines…');
+        throw new MissingInvoiceRowsError(`${message} Re-read the attached pages, including any continuation pages, and return all rows shown there in printed order. Preserve repeated item codes and omit footer totals.`);
+      }
+    }
     output = makeBatch(out);
     opts.onOutput?.(out);
   };
@@ -179,6 +197,11 @@ Read table headings and all visible data rows in order, even for nonfinancial ta
   });
   try {
     let plainRepairs = 0;
+    if (!opts.profile && opts.file.media_type === 'application/pdf') {
+      rowCounts = opts.invoiceRows ?? await Promise.race([invoiceRowCounts(source, pages.map(page => page.page), opts.signal), guard]);
+      const count = rowCounts.reduce((total, page) => total + page.count, 0);
+      minimumRows = opts.invoiceRows !== undefined || count >= LONG_INVOICE_ROWS ? count : 0;
+    }
     opts.signal?.throwIfAborted();
     await Promise.race([agent.prompt(`Extract this document (${pages.length} pages). Images in order: ${pages.map(p => `Page ${p.page}`).join(', ')}. Use absolute page numbers.`, pages.map(p => ({ type: 'image' as const, data: p.data, mimeType: p.mimeType }))), guard]);
     // Plain JSON is retained for providers that do not implement tool calls.
@@ -189,7 +212,11 @@ Read table headings and all visible data rows in order, even for nonfinancial ta
       let error: unknown;
       try { submit(parseModelJson(reply)); } catch (err) { error = err; }
       if (output) break;
-      if (turns >= maxSteps || plainRepairs++ >= 1) throw new Error(`Model output was not valid: ${(error as Error).message}${turns >= maxSteps ? `; agent reached max steps (${maxSteps})` : ''}`);
+      if (stopped) throw new Error(stopped);
+      if (turns >= maxSteps || !(error instanceof MissingInvoiceRowsError) && plainRepairs++ >= 1) {
+        if (shortfall) throw shortfall;
+        throw new Error(`Model output was not valid: ${(error as Error).message}${turns >= maxSteps ? `; agent reached max steps (${maxSteps})` : ''}`);
+      }
       await Promise.race([agent.prompt(`Your reply was invalid: ${(error as Error).message}. Correct it and call submit_result, or return the corrected JSON object if tools are unavailable.`), guard]);
     }
     if (stopped) throw new Error(stopped);
@@ -198,6 +225,7 @@ Read table headings and all visible data rows in order, even for nonfinancial ta
   } catch (error) {
     opts.signal?.throwIfAborted();
     if (error instanceof Error && error.name === 'AbortError') throw error;
+    if (error instanceof MissingInvoiceRowsError || stopped && shortfall) throw shortfall ?? error;
     throw new Error(stopped ?? friendlyProviderError(String((error as Error)?.message ?? error), settings.provider));
   } finally {
     clearTimeout(timer);
