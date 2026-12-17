@@ -56,22 +56,24 @@ The full Chrome regression passed all 59 scenarios. `npm run check` passed 1,291
 
 ## Live PWA run at six workers
 
-On 2026-12-17 Singapore time, desktop Chrome opened **Benchmarks → Load the 24-document benchmark**, verified the original ordered file list and ran GPT-6 Luna with the optional batch budget blank. All 24 fixture hashes and the stress manifest matched the study inputs. Chrome observed exactly six simultaneous OpenAI requests at peak. All 41 model requests returned HTTP 200, with no transport or browser errors.
+On 2026-12-17 Singapore time, desktop Chrome opened **Benchmarks → Load the 24-document benchmark** and ran GPT-6 Luna and Claude Haiku 5.5 separately with the optional batch budget blank. Both runs used the original ordered file list, fixture checksums and stress manifest. Chrome observed six simultaneous provider requests at peak in each run. All 41 OpenAI and 38 Anthropic requests returned HTTP 200. Chrome recorded zero transport or browser errors across the two runs.
 
-| Measurement | Result |
-| --- | ---: |
-| Reference checks matched | 2,578 / 2,578 |
-| Exact page groups | 24 / 24 |
-| Transactions | 24 |
-| Failed files or transaction count mismatches | 0 |
-| Batch time from Run to results | 47.86 s |
-| File p95 | 17.58 s |
-| Estimated token cost | USD 0.043151 |
+| Measurement | GPT-6 Luna | Claude Haiku 5.5 |
+| --- | ---: | ---: |
+| Reference checks matched | 2,578 / 2,578 | 2,578 / 2,578 |
+| Exact page groups | 24 / 24 | 24 / 24 |
+| Transactions | 24 | 24 |
+| Failed files or transaction count mismatches | 0 | 0 |
+| Batch time from Run to results | 47.86 s | 46.79 s |
+| File p95 | 17.58 s | 15.86 s |
+| Estimated token cost | USD 0.043151 | USD 0.056647 |
 
-The downloaded batch JSON matched the page totals and preserved the selection order. It contained no configured API key, and the live run created no records in My files. The previous exceptions `po-70131`, `po-70139` and `do-70163` passed every check in this run. These are results from one run on the fixed synthetic panel. Browser batch time includes UI dispatch and rendering for this PWA workflow.
+The models matched every reference check, including the earlier exceptions `po-70131`, `po-70139` and `do-70163`. In this comparison, Haiku finished the batch 1.07 s sooner and had a 1.72 s lower file p95. Its estimated total was USD 0.013496 higher (31.3%). The runs took place at different times in separate Chrome sessions, with one observation per model on this synthetic panel. Browser batch time includes UI dispatch and rendering.
 
-All 59 Chrome regression scenarios passed on the rerun, including mobile navigation into the 24-file panel. The multi-document export scenario now waits for approval to finish saving before asserting that download is enabled. `npm run check` also passed.
+Both downloaded JSON reports matched the page totals and preserved selection order. The downloads contained no configured API keys, and the runs added no records to My files. The Benchmark page shows both recorded runs alongside the test library and historical benchmark results.
 
-Reproduce with `node scripts/e2e/benchmark-panel-live.mjs` using the local OpenAI credential. [PWA per-file measurements](pwa-live-measurements.json)
+All 59 Chrome regression scenarios passed, including the comparison on desktop and a 390 px phone viewport in Chinese. The Benchmark scenario passed again against the final production build, verifying both cards against the recorded measurements. `npm run check` passed.
+
+Reproduce with `node scripts/e2e/benchmark-panel-live.mjs --provider=openai` or `node scripts/e2e/benchmark-panel-live.mjs --provider=anthropic` using the respective local credential. [GPT-6 Luna per-file measurements](pwa-live-measurements.json) · [Claude Haiku 5.5 per-file measurements](pwa-haiku-live-measurements.json)
 
 [Per-file measurements](measurements.json) · [Original study](../../2026-12-16/benchmark-concurrency/README.md) · [Single-pair retest](../benchmark-concurrency-retest/README.md)

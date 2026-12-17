@@ -19,7 +19,7 @@ The [four-round GPT-6 Luna comparison](qa/2026-12-17/benchmark-concurrency-round
 
 Playground batch tests run up to six files at a time by default. A batch with a shared USD budget runs one file at a time so each file can reserve against the settled balance. The local API also runs up to six jobs by default and accepts an `IDP_CONCURRENCY` override. See the [rollout verification](qa/2026-12-17/benchmark-concurrency-rounds/README.md#six-worker-default).
 
-Select **Load the 24-document benchmark** to rerun the study's 20 PDFs and four synthetic photos from the web app. The panel reuses the original files and reference answers from the 100-document suite. Select GPT-6 Luna and leave the optional batch budget blank to exercise the six-worker default. The scripted Chrome check is a paid run using the local OpenAI credential. Run `node scripts/e2e/benchmark-panel-live.mjs`. See the [PWA run](qa/2026-12-17/benchmark-concurrency-rounds/README.md#live-pwa-run-at-six-workers).
+Select **Load the 24-document benchmark** to rerun the study's 20 PDFs and four synthetic photos. The panel reuses the original files and reference answers from the 100-document suite. Select GPT-6 Luna or Claude Haiku 5.5 and leave the optional batch budget blank to exercise the six-worker default. The **24-document PWA comparison** on Benchmarks shows accuracy, page groups, batch time, per-file p95 and estimated cost for both runs. Reproduce either paid run with `node scripts/e2e/benchmark-panel-live.mjs --provider=openai` or `node scripts/e2e/benchmark-panel-live.mjs --provider=anthropic` using the corresponding local credential. See the [PWA comparison report](qa/2026-12-17/benchmark-concurrency-rounds/README.md#live-pwa-run-at-six-workers).
 
 ## Stress suite
 

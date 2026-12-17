@@ -1022,6 +1022,20 @@ export const scenarios = [
     const requests = mocks.requests.length;
     await text(b,'8 suites · 119 sample files');
     await b.eval('document.querySelector("main .benchmark-link").click()');
+    await text(b,'24-document PWA comparison');
+    await text(b,'Peak of 6 concurrent requests');
+    const measurementFiles = [
+      ['GPT-6 Luna', 'pwa-live-measurements.json'],
+      ['Claude Haiku 5.5', 'pwa-haiku-live-measurements.json'],
+    ];
+    const expected = await Promise.all(measurementFiles.map(async ([name, filename]) => {
+      const data = JSON.parse(await readFile(new URL(`../../../docs/qa/2026-12-17/benchmark-concurrency-rounds/${filename}`, import.meta.url)));
+      return [name, `${data.correct}/${data.total}`, `${data.exactSplits}/${data.splitFiles}`, String(data.failed),
+        `${(data.wallMs/1000).toFixed(2)} s`, `${(data.p95Ms/1000).toFixed(2)} s`, data.usd == null ? '—' : `$${data.usd.toFixed(6)}`];
+    }));
+    const comparison = () => b.eval(`Array.from(document.querySelectorAll('[aria-labelledby="panel-comparison"] .pg-panel-comparison'),
+      card => [card.querySelector('h3').textContent, ...Array.from(card.querySelectorAll('dd'), item => item.textContent)])`);
+    assert.deepEqual(await comparison(), expected);
     await text(b,'Latest live run');
     await text(b,'119 files');
     await b.eval(`(() => {
@@ -1047,6 +1061,16 @@ export const scenarios = [
     ];
     assert.equal(await b.eval('document.querySelectorAll(".pg-suite-grid a").length'), suites.length + 1);
     await setProfile(b, 'phone');
+    await click(b, '中文');
+    await text(b, '24 份单据 PWA 对比');
+    await text(b, '峰值 6 个并发请求');
+    assert.deepEqual(await comparison(), expected);
+    assert.equal(await b.eval(`(() => {
+      const cards = document.querySelectorAll('.pg-panel-comparison');
+      return cards[0].getBoundingClientRect().bottom <= cards[1].getBoundingClientRect().top;
+    })()`), true);
+    await overflow(b);
+    await click(b, 'EN');
     for (const [action, title, count, file] of suites) {
       await route(b, '#/benchmarks', 'Benchmarks');
       await click(b, action, 'a');

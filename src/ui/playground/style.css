@@ -239,6 +239,10 @@
 .pg-metrics { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit,minmax(min(100%,21rem),1fr)); }
 .pg-metrics strong { overflow-wrap: anywhere; font-size: var(--font-lg); font-variant-numeric: tabular-nums; }
 .pg-metrics progress { width: 100%; height: var(--space-2); accent-color: var(--primary); }
+.pg-panel-comparison h3, .pg-panel-comparison dl { margin: 0; }
+.pg-panel-comparison .pg-data > div { grid-template-columns: minmax(0, 1fr) auto; }
+.pg-panel-comparison dd { text-align: end; font-variant-numeric: tabular-nums; }
+.pg-panel-comparison .pg-data > div:last-child { border-bottom: 0; }
 
 .pg-board {
   overflow: auto;

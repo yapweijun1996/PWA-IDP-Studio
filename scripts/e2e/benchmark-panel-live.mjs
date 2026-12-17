@@ -9,12 +9,18 @@ import { launchBrowser, until } from './cdp.mjs';
 import { buildApp, startServer } from './server.mjs';
 import { batches, click, text } from './helpers.mjs';
 
-const model = 'gpt-6-luna';
+const [option, ...extra] = process.argv.slice(2);
+const providers = {
+  openai: { model: 'gpt-6-luna', url: 'https://api.openai.com' },
+  anthropic: { model: 'claude-haiku-5-5', url: 'https://api.anthropic.com' },
+};
+const provider = option === undefined ? 'openai' : option.startsWith('--provider=') ? option.slice(11) : '';
+if (extra.length || !Object.hasOwn(providers, provider)) throw new Error('Use --provider=openai or --provider=anthropic.');
+const { model, url: providerUrl } = providers[provider];
 const suite = 'concurrency-panel';
-const providerUrl = 'https://api.openai.com';
 const read = path => readFile(new URL('../../' + path, import.meta.url));
-const key = loadConfig().settings.keys.openai;
-if (!key) throw new Error('OpenAI credential missing.');
+const key = loadConfig().settings.keys[provider];
+if (!key) throw new Error(`Missing credential for ${provider}.`);
 const catalog = JSON.parse(await read('src/lib/benchmarkSuites.json'));
 const prior = JSON.parse(await read('docs/qa/2026-12-16/benchmark-concurrency/measurements.json'));
 const reference = prior.cases.filter(item => item.provider === 'openai' && item.workers === 6);
@@ -40,7 +46,7 @@ try {
   phase = 'launch Chrome';
   browser = await launchBrowser();
   const origin = new URL(server.url).origin;
-  const settings = JSON.stringify({ provider: 'openai', keys: { openai: key }, models: { openai: model }, maxPages: 100 });
+  const settings = JSON.stringify({ provider, keys: { [provider]: key }, models: { [provider]: model }, maxPages: 100 });
   await browser.send('Page.addScriptToEvaluateOnNewDocument', {
     source: `if (location.origin === ${JSON.stringify(origin)}) localStorage.setItem('idp-studio.settings.v1', ${JSON.stringify(settings)});`,
   });
@@ -89,7 +95,7 @@ try {
   assert.equal(report.summary.scored, reference.length);
   assert.deepEqual(report.results.map(row => row.name), filenames);
   assert.deepEqual(report.results.map(row => row.total), reference.map(row => row.total));
-  assert.ok(report.results.every(row => row.provider === 'openai' && row.model === model));
+  assert.ok(report.results.every(row => row.provider === provider && row.model === model));
   await text(browser, `${report.summary.correct}/${report.summary.total} · ${(100 * report.summary.correct / report.summary.total).toFixed(1)}%`);
   assert.equal(peak, 6);
   assert.equal(unexpected, 0);
@@ -98,7 +104,7 @@ try {
   const durations = report.results.map(row => row.ms).sort((a, b) => a - b);
   const { files, transactions, correct, total, failed, countMismatch, exactSplits, splitFiles, usd, input, output } = report.summary;
   console.log(JSON.stringify({
-    status: 'PASS', startedAt, model, suite, manifestSha256, files, transactions, correct, total, failed, countMismatch,
+    status: 'PASS', startedAt, provider, model, suite, manifestSha256, files, transactions, correct, total, failed, countMismatch,
     exactSplits, splitFiles, usd, input, output, wallMs, p95Ms: durations[Math.ceil(0.95 * durations.length) - 1],
     peak, requests, meteredCalls: report.summary.requests, statuses, transportErrors, browserErrors: browser.errors.length, downloaded: true,
     results: report.results.map(row => ({ name: row.name, ms: row.ms, correct: row.correct, total: row.total,
@@ -106,7 +112,7 @@ try {
   }));
 } catch {
   // Browser diagnostics can contain credentials. Log only the failed phase and counters.
-  console.error(JSON.stringify({ status: 'FAIL', phase, peak, requests, statuses, transportErrors, unexpected }));
+  console.error(JSON.stringify({ status: 'FAIL', phase, provider, peak, requests, statuses, transportErrors, unexpected }));
   process.exitCode = 1;
 } finally {
   await browser?.close();
