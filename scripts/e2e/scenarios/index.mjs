@@ -1024,18 +1024,49 @@ export const scenarios = [
     await b.eval('document.querySelector("main .benchmark-link").click()');
     await text(b,'24-document PWA comparison');
     await text(b,'Peak of 6 concurrent requests');
-    const measurementFiles = [
-      ['GPT-6 Luna', 'pwa-live-measurements.json'],
-      ['Claude Haiku 5.5', 'pwa-haiku-live-measurements.json'],
-    ];
-    const expected = await Promise.all(measurementFiles.map(async ([name, filename]) => {
-      const data = JSON.parse(await readFile(new URL(`../../../docs/qa/2026-12-17/benchmark-concurrency-rounds/${filename}`, import.meta.url)));
-      return [name, `${data.correct}/${data.total}`, `${data.exactSplits}/${data.splitFiles}`, String(data.failed),
-        `${(data.wallMs/1000).toFixed(2)} s`, `${(data.p95Ms/1000).toFixed(2)} s`, data.usd == null ? '—' : `$${data.usd.toFixed(6)}`];
-    }));
-    const comparison = () => b.eval(`Array.from(document.querySelectorAll('[aria-labelledby="panel-comparison"] .pg-panel-comparison'),
-      card => [card.querySelector('h3').textContent, ...Array.from(card.querySelectorAll('dd'), item => item.textContent)])`);
-    assert.deepEqual(await comparison(), expected);
+    const study = JSON.parse(await readFile(new URL('../../../docs/qa/2026-12-17/benchmark-concurrency-rounds/pwa-alternating-measurements.json', import.meta.url)));
+    const models = [['GPT-6 Luna', 'openai'], ['Claude Haiku 5.5', 'anthropic']];
+    const median = (values) => {
+      const ordered = values.toSorted((a, b) => a - b);
+      return (ordered[Math.floor((ordered.length - 1) / 2)] + ordered[Math.floor(ordered.length / 2)]) / 2;
+    };
+    const seconds = ms => `${(ms/1000).toFixed(2)} s`;
+    const usd = amounts => amounts.every(amount => amount != null) ? `$${median(amounts).toFixed(6)}` : '—';
+    const sum = (rows, field) => rows.reduce((n, row) => n + row[field], 0);
+    const expected = models.map(([name, provider]) => {
+      const runs = study.runs.filter(run => run.provider === provider);
+      return [name, `${sum(runs,'correct')}/${sum(runs,'total')}`, `${sum(runs,'exactSplits')}/${sum(runs,'splitFiles')}`,
+        String(sum(runs,'failed')), seconds(median(runs.map(run => run.wallMs))), seconds(median(runs.map(run => run.p95Ms))),
+        usd(runs.map(run => run.usd))];
+    });
+    const readCards = section => b.eval(`Array.from(document.querySelectorAll('[aria-labelledby="${section}"] > .pg-metrics > .pg-panel-comparison'),
+      card => [card.querySelector('h3,h4').textContent, ...Array.from(card.querySelectorAll('dd'), item => item.textContent)])`);
+    assert.deepEqual(await readCards('panel-comparison'), expected);
+    const choices = await b.eval("Array.from(document.querySelectorAll('[aria-labelledby=panel-file-comparison] select option'), item=>item.value)");
+    assert.deepEqual(choices,study.runs[0].results.map(file=>file.name));
+    assert.equal(choices.length,24);
+    const mismatch = study.runs.flatMap(run => run.results).find(file => file.missed.length);
+    const target = mismatch?.name ?? 'po-70139.pdf';
+    await b.eval(`(() => {
+      const select=document.querySelector('[aria-labelledby=panel-file-comparison] select');
+      select.value=${js(target)}; select.dispatchEvent(new Event('change',{bubbles:true}));
+    })()`);
+    if (mismatch) assert.equal(await b.eval("document.querySelector('[aria-labelledby=panel-file-comparison] select').selectedOptions[0].textContent"),`${target} · differences`);
+    const attempts = models.map(([,provider]) => study.runs.filter(run => run.provider === provider)
+      .map(run => ({round:run.round, file:run.results.find(row => row.name === target)})));
+    const expectedFiles = models.map(([name], i) => {
+      const files = attempts[i].map(attempt => attempt.file);
+      return [name, `${sum(files,'correct')}/${sum(files,'total')}`, `${files.filter(file=>file.exactPageGroups).length}/${files.length}`,
+        String(files.filter(file=>file.failed).length), seconds(median(files.map(file=>file.ms))), usd(files.map(file=>file.usd))];
+    });
+    assert.deepEqual(await readCards('panel-file-comparison'),expectedFiles);
+    await b.eval("document.querySelectorAll('[aria-labelledby=panel-file-comparison] button[aria-expanded=false]').forEach(button=>button.click())");
+    const rounds = await b.eval("Array.from(document.querySelectorAll('.pg-panel-rounds'), list=>Array.from(list.querySelectorAll('li > strong'), row=>row.textContent))");
+    assert.deepEqual(rounds,attempts.map(items=>items.map(({round,file})=>`Round ${round} · ${file.correct}/${file.total} · ${seconds(file.ms)}`)));
+    await b.eval("document.querySelectorAll('.pg-panel-rounds button[aria-expanded=false]').forEach(button=>button.click())");
+    for (const {file} of attempts.flat()) {
+      for (const key of file.missed) await text(b,key);
+    }
     await text(b,'Latest live run');
     await text(b,'119 files');
     await b.eval(`(() => {
@@ -1064,7 +1095,9 @@ export const scenarios = [
     await click(b, '中文');
     await text(b, '24 份单据 PWA 对比');
     await text(b, '峰值 6 个并发请求');
-    assert.deepEqual(await comparison(), expected);
+    await text(b,'逐文件对比');
+    assert.deepEqual(await readCards('panel-comparison'), expected);
+    assert.deepEqual(await readCards('panel-file-comparison'), expectedFiles);
     assert.equal(await b.eval(`(() => {
       const cards = document.querySelectorAll('.pg-panel-comparison');
       return cards[0].getBoundingClientRect().bottom <= cards[1].getBoundingClientRect().top;

@@ -76,4 +76,39 @@ All 59 Chrome regression scenarios passed, including the comparison on desktop a
 
 Reproduce with `node scripts/e2e/benchmark-panel-live.mjs --provider=openai` or `node scripts/e2e/benchmark-panel-live.mjs --provider=anthropic` using the respective local credential. [GPT-6 Luna per-file measurements](pwa-live-measurements.json) · [Claude Haiku 5.5 per-file measurements](pwa-haiku-live-measurements.json)
 
+## Alternating PWA models at six workers
+
+Four paired rounds ran on one PWA build, with a fresh desktop Chrome profile for each model run. GPT-6 Luna went first in rounds 1 and 3. Claude Haiku 5.5 went first in rounds 2 and 4. Each run used the same ordered panel of 24 hashed synthetic files and the default six workers. The optional batch budget stayed blank. The runner opened the panel from Benchmarks, then checked the displayed score against the downloaded JSON and verified the file order, reference counts and model for each result.
+
+| Measurement | GPT-6 Luna | Claude Haiku 5.5 |
+| --- | ---: | ---: |
+| Reference checks matched | 10,251 / 10,312 | 10,312 / 10,312 |
+| Exact page groups | 96 / 96 | 96 / 96 |
+| Rounds with every check matched | 3 / 4 | 4 / 4 |
+| Median batch time (range) | 50.14 s (45.20–64.19 s) | 44.65 s (43.69–45.43 s) |
+| Median per-run file p95 (range) | 18.69 s (16.78–19.50 s) | 15.94 s (15.29–16.74 s) |
+| Median estimated batch cost | USD 0.041734 | USD 0.057072 |
+| Estimated cost across four runs | USD 0.165884 | USD 0.228230 |
+
+Haiku had lower batch time and file p95 in all four pairs. Its batch advantage ranged from 0.51 to 18.77 s, with a median paired advantage of 5.98 s. It had lower median file time on 20 of the 24 documents. A local preview E2E run overlapped part of Luna's second batch. Haiku also finished sooner in each of the other three pairs. Latency measures browser processing and provider response time together under the conditions of this four-round synthetic study.
+
+Luna's only reference differences came from `pi-70107.pdf` in round 4. It matched 121 of 182 checks, with differences on the row count and all six fields of rows 19–28. The other three Luna attempts and all four Haiku attempts on that invoice matched 182/182. Across both models, there were zero failed files and transaction-count mismatches. All 313 provider requests returned HTTP 200, all calls were metered, and the combined estimated cost was USD 0.394114.
+
+| Round | Model in execution order | Batch time | File p95 | Reference checks | Est. USD |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 1 | GPT-6 Luna | 64.19 s | 19.50 s | 2,578 / 2,578 | 0.040586 |
+| 1 | Claude Haiku 5.5 | 45.43 s | 15.44 s | 2,578 / 2,578 | 0.057813 |
+| 2 | Claude Haiku 5.5 | 44.68 s | 15.29 s | 2,578 / 2,578 | 0.056272 |
+| 2 | GPT-6 Luna | 45.20 s | 16.78 s | 2,578 / 2,578 | 0.043362 |
+| 3 | GPT-6 Luna | 50.37 s | 18.85 s | 2,578 / 2,578 | 0.042883 |
+| 3 | Claude Haiku 5.5 | 44.62 s | 16.45 s | 2,578 / 2,578 | 0.057301 |
+| 4 | Claude Haiku 5.5 | 43.69 s | 16.74 s | 2,578 / 2,578 | 0.056844 |
+| 4 | GPT-6 Luna | 49.91 s | 18.53 s | 2,517 / 2,578 | 0.039053 |
+
+On Benchmarks, select a document under **Per-file comparison** to see both models' matched checks, exact page groups, median file time and median estimated cost. Files with differences are marked in the selector. **Results by round** shows each attempt's timing and score. Expand the unmatched-check count to inspect the specific fields. The view reads the recorded measurements.
+
+All 59 Chrome regression scenarios passed. A focused Benchmarks retest on the final production build verified the 24-file selector, the two models' metrics, the invoice's fourth-round differences, and desktop and Chinese phone layouts. `npm run check` and the final typecheck passed.
+
+Reproduce with `node scripts/e2e/benchmark-panel-live.mjs --alternating` and both local credentials. [Alternating runs and all 192 per-file measurements](pwa-alternating-measurements.json)
+
 [Per-file measurements](measurements.json) · [Original study](../../2026-12-16/benchmark-concurrency/README.md) · [Single-pair retest](../benchmark-concurrency-retest/README.md)

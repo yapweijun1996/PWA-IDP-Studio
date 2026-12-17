@@ -239,10 +239,13 @@
 .pg-metrics { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit,minmax(min(100%,21rem),1fr)); }
 .pg-metrics strong { overflow-wrap: anywhere; font-size: var(--font-lg); font-variant-numeric: tabular-nums; }
 .pg-metrics progress { width: 100%; height: var(--space-2); accent-color: var(--primary); }
-.pg-panel-comparison h3, .pg-panel-comparison dl { margin: 0; }
+.pg-panel-comparison h3, .pg-panel-comparison h4, .pg-panel-comparison dl { margin: 0; }
 .pg-panel-comparison .pg-data > div { grid-template-columns: minmax(0, 1fr) auto; }
 .pg-panel-comparison dd { text-align: end; font-variant-numeric: tabular-nums; }
 .pg-panel-comparison .pg-data > div:last-child { border-bottom: 0; }
+.pg-file-comparison-grid { align-items: start; }
+.pg-panel-rounds { display: grid; gap: var(--space-2); padding-inline-start: var(--space-4); overflow-wrap: anywhere; }
+.pg-panel-rounds strong { font-size: var(--font-sm); }
 
 .pg-board {
   overflow: auto;

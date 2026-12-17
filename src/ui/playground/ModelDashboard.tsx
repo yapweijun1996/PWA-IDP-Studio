@@ -5,43 +5,12 @@ import { benchmarkSuiteHref, benchmarkSuites } from '../../lib/benchmarkSuites';
 import liveBenchmark from '../../lib/liveBenchmark.json';
 import stress from '../../lib/stressBenchmark.json';
 import benchmark from '../../lib/complexBenchmark.json';
-import lunaRun from '../../../docs/qa/2026-12-17/benchmark-concurrency-rounds/pwa-live-measurements.json';
-import haikuRun from '../../../docs/qa/2026-12-17/benchmark-concurrency-rounds/pwa-haiku-live-measurements.json';
 import { historyEntries, modelMetrics, type HistoryEntry } from '../../lib/playgroundReports';
 import { downloadJSON, serializeJSON } from '../../lib/jsonExport';
+import { PanelComparison } from './PanelComparison';
 
 const publishedSuites = benchmarkSuites.filter(([, suite]) => !('source' in suite));
 const files = publishedSuites.reduce((count, [, suite]) => count + suite.files, 0);
-const panelRuns = [
-  {name: 'GPT-6 Luna', run: lunaRun},
-  {name: 'Claude Haiku 5.5', run: haikuRun},
-];
-
-function PanelComparison() {
-  const { t } = useLocale();
-  return <section className="pg-stack" aria-labelledby="panel-comparison">
-    <h2 id="panel-comparison">{t('24-document PWA comparison', '24 份单据 PWA 对比')}</h2>
-    <small>{t('One run per model on the same synthetic documents · Peak of 6 concurrent requests', '使用同一组合成单据，每个模型跑一轮 · 峰值 6 个并发请求')}</small>
-    <div className="pg-metrics">
-      {panelRuns.map(({name, run}) => {
-        const metrics = [
-          [t('Reference checks', '参考答案核对'), `${run.correct}/${run.total}`],
-          [t('Exact page groups', '分页完全正确'), `${run.exactSplits}/${run.splitFiles}`],
-          [t('Failed files', '失败文件'), String(run.failed)],
-          [t('Batch time', '整批耗时'), `${(run.wallMs/1000).toFixed(2)} s`],
-          [t('File p95', '单份 p95'), `${(run.p95Ms/1000).toFixed(2)} s`],
-          [t('Estimated total (USD)', '总费用估算（美元）'), run.usd == null ? '—' : `$${run.usd.toFixed(6)}`],
-        ];
-        return <Card key={name} className="pg-stack pg-panel-comparison">
-          <h3>{name}</h3>
-          <dl className="pg-data">
-            {metrics.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-          </dl>
-        </Card>;
-      })}
-    </div>
-  </section>;
-}
 
 export function BenchmarkLink() {
   const { t } = useLocale();
